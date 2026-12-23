@@ -95,7 +95,7 @@
   }
 
   // 以 64×64 坐标勾绘图标，一次着色后由战斗栏和武学页共用。
-  const frames = new Map();
+  // Draw at the final display scale. A restored GPU context may discard detached canvas bitmaps.
   function drawEmblem(c,job,i){
     const col=job<4 ? moves[job][i][7] : ['#ffd371','#7ce3dd','#ff9850','#bcfcfb'][i];
     const tint=job<4 ? ['#16867e','#a23748','#47875c','#b6641e'][job] : '#3c6874';
@@ -246,17 +246,9 @@
     P('M6 15Q6 6 15 6M58 49Q58 58 49 58',null,'#ffefb9',1.4);
   }
   function icon(c,x,y,size,job,i){
-    const k=4*job+i;
-    if (!frames.has(k) && typeof document!=='undefined'){
-      const canvas=document.createElement('canvas');
-      canvas.width=canvas.height=128;
-      const pen=canvas.getContext('2d');
-      pen.scale(2,2);drawEmblem(pen,job,i);frames.set(k,canvas);
-    }
     c.save();
-    if(frames.has(k)) c.drawImage(frames.get(k),x-size/2,y-size/2,size,size);
-    else {c.translate(x-size/2,y-size/2);c.scale(size/64,size/64);drawEmblem(c,job,i);}
-    c.restore();
+    c.translate(x-size*.5,y-size*.5);c.scale(size/64,size/64);
+    drawEmblem(c,job,i);c.restore()
   }
 
   const gold='#ffda85',ivory='#fff1d4',jade='#7de8ca',muted='#b3cdc9',edge='#45656a';

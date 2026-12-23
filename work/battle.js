@@ -164,10 +164,10 @@ function nearest(x,y,range,dir=0){
  return best
 }
 function fire(i){
- if(p.cd[i]>0||p.stun>0||p.attack&&p.attack<.72||p.dashTm>0)return false;
+ if(Spell.cool(i)>0||p.stun>0||p.attack&&p.attack<.72||p.dashTm>0)return false;
  let a=Spell.list()[i];if(!a)return false;if(i>=25&&!Spell.ready(i)){if(p.buffer>.175)toast(Spell.need(i));p.buffer=0;return false}if(s.level<a.unlock||s.mp<a.mp){if(p.buffer>.175)toast(s.level<a.unlock?a.unlock+' 级解锁':'内力不足，普攻可以回气');p.buffer=0;return false}
  if(!keys.KeyA&&!keys.KeyD&&!keys.ArrowLeft&&!keys.ArrowRight){let m=nearest(p.x,p.y-46,a.range+45);if(m)p.dir=Math.sign(m.x-p.x)||p.dir}
- p.combo=i?0:p.comboTm>0?(p.combo+1)%3:0;p.comboTm=.78;p.attack=.001;p.skill=i<4?i:a.type==='lunge'?1:a.type==='buff'?3:2;p.anim=i>3?(a.type==='buff'?.32:clamp(a.span*.65,.30,.54)):i?.36:Math.min(.31,a.cd);p.castDir=p.dir;p.cd[i]=i?0:a.cd;p.buffer=0;
+ p.combo=i?0:p.comboTm>0?(p.combo+1)%3:0;p.comboTm=.78;p.attack=.001;p.skill=i<4?i:a.type==='lunge'?1:a.type==='buff'?3:2;p.anim=i>3?(a.type==='buff'?.32:clamp(a.span*.65,.30,.54)):i?.36:Math.min(.31,a.cd);p.castDir=p.dir;Spell.commit(a);p.buffer=0;
  s.mp=Math.min(st.mp,s.mp-a.mp+(i?0:4));
  if(i>3){Spell.start(a);if(sc.room!==16)Lineage.cast(s,i);return true}
  if(a.effect==='heal'){s.hp=Math.min(st.hp,s.hp+st.hp*.15);burst(p.x,p.y-46,'#92ffaa')}
@@ -298,7 +298,7 @@ function ai(m,dt){
 function move(dt){
  for(let key of ['dashCd','dashTm','ifr','hurtTm','stun','petCd','potCd','jumpBuffer','hang','drop','buffer','comboTm','chainTm'])p[key]-=dt;
  if(p.chainTm<0)p.chain=0;
- for(let i=0;i<4;i++)p.cd[i]-=dt;
+ p.cd[0]=Math.max(0,p.cd[0]-dt);
  p.dash=p.dashTm>0;p.hurt=p.hurtTm>0;p.tier=s.tier;p.rank=st.rank;p.ranks=s.gear.slots.map(i=>i.rank);p.awake=s.eyeUntil>s.play;
  if(p.attack){p.attack+=dt/p.anim;if(p.attack>=1)p.attack=0}
  let dir=+(!!(keys.KeyD||keys.ArrowRight))-(!!(keys.KeyA||keys.ArrowLeft));

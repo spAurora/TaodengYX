@@ -268,10 +268,15 @@
     const group=GEAR_ART.indexOf(type);
     const renderer=group<0?null:group<4?window.Weapon18:window.Raiment18;
     const modern=typeof renderer?.draw==='function';
+    if(!modern){
+      ctx.save();ctx.translate(x-size/2,y-size/2);ctx.scale(size/64,size/64);
+      paint(ctx,type,q);ctx.restore();return
+    }
     const level=clamp((spec.level??1)|0,1,60),make=clamp(spec.make|0,0,3);
     // Adjacent levels can have different engravings even within the same five-level group.
-    const key=modern?type+'/'+level+'/'+q+'/'+make:type+'/'+q;
+    const key=type+'/'+level+'/'+q+'/'+make;
     let sheet=artCache.get(key);
+    if(sheet?.getContext('2d')?.isContextLost?.()){artCache.delete(key);sheet=null}
     if(sheet){
       artCache.delete(key);
     }else{
@@ -279,13 +284,14 @@
         const last=artCache.keys().next().value;
         sheet=artCache.get(last);artCache.delete(last);
       }else sheet=document.createElement('canvas');
-      const side=modern?192:128;
+      const side=192;
       sheet.width=side;if(sheet.height!==side)sheet.height=side;
-      const brush=sheet.getContext('2d');
-      if(modern){
-        brush.setTransform(3,0,0,3,96,96);
-        renderer.draw(brush,type,level,q,make);
-      }else{brush.scale(2,2);paint(brush,type,q)}
+      const brush=sheet.getContext('2d',{willReadFrequently:true});
+      if(!brush||brush.isContextLost?.()){
+        ctx.save();ctx.translate(x,y);ctx.scale(size/64,size/64);renderer.draw(ctx,type,level,q,make);ctx.restore();return
+      }
+      brush.setTransform(3,0,0,3,96,96);
+      renderer.draw(brush,type,level,q,make)
     }
     artCache.set(key,sheet);
     ctx.drawImage(sheet,x-size*.5,y-size*.5,size,size);

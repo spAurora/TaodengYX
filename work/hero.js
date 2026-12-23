@@ -1390,7 +1390,7 @@ window.drawNPC=function(ctx,x,y,id=0,time=0,scale=1){
  if(!sprite){
   sprite=ctx.canvas.ownerDocument.createElement('canvas');
   sprite.width=192;sprite.height=168;
-  renderNPC(sprite.getContext('2d'),72,162,id,((1.5+frame/18)*PI)/2.4-id*1.7,1.5);
+  renderNPC(sprite.getContext('2d',{willReadFrequently:true}),72,162,id,((1.5+frame/18)*PI)/2.4-id*1.7,1.5);
   townFrames[id][frame]=sprite
  }
  ctx.drawImage(sprite,x-48*scale,y-108*scale,128*scale,112*scale)

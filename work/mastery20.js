@@ -201,7 +201,7 @@
    btn(1191,34,44,37,'×',closeMenu,'normal',25);
    val(44,96,'第 '+(Spell.page()+1)+' 卷　·　'+book.filter(a=>Spell.ready(a.id)).length+' 招可用',240,17,jade,true);
    txt('图标旁显示全中倍率或时长、内力消耗，短柱表示重数。',763,96,15,foggy,'right');
-   txt('按住 Ctrl 或 Z 吸魂　·　原有封印收益保留',1011,96,15,pale,'center');
+   const watched=book[v.id];txt(!watched?'未入门也可预览':v.id===0?'普攻间隔 '+Math.round(watched.cd*1000)+' ms':watched.cd?'冷却 '+watched.cd+' 秒':'无独立冷却',803,96,16,pale,'left',true);btn(1042,79,191,34,'动画预览',()=>Preview21.open(v.id),'jade',17);
    for(let id=0;id<30;id++)card(v,book[id],id);
    detail(book[v.id],v.id);
    const tabs=[['转职与专精','lineage'],['师门秘卷','scroll'],['根基 · 悟性 '+Arts.points(s),'artsBase'],['灵狐','fox'],['掉落图鉴','forage'],['自由配招','folio']];

@@ -1,0 +1,63 @@
+name: Windows release
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate release identity
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          if ($version -notmatch '^\d+\.\d+\.\d+$' -or "v$version" -cne $env:GITHUB_REF_NAME) { throw 'Tag does not match VERSION' }
+          if (!(Test-Path "release/v$version.md")) { throw 'Missing notes' }
+          if (!(Select-String -Path work/GameWindow.cs -SimpleMatch ('AssemblyVersion("' + $version + '.0")'))) { throw 'Version mismatch' }
+          "APP_VERSION=$version" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Build offline game and manual
+        run: |
+          python -X utf8 work/build.py
+          if ($LASTEXITCODE) { throw 'Game build failed' }
+          python -X utf8 work/manual.py
+          if ($LASTEXITCODE) { throw 'Manual build failed' }
+          ./work/compile.ps1
+      - name: Check portable build
+        run: |
+          python -X utf8 work/package.py
+          if ($LASTEXITCODE) { throw 'Packaging failed' }
+          python -X utf8 work/verify13.py
+          if ($LASTEXITCODE) { throw 'Rebuild check failed' }
+      - name: Build and verify installer
+        run: |
+          ./work/installer/build.ps1 -Version $env:APP_VERSION
+          ./work/installer/verify.ps1 -Version $env:APP_VERSION
+          $base = "TaodengYX-$env:APP_VERSION-windows-x64"
+          Copy-Item -LiteralPath 'outputs/桃灯夜行_Windows.zip' -Destination "outputs/$base.zip"
+          Get-FileHash "outputs/$base.msi","outputs/$base.zip" -Algorithm SHA256 |
+            ForEach-Object { $_.Hash.ToLowerInvariant() + '  ' + (Split-Path $_.Path -Leaf) } |
+            Set-Content -Encoding ascii outputs/SHA256SUMS.txt
+      - name: Publish downloads
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $base = "outputs/TaodengYX-$env:APP_VERSION-windows-x64"
+          gh release create $tag "$base.msi" "$base.zip" outputs/SHA256SUMS.txt --verify-tag --title "桃灯夜行 $tag" --notes-file "release/$tag.md"
+          if ($LASTEXITCODE) { throw 'Release failed' }

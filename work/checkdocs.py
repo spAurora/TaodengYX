@@ -33,16 +33,17 @@ with sync_playwright() as pw:
  assert summary['moves']==[25]*4 and summary['school']==[16]*4 and summary['distinct']==164
  assert summary['artwork']==11 and not summary['sources']
  assert '观器' in page.locator('#icon18').inner_text()
- assert '万象重铸版 2.0' in page.locator('header em').inner_text()
+ assert '照影试招版 2.1' in page.locator('header em').inner_text()
  assert '30 招' in page.locator('#start').inner_text()
  current=page.locator('section').all()[:12]
  assert [ch.get_attribute('id') for ch in current]==['start','start20','satchel20','sigil20','mastery20','farm20','looter20','realm20','costume20','studyGear20','studyDrop20','studyPath20']
  assert '不读取或导入 1.x 角色' in current[0].inner_text()
  assert page.locator('.archive20').count()==62
  assert not any('](' in ch.inner_text() or '![' in ch.inner_text() for ch in current)
- assert sum(ch.locator('img').count() for ch in current)==10
+ assert sum(ch.locator('img').count() for ch in current)==13
  for ch in current[:9]:
-  assert ch.locator('img').first.evaluate("async im=>{im.loading='eager';await im.decode();return im.naturalWidth>0}")
+  for im in ch.locator('img').all():
+   assert im.evaluate("async im=>{im.loading='eager';await im.decode();return im.naturalWidth>0}")
  refs=ev("""[...document.querySelectorAll('section[id^="study"] a[href^="https"]')].map(a=>a.hostname)""")
  assert len(refs)>=18 and {'gowiki.digeam.com','forum.gamer.com.tw','gwihon.gg','hon.mgame.com','www.newswire.co.kr'}<=set(refs)
  page.fill('#attackA','100');page.fill('#attackB','100')

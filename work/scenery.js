@@ -1,3 +1,28 @@
+// Detached canvas bitmaps can be discarded independently of their JS objects.
+// A one-pixel sentinel in the unused bleed checks this without reading the game canvas.
+const Raster21=(()=>{
+ const map=new WeakMap();
+ function clock(){return typeof performance==='undefined'?0:performance.now()}
+ function mark(im){
+  const ctx=im.getContext('2d',{willReadFrequently:true});if(!ctx?.getImageData)return;
+  let state=map.get(im);
+  if(!state){
+   state={};map.set(im,state);
+   const stale=()=>{state.bad=true};
+   im.addEventListener?.('contextlost',stale);
+   im.addEventListener?.('contextrestored',stale)
+  }
+  state.bad=!!ctx.isContextLost?.();state.due=clock()+250;
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.fillStyle='#102431';ctx.fillRect(0,0,1,1);ctx.restore()
+ }
+ function intact(im){
+  const state=map.get(im);if(!state)return true;
+  if(state.bad)return false;
+  const now=clock();if(now<state.due)return true;state.due=now+250;
+  try{return im.getContext('2d').getImageData(0,0,1,1).data[3]>0}catch{return false}
+ }
+ return {mark,intact}
+})();
 /* 桃灯夜行 · 十二境。世界坐标下烘焙静态近景，粒子单独按时间采样。 */
 (() => {
   'use strict';
@@ -40,7 +65,8 @@
   }
   function strip(v,i){
     let node=v.tiles.get(i);
-    if(node)return node;
+    if(node&&Raster21.intact(node))return node;
+    if(node)v.tiles.delete(i);
     const used=new Set(v.tiles.values());
     node=buffers.find(a=>!used.has(a));
     if(!node&&buffers.length<MAX_STRIPS){
@@ -57,7 +83,7 @@
       node=v.tiles.get(choice);v.tiles.delete(choice);
     }
     build(v,node,i);
-    v.tiles.set(i,node);
+    Raster21.mark(node);v.tiles.set(i,node);
     return node;
   }
   function warm(v){

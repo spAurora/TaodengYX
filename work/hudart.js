@@ -88,9 +88,17 @@ const Deck=(()=>{
    for(let v of sc.lamps)if(!v.open)jewel(X(v.x),Y(v.y)-5,4,'#ffab3e');
    if(sc.chest&&!sc.chest.open)jewel(X(sc.chest.x),Y(sc.chest.y)-5,4,gold);
    if(sc.shrine)jewel(X(sc.shrine.x),Y(sc.shrine.y)-5,4,'#8dcfff');
-   ellipse(X(p.x),Y(p.y)-6,4,4,'#fff');ellipse(X(p.x),Y(p.y)-6,2,2,'#59efbb');
+   // Highlight the precise landing surface the collision code is using.
+   const foot=!p.air&&sc.platforms.find(v=>v.y===p.y&&p.x>v.x-6&&p.x<v.x+v.w+6);
+   if(foot){
+     const start=X(foot.x),end=X(foot.x+foot.w),fy=Y(foot.y);
+     line(start,fy,end,fy,'#112332',4);
+     line(start,fy,end,fy,'#ffdf79',2.4)
+   }
+   const px=X(p.x),py=Math.max(y+7,Y(p.y)-6);
+   ellipse(px,py,5,5,'#112332');ellipse(px,py,4,4,'#fff');ellipse(px,py,2,2,'#59efbb');
    c.restore();c.save();c.translate(-9,47);Journey.radar();c.restore();
-   if(hot(954,74,304,79,()=>openPanel('map')))banner('上方看附近高低差 · 下方看全程 · M 舆图',1088,181,mint,14)
+   if(hot(954,74,304,79,()=>openPanel('map')))banner('白点是自己 · 金线是脚下踏板 · M 舆图',1088,181,mint,14)
  }
  function sign(title,sub){
    const x=503,y=13;

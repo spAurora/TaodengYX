@@ -69,14 +69,14 @@ function equipBest(){Haul.flush(s);const count=Gear.auto(s);stats();save();toast
 function pause(){if(screen==='game'&&!menu)openPanel('pause')}
 function exportSave(){
  save();const u=URL.createObjectURL(new Blob([JSON.stringify({game:'桃灯夜行',edition:2,hero:s})],{type:'application/json'})),a=document.createElement('a');
- a.href=u;a.download='桃灯夜行2.0-'+jobs[s.job]+'-'+s.level+'级-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)
+ a.href=u;a.download='桃灯夜行2.1-'+jobs[s.job]+'-'+s.level+'级-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)
 }
 const file=document.querySelector('#restore');
 file.onchange=async()=>{
  let f=file.files[0];if(!f)return;file.value='';
  try{
   if(f.size>33554432)throw 0;const raw=JSON.parse(await f.text()),d=raw.hero;
-  if(d?.v===1)return toast('旧角色请在 1.8 中读取，2.0 使用独立存档。','#ffce8c');if(raw.edition!==2||raw.game!=='桃灯夜行'||!validHero(d))throw 0;
+  if(d?.v===1)return toast('旧角色请在 1.8 中读取，2.x 使用独立存档。','#ffce8c');if(raw.edition!==2||raw.game!=='桃灯夜行'||!validHero(d))throw 0;
   confirmAction('将 '+d.level+' 级'+jobs[d.job]+'导入第 '+(slot+1)+' 栏并覆盖其进度？',()=>loadSlot(slot,d))
  }catch{toast('存档格式不符，请选择本游戏导出的 JSON 文件','#ffac8e')}
 };
@@ -90,6 +90,7 @@ canvas.addEventListener('pointerdown',e=>{
 });
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 function closeMenu(){
+ if(menu==='preview21')return Preview21.close();
  if(menu==='confirm'){menu=ask.prev;return}
  if(screen!=='game'){screen='title';menu='';return}
  if(menu==='dead'){village();return}

@@ -81,6 +81,8 @@ function world(){
   if(a.hit){c.save();c.globalAlpha=1-(a.age-a.dur)/.3;rect(a.x-a.r,a.y-230,a.r*2,232,grad(a.x,a.y-230,a.y,'#ff221100','#fff491'));c.restore()}
   else{ellipse(a.x,a.y-4,a.r,15,'#ff362e91');ellipse(a.x,a.y-4,k*a.r,12,'#fede7388');center('！',a.x,a.y-122,26,'#fff097',true,5)}
  }
+ // Keep hostile silhouettes visible when the fox and an enemy coincide.
+ shadow(p.fx,p.fy,19);drawFox(c,p.fx,p.fy,p.scent?p.foxDir||1:p.dir,live,1);
  for(let m of sc.mobs){
   if(m.y+sc.lift<-60||m.y+sc.lift>H+240||m.x<cam-130||m.x>cam+1410||m.hp<=0)continue;
   let x=m.x,y=m.y,h=m.boss?165:m.elite?105:81;
@@ -96,12 +98,21 @@ function world(){
   if(m.slow>0)ellipse(x,y-33,34,36,'#50ebff4f');
   if(m.stun>0&&!m.ritual)center('✦ ✦',x,y-h-33,18,'#ffe248',true,3);
   if(!m.boss){
-    center(m.name,x,y-h-8,15,m.elite?'#ffe274':'#fff3cc',true,4);
-    if(m.hp<m.max||m.elite)bar(x-34,y-h+4,68,8,m.hp/m.max,'#ffc66d','#cc2823')
+    // Give the hero's head some clearance in close combat. Move the
+    // name and health together, leaving the actual hitbox untouched.
+    const gap=Math.min(110,43+Math.max(34,(m.name?.length||0)*8));
+    let nx=x;
+    if(Math.abs(x-p.x)<gap&&Math.abs(y-h-(p.y-76))<52){
+      const side=x>=p.x?1:-1;
+      nx=p.x+side*gap;
+      if(nx<cam+42||nx>cam+W-42)nx=p.x-side*gap
+    }
+    center(m.name,nx,y-h-8,15,m.elite?'#ffe274':'#fff3cc',true,4);
+    if(m.hp<m.max||m.elite)bar(nx-34,y-h+4,68,8,m.hp/m.max,'#ffc66d','#cc2823')
   }else if(r!==14&&r!==16&&sc.elapsed<2.85){banner(BOOK[m.zone].quote,x,y-201,gold,16)}
  }
  Haul.draw();
- Craft.carried();shadow(p.fx,p.fy,19);drawFox(c,p.fx,p.fy,p.scent?p.foxDir||1:p.dir,live,1);
+ Craft.carried();
  if(!p.air)shadow(p.x,p.y,31);
  c.save();if(p.ifr>0&&p.ifr<.68&&Math.floor(t*16)%2)c.globalAlpha=.65;
  if(Spell.active().length)Flourish.aura(c,p,live,Spell.active());drawHero(c,p.x,p.y,p,live,1.09);c.restore();

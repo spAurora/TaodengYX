@@ -33,6 +33,8 @@ paths+=[n+'18.md' for n in 'bounty chime crest folio forage forge icon school sc
 paths+=[n+'18.jpg' for n in 'bounty crest display folio forage forge icon scroll storage town wish gallery'.split()]
 paths+=['update20.py','study20.md','guide20.md','hub20.jpg','dojo20.jpg','qa_hub20.py','qa_entry20.py','start20.jpg','town20.jpg','passives20.jpg']
 for n in 'satchel20 sigil20 mastery20 farm20 realm20 costume20 looter20'.split():paths.extend([n+'.md',n+'.jpg','qa_'+n+'.py'])
+paths+=['qa_high21.py','qa_preview21.py','qa_cooldown21.py','bridge21.jpg','preview21.jpg','cooldown21.jpg','preview21.md','cooldown21.md']
+paths+=['installer/'+n for n in ('Game.wxs','README.md','payload.txt','build.ps1','verify.ps1')]
 archive=out/'开发资料.zip'
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=4) as z:
  for k in paths:

@@ -1,0 +1,57 @@
+# 桃灯夜行
+
+一款原创的国风横版单机动作 RPG。从桃花津的灯市出发，跳上城檐与山道，追查十二地的怪谈。四职业、十六条二转分支，可组合三页快捷栏，支持灵狐拾取、装备强化与异界试炼。
+
+**[下载最新版本](https://github.com/spAurora/TaodengYX/releases/latest)** · [版本记录](CHANGELOG.md) · [安装与升级](work/installer/README.md)
+
+## Windows 游玩
+
+- 安装版请在 Releases 里下载名称以 `windows-x64.msi` 结尾的文件。安装在当前账户，默认提供桌面和开始菜单入口。安装包尚未签名。
+- 便携版请下载 `windows-x64.zip`，完整解压后运行「桃灯夜行.exe」。需要 Microsoft Edge WebView2 运行时。也可以直接打开同目录的「桃灯夜行.html」。游戏可离线运行。
+- 2.1 兼容 2.0 存档。升级、移动文件或更换浏览器前请按 Esc 导出 JSON。角色没有自动出现时，在标题页选择「角色存档」并向空栏导入备份。1.x 存档请保留在原版。
+- 在浏览器里，Ctrl + W 可能会关闭页面。推荐使用独立窗口，或改按 Z 吸魂。
+
+![石拱桥上层](work/bridge21.jpg)
+
+## 常用按键
+
+|按键|操作|
+|---|---|
+|A、D 或方向键|移动|
+|空格、S + 空格、Shift|跳跃、穿过踏板下落、闪身|
+|J、K、L、I、6 至 0|普攻与八个可配招式|
+|Ctrl 或 Z、O|吸魂、施放魂术|
+|C、单引号、E|武学、自由配招、切卷|
+|B、逗号、F2|行囊、灵狐拾遗、万象录|
+|F、F4、F6、F8|互动、灯阵连猎、异界试炼、听雨演武场|
+
+选中武学后点「动画预览」，可提前观看未解锁的招式。长按攻击时，高阶招式冷却期间会自动穿插普攻，其他已按住且就绪的攻击优先。
+
+![观武台](work/preview21.jpg)
+
+## 构建与版本管理
+
+在仓库根目录使用 Python 3.11 以上、Node.js 22 以上与 PowerShell 7。生成单文件离线游戏只需 Python 标准库。
+
+```powershell
+python -X utf8 work/build.py
+python -X utf8 work/manual.py
+./work/compile.ps1
+python -X utf8 work/package.py
+./work/installer/build.ps1 -Version 2.1.0
+./work/installer/verify.ps1 -Version 2.1.0
+```
+
+Windows 版需要 x64 的 .NET Framework 编译器。安装包脚本在临时目录缓存并校验 WiX 工具。输出在 `outputs`。WebView2 SDK 的许可和声明见 [work/wv2](work/wv2)。
+
+离线回归测试需要 Python Playwright 与 Edge。测试使用隔离角色，不读取玩家存档。
+
+```powershell
+python -X utf8 work/qa_high21.py
+python -X utf8 work/qa_cooldown21.py
+python -X utf8 work/qa_preview21.py
+python -X utf8 work/checkdocs.py
+python -X utf8 work/verify13.py
+```
+
+主分支为 `main`。发布新版本时同步更新 `VERSION`、窗口版本号、游戏标题、说明和变更记录，添加对应的 `release/vX.Y.Z.md`。推送匹配的版本标签后，GitHub Actions 会构建并验证 MSI、便携 ZIP，生成 SHA-256 清单后发布到 Releases。每次发布使用新标签，已发布版本保留在历史记录中。

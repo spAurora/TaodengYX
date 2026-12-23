@@ -3,9 +3,14 @@ const Spell=(()=>{
  const keys=['K','L','I','6','7','8','9','0'],codes=keys.map(k=>k>='0'&&k<='9'?'Digit'+k:'Key'+k);
  const initial=[[1,2,3,4,5,21,6,7],[4,5,8,9,10,11,12,13],[14,15,16,17,18,19,20,24]];
  const buffTips={fury:'攻击 +22%',guard:'减伤 25%',haste:'移速 +54',focus:'暴击率 +16%',edge:'暴击升杀率 45%',spring:'每秒多回 12 内力',blood:'吸血 +6%',veil:'闪避 20%'};
+ // Seconds by spell id, independent of its hotkey or page. J keeps its own attack interval.
+ const recovery=[0,0,0,1.2,0,0,0,0,0,0,1.2,1.4,1.6,1.8,2.2,2.6,3,3.4,4.2,4.8,6,8,10,12,14,2.4,3,4,5,8];
+ function duration(a){return a.id===0?a.cd:recovery[a.id]||0}
  function valid(d){
   const a=d.spells;if(a===undefined)return true;
   const int=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
+  if(a?.until21!==undefined&&(!Array.isArray(a.until21)||a.until21.length!==recovery.length||
+   !a.until21.every((v,i)=>Number.isFinite(v)&&v>=0&&v<=d.play+recovery[i]+.001)))return false;
   return !!a&&int(a.page,0,2)&&Array.isArray(a.bars)&&a.bars.length===3&&a.bars.every(b=>Array.isArray(b)&&b.length===8&&new Set(b).size===8&&b.every(v=>int(v,1,29)&&Scroll18.allowed(d,v)))&&
   Array.isArray(a.until)&&a.until.length===4&&a.until.every(v=>Number.isFinite(v)&&v>=0&&v<=d.play+100)
  }
@@ -30,7 +35,7 @@ const Spell=(()=>{
     if(a.id===29){const extra=Math.max(0,Scroll18.rank(s)-1);a.mult*=1+.08*extra;a.mp=Math.max(1,a.mp-2*extra)}
    }
    for(const a of book){
-    Arts.applyBase(s,a);Mastery20.modify(s,a);
+    a.cd=duration(a);Arts.applyBase(s,a);Mastery20.modify(s,a);
     if(a.type==='buff')a.desc=buffTips[a.effect]+' · '+a.span+' 秒'
    }
   }
@@ -46,7 +51,17 @@ const Spell=(()=>{
   state().page=n;p.buffer=0;for(const k of codes)delete keysDown()[k];
   p.lastHeld=-1;save();if(!menu)toast('招式 · 第 '+(n+1)+' 页',mint)
  }
- function cool(id){return id?0:Math.max(0,p.cd[0])}
+ function cool(id){
+  if(!id)return Math.max(0,p.cd[0]);
+  const seconds=(s.spells?.until21?.[id]||0)-s.play;
+  return seconds>1e-6?seconds:0
+ }
+ function commit(a){
+  if(!a.id){p.cd[0]=a.cd;return}
+  if(!a.cd)return;
+  const timers=state().until21??=Array(recovery.length).fill(0);
+  timers[a.id]=s.play+a.cd
+ }
  function active(){
   if(!s?.spells)return [];
   const a=[];s.spells.until.forEach((end,i)=>{if(end>s.play)a.push(list()[21+i])});return a
@@ -69,12 +84,17 @@ const Spell=(()=>{
  function input(){
   if(p.buffer>0&&fire(p.pending))return;
   if(p.attack&&p.attack<.72||p.stun>0||p.dashTm>0)return;
-  const b=bar(),keyState=keysDown();
+  const b=bar(),keyState=keysDown();let waiting=false;
   for(let n=1;n<=8;n++){
    let slot=((p.lastHeld??-1)+n)%8;
-   if(keyState[codes[slot]]&&(b[slot]<21||b[slot]>=25)&&fire(b[slot])){p.lastHeld=slot;return}
+   const id=b[slot];
+   if(!keyState[codes[slot]]||id>=21&&id<25)continue;
+   if(cool(id)>0){waiting=true;continue}
+   if(fire(id)){p.lastHeld=slot;return}
   }
-  if(keyState.KeyJ)fire(0)
+  // A cooling attack held on its own falls back to the basic swing, but a tap
+  // buffered just before the timer expires takes priority over this fallback.
+  if(keyState.KeyJ||waiting&&p.buffer<=0)fire(0)
  }
  function key(k){
   const slot=codes.indexOf(k);
@@ -171,7 +191,7 @@ const Spell=(()=>{
    i++
   }
  }
- return {clearSchool,ready,need:id=>Scroll18.need(id),tip:a=>Scroll18.tip(a),keys,codes,flipKey:'E',page,bar,valid,list,set,switchTo,resetBar,active,has,amend,cool,input,key,cast,start,pulse,draw,hud}
+ return {clearSchool,ready,need:id=>Scroll18.need(id),tip:a=>Scroll18.tip(a),keys,codes,flipKey:'E',page,bar,valid,list,set,switchTo,resetBar,active,has,amend,duration,cool,commit,input,key,cast,start,pulse,draw,hud}
 })();
 function keysDown(){return keys}
 

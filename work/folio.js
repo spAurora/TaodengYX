@@ -2,7 +2,7 @@
 // The spell book and shortcut strip share the same icons and live Spell data.
 window.Folio=(()=>{
  const paper='#fff0cd',amber='#ffdb8a',jade='#86f3cc',sky='#91dfff',faded='#a6bfca';
- const pages=['壹','贰','叁'],cache=new Map();
+ const pages=['壹','贰','叁'];
  const elements={ice:'冰',thunder:'雷',fire:'火',wind:'风',light:'光',shadow:'影',earth:'土',water:'水'};
  const effects={slow:'减速',shatter:'破甲',stun:'眩晕',burn:'灼烧',bind:'定身',drain:'汲血',freeze:'冰冻',heal:'回血',pierce:'贯穿',guard:'减伤',focus:'暴击',edge:'超级暴击',spring:'回蓝',haste:'提速',fury:'攻击',blood:'吸血',veil:'闪避'};
  const types={fan:'散击',lunge:'突袭',vortex:'聚敌',frost:'冰脊',arc:'跳雷',sky:'天降',shot:'飞射',nova:'周身',rain:'落阵',dash:'突进',melee:'近击',wave:'气浪',burst:'爆发',summon:'召唤',guard:'护身',buff:'增益',trap:'陷阱',beam:'贯射',orb:'灵珠',heal:'疗伤',line:'直线'};
@@ -90,7 +90,7 @@ window.Folio=(()=>{
    rule(x+20,y+125,w-40,'#597283');
    wrap(a.desc,x+21,y+147,w-42,16,paper,2);
    const status=effects[a.effect];
-   const tags=[(elements[a.element]||'灵')+'系',status||'直接伤害',a.type==='buff'?'按一次施放':'可按住连放'];
+   const tags=[(elements[a.element]||'灵')+'系',status||'直接伤害',a.cd?'冷却 '+short(a.cd)+' 秒':'无冷却'];
    for(let j=0;j<3;j++){
      const xx=x+18+j*97;
      box(xx,y+180,89,25,'#122337',j?'#526475':col,5);
@@ -110,8 +110,9 @@ window.Folio=(()=>{
    else if(a.effect==='freeze')center('可冻住精英，首领只会减速',x+160,y+310,15,col);
    else if(a.count>1)center('每次施放 '+a.count+' 段',x+160,y+310,15,col);
    else center('当前内力 '+Math.floor(s.mp)+'　·　消耗 '+a.mp,x+160,y+310,15,muted);
-   if(pick===29)btn(x+20,y+330,280,32,locked?'查看秘卷':'秘卷精修　·　第 '+Scroll18.rank(s)+' 重',openScroll,locked?'gold':'jade',15);
-   else btn(x+20,y+330,280,32,'C  武学修炼',()=>openPanel('arts'),'jade',15)
+   btn(x+17,y+330,137,32,'动画预览',()=>Preview21.open(pick),'gold',16);
+   if(pick===29)btn(x+162,y+330,141,32,locked?'查看秘卷':'秘卷 · '+Scroll18.rank(s)+' 重',openScroll,'jade',15);
+   else btn(x+162,y+330,141,32,'C  武学修炼',()=>openPanel('arts'),'jade',15)
  }
  function card(a,id,bar){
    const x=83+(id-1)%6*131,y=144+Math.floor((id-1)/6)*87,w=123,h=81;
@@ -231,7 +232,8 @@ window.Folio=(()=>{
      widthText(rows[i][0],x+55,yy,224,17,on?amber:done?jade:paper,'left',true);
      widthText(done?'已完成':rows[i][1],x+55,yy+25,225,15,faded)
    }
-   btn(x+20,y+327,280,36,id===29?'查看秘卷':'查看流派考校',id===29?openScroll:()=>openPanel('lineage'),'gold',16)
+   btn(x+17,y+327,137,36,'动画预览',()=>Preview21.open(id),'gold',16);
+   btn(x+162,y+327,141,36,id===29?'查看秘卷':'查看流派考校',id===29?openScroll:()=>openPanel('lineage'),'jade',16)
  }
  function panel(){
    const list=Spell.list(),bar=Spell.bar(),active=Spell.page();
@@ -248,7 +250,7 @@ window.Folio=(()=>{
    if(schoolMode)schoolPanel(list,bar);
    else{
      txt('①  选择招式',85,123,18,amber,'left',true);
-     txt('按住攻击键连放　·　绝招消耗内力，无额外冷却',858,123,15,faded,'right');
+     txt('长按攻击可连放　·　冷却间隙自动普攻　·　心法点按',858,123,15,faded,'right');
      for(let id=1;id<=24;id++)card(list[id],id,bar)
    }
    if(list[pick])detail(list[pick],bar);else preview(pick);
@@ -285,14 +287,9 @@ window.Folio=(()=>{
  // battle bar so matching skills retain their signature silhouette.
  function paint(ctx,x,y,size,a,id){
    if(id<4){Arts.icon(ctx,x,y,size,s.job,id);return}
-   const key=[s.job,id,a.color,a.school,a.rune].join('/');
-   let cv=cache.get(key);
-   if(!cv){
-     cv=document.createElement('canvas');cv.width=cv.height=144;
-     const pen=cv.getContext('2d');pen.scale(2,2);
-     emblem(pen,a,id,s.job);cache.set(key,cv)
-   }
-   ctx.drawImage(cv,x-size*.5,y-size*.5,size,size)
+   // Keep the action bar independent of offscreen textures, including after display resets.
+   ctx.save();ctx.translate(x-size*.5,y-size*.5);ctx.scale(size/72,size/72);
+   emblem(ctx,a,id,s.job);ctx.restore()
  }
  function emblem(g,a,id,job){
    const hue=a.color||'#84f8bc',white='#ffffee',dark='#181931',sun='#ffe389';
@@ -445,7 +442,7 @@ window.Folio=(()=>{
    Deck.rim(365,588,550,125);
    tabStrip(375,596,65,25);
    txt(flip()+' 切卷',590,609,14,amber,'left',true);
-   txt('按住攻击键连放',650,609,14,faded);
+   txt('冷却时补普攻',650,609,14,faded);
    btn(780,596,124,25,"'  自由配招",()=>openPanel('folio'),'jade',14);
    let tip=null;
    for(let j=0;j<11;j++){
@@ -462,9 +459,19 @@ window.Folio=(()=>{
      }else if(j===10){
        for(let n=-1;n<=1;n++){const xx=x+n*9;line(xx-5,y-7,xx+4,y+2,jade,3.3);line(xx+4,y+2,xx-5,y+11,jade,3.3)}
      }
-     if(locked||noMP||cd>.06){
-       box(x-22,633,44,45,'#051322ba',null,5);
-       center(locked?(s.level<a.unlock?a.unlock+'级':'未解锁'):cd>.06?cd.toFixed(1):'缺内力',x,659,13,locked?paper:cd>.06?amber:sky,true,3)
+     if(locked||noMP||cd>.001){
+       if(!locked&&cd>.001){
+         const span=a?a.cd:j===10?1.15:4;
+         const h=45*clamp(cd/span,0,1);
+         c.save();c.beginPath();c.roundRect(x-22,633,44,45,5);c.clip();
+         rect(x-22,633,44,45,'#07182b63');rect(x-22,678-h,44,h,'#030918bf');
+         line(x-22,678-h,x+22,678-h,'#ffde9199',1.5);
+         c.restore();
+         if(j!==0)center(cd>=10?Math.ceil(cd-1e-6):Math.max(.1,Math.ceil(cd*10-1e-6)/10).toFixed(1),x,659,16,amber,true,3)
+       }else{
+         box(x-22,633,44,45,'#051322ba',null,5);
+         center(locked?(s.level<a.unlock?a.unlock+'级':'未解锁'):'缺内力',x,659,13,locked?paper:sky,true,3)
+       }
      }
      if(a?.type==='buff'&&s.spells?.until?.[id-21]>s.play){
        const left=s.spells.until[id-21]-s.play;
@@ -480,6 +487,7 @@ window.Folio=(()=>{
        let desc=a?a.desc:j===9?'回复气血 45% 和内力 25%':'向前冲刺，短时免伤';
        if(a?.school)desc+=' · '+Spell.tip(a);
        let info=locked?need(id,a):a?(noMP?'内力不足　':'')+'内力 '+a.mp+(a.span?(a.type==='buff'?'　持续 ':'　动作 ')+short(a.span)+' 秒':''):'';
+       if(a&&id>0&&!locked)info+=a.cd?'　冷却 '+short(a.cd)+' 秒':'　无冷却';
        tip={x,name,desc,info}
      }
    }
@@ -496,5 +504,5 @@ window.Folio=(()=>{
  function icon(ctx,x,y,size,id){
    const a=Spell.list()[id];if(a)paint(ctx,x,y,size,a,id)
  }
- return {panel,hud,icon,school}
+ return {panel,hud,icon,school,paint}
 })();

@@ -390,17 +390,48 @@ window.Perch=(()=>{
  }
  const painters=[tile,bough,bridge,geode];
  // One static raster per visible design. Recycle even across scene changes.
- function art(w,theme,z,seed,role){
+ // Repaint after a renderer reset. WebView can keep the canvas object
+ // alive but discard its pixels, so also check an opaque point on the lip.
+ function usable(item,now){
+   const g=item.ctx;
+   if(!g||g.isContextLost?.()||item.dirty)return false;
+   if(now<item.checkAt)return true;
+   try{
+     if(g.getImageData(54,44,1,1).data[3]!==255)return false
+   }catch{return false}
+   item.checkAt=now+240;
+   return true
+ }
+ function surface(w,theme,z,seed,role,now){
    const k=[w,theme,z,seed,role].join('/');
-   let cv=cache.get(k);
-   if(cv){cache.delete(k);cache.set(k,cv);return cv}
-   if(cache.size>=56){
-     const first=cache.keys().next().value;
-     cv=cache.get(first);cache.delete(first)
-   }else cv=document.createElement('canvas');
+   let item=cache.get(k);
+   if(item){
+     cache.delete(k);cache.set(k,item);
+     if(usable(item,now))return item.cv
+   }else{
+     if(cache.size>=56){
+       const first=cache.keys().next().value;
+       item=cache.get(first);cache.delete(first)
+     }else{
+       const cv=document.createElement('canvas');
+       item={cv,ctx:cv.getContext('2d',{willReadFrequently:true}),dirty:true};
+       const stale=()=>{item.dirty=true};
+       cv.addEventListener?.('contextlost',stale);
+       cv.addEventListener?.('contextrestored',stale)
+     }
+     cache.set(k,item)
+   }
+   const {cv,ctx:g}=item;
+   if(!g||g.isContextLost?.())return null;
    cv.width=Math.ceil(w)+80;cv.height=120;
-   const c=cv.getContext('2d'),col=tones[z];
-   c.translate(40,44);c.lineJoin=c.lineCap='round';
+   g.translate(40,44);
+   paint(g,w,theme,z,seed,role);
+   item.dirty=false;item.checkAt=0;
+   return usable(item,now)?cv:null
+ }
+ function paint(c,w,theme,z,seed,role){
+   const col=tones[z];
+   c.lineJoin=c.lineCap='round';
    const anchor=role===5,wide=role>=2||role===0&&w>=252;
    if(wide)base(c,w,col,seed,theme);
    if(wide&&(anchor||theme>=2&&(seed+role)%3!==1))stoneCap(c,w,col,seed);
@@ -428,7 +459,6 @@ window.Perch=(()=>{
      shape(c,'M0 1L6 7L13 1Z',col[1],ink);
      shape(c,'M4 1L6 4L9 1Z',shine)
    });
-   cache.set(k,cv);return cv
  }
  function chime(c,x,col,t){
    c.save();c.translate(x,14);c.rotate(.16*Math.sin(t*2)+.05*Math.sin(t*4));
@@ -457,6 +487,7 @@ window.Perch=(()=>{
  function draw(c,sc,live){
    const arr=sc.platforms,cam=sc.cam||0,lift=sc.lift||0,z=tones[sc.zone]?sc.zone:0;
    if(!arr)return;
+   const now=typeof performance!=='undefined'?performance.now():Date.now();
    for(const a of arr){
      if(a.highway&&a.x+a.w>=cam-240&&a.x<cam+1520&&a.y+lift>=-630&&a.y+lift<720)
        brace(c,a,arr,cam,lift,z)
@@ -474,7 +505,12 @@ window.Perch=(()=>{
      const right=turn?turn>0:seed%2===0;
      c.save();c.translate(Math.round(a.x-cam)+cam,Math.round(a.y+lift)-lift);
      c.lineJoin='round';
-     c.drawImage(art(w,theme,z,seed,role),-40,-44);
+     // Keep the collision edge visible even if a cached bitmap goes
+     // transparent between probes. The full art is drawn above this line.
+     rect(c,0,-1,w,3,ink);rect(c,0,0,w,2,col[0]);
+     const sprite=surface(w,theme,z,seed,role,now);
+     if(sprite)c.drawImage(sprite,-40,-44);
+     else{c.save();paint(c,w,theme,z,seed,role);c.restore()}
      if(a.anchor||theme===0||theme===2||step%3===1)chime(c,right?18:w-18,col,t);
      if(custom?turn:next)guide(c,right?w-30:30,col,t,turn);
      for(let j=0;j<3;j++){

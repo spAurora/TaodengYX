@@ -51,7 +51,7 @@ const sky={w:1730,top:240},hills={w:2420,top:420},bank={w:3360,top:570};
 function layer(a,fn){
  const q=.72,w=a.w,h=H+a.top;
  if(!a.im){a.im=document.createElement('canvas');a.im.width=round(w*q);a.im.height=round(h*q)}
- const c=g=a.im.getContext('2d');
+ const c=g=a.im.getContext('2d',{willReadFrequently:true});
  c.clearRect(0,0,a.im.width,a.im.height);
  c.save();c.scale(a.im.width/w,a.im.height/h);c.translate(0,a.top);c.lineCap=c.lineJoin='round';
  fn(w,a.top);
@@ -61,7 +61,7 @@ function layer(a,fn){
   const x=R(0,w),y=R(-a.top,565);
   rect(x,y,R(1,5),R(1,3),j%3?'#060e190d':'#fffbe616')
  }
- g.restore()
+ g.restore();Raster21.mark(a.im)
 }
 function atmosphere(w,top){
  const night=has('灯纸光萤泡雾',weather),cave=z===4,sea=z===5;
@@ -489,7 +489,7 @@ function init(n){
  D=blend(F,C,.38);K=blend(S,F,.29);
  layer(sky,atmosphere);layer(hills,mountain);layer(bank,shore);
  if(!mist){mist=document.createElement('canvas');mist.width=572;mist.height=129}
- g=mist.getContext('2d');g.clearRect(0,0,572,129);
+ g=mist.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,572,129);
  for(let j=0;j<41;j++){
   const x=R(111,458),y=R(46,89);
   halo(x,y,R(18,100),R(4,38),j%3?D:blend(C,'#d7e0db',.54),.39)
@@ -500,7 +500,7 @@ function draw(ctx,sc,t){
  const fade=ctx.globalAlpha;
  if(!fade)return;
  const n=sc.zone*6+(sc.branch?3+sc.branch:sc.room);
- if(n!==id)init(n);
+ if(n!==id||!Raster21.intact(sky.im)||!Raster21.intact(hills.im)||!Raster21.intact(bank.im))init(n);
  // 首领场地比街道短。同一幅长卷若仍从头扫到尾，岸线会比主景滑得更快。
  // 固定灯台的取景位置，天气依旧按时间流动。街道沿中心取一段，限制每层的视差。
  const arena=sc.room===3,cam=arena?0:sc.cam||0,lift=max(0,min(sc.lift||0,3200)),u=min(lift/1250,1);

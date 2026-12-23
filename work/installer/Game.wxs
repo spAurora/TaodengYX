@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="$(var.ProductCode)" Name="桃灯夜行" Version="$(var.Version)" Language="2052" Codepage="936"
+           UpgradeCode="807608FB-9FE3-41EC-A1C4-97C9FCA5E449" Manufacturer="桃灯夜行">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited" SummaryCodepage="936" Languages="2052"/>
+    <MajorUpgrade Schedule="afterInstallInitialize"
+                  DowngradeErrorMessage="本机已安装较新版本的桃灯夜行。请从开始菜单启动游戏。"/>
+    <Condition Message="需要 64 位 Windows。">Installed OR VersionNT64</Condition>
+    <MediaTemplate EmbedCab="yes" CompressionLevel="mszip"/>
+    <Property Id="ARPNOMODIFY" Value="1"/>
+    <Property Id="ARPCOMMENTS" Value="桃灯夜行 $(var.Version) 离线单机版。卸载保留角色存档。"/>
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="UserPrograms" Name="Programs">
+          <Directory Id="GameHome" Name="TaodengYX">
+            <Component Id="Client" Guid="462DA4AE-CA1B-4CF8-BAA9-ED4BCC134C1E">
+              <File Id="GameExe" Source="$(var.Source)\桃灯夜行.exe"/>
+              <File Id="GameHtml" Source="$(var.Source)\桃灯夜行.html"/>
+              <File Id="Instructions" Source="$(var.Source)\操作与存档说明.txt"/>
+              <File Id="Guide" Source="$(var.Source)\攻略研究与单机设计手册.html"/>
+              <File Id="Forge" Source="$(var.Source)\强化光效图谱.html"/>
+              <File Id="Bestiary" Source="$(var.Source)\百妖动作图鉴.html"/>
+              <File Id="Music" Source="$(var.Source)\桃灯原声集.html"/>
+              <RegistryValue Root="HKCU" Key="Software\TaodengYX\Installer" Name="Client" Type="string" Value="[ProductVersion]" KeyPath="yes"/>
+              <RemoveFolder Id="CleanHome" On="uninstall"/>
+              <RemoveFolder Id="CleanEmptyPrograms" Directory="UserPrograms" On="uninstall"/>
+            </Component>
+            <Directory Id="Components" Name="游戏组件">
+              <Component Id="WebviewFiles" Guid="A4C7EA41-06EC-4A86-9881-D9274EABD3BA">
+                <File Id="WebViewLoader" Source="$(var.Source)\游戏组件\WebView2Loader.dll"/>
+                <File Id="WebViewCore" Source="$(var.Source)\游戏组件\Microsoft.Web.WebView2.Core.dll"/>
+                <File Id="WebViewForms" Source="$(var.Source)\游戏组件\Microsoft.Web.WebView2.WinForms.dll"/>
+                <File Id="WebViewLicense" Source="$(var.Source)\游戏组件\LICENSE.txt"/>
+                <File Id="WebViewNotice" Source="$(var.Source)\游戏组件\NOTICE.txt"/>
+                <RegistryValue Root="HKCU" Key="Software\TaodengYX\Installer" Name="WebView" Type="string" Value="[ProductVersion]" KeyPath="yes"/>
+                <RemoveFolder Id="CleanComponents" On="uninstall"/>
+              </Component>
+            </Directory>
+          </Directory>
+        </Directory>
+      </Directory>
+      <Directory Id="DesktopFolder">
+        <Component Id="DesktopLink" Guid="CDBC4E3A-6ED8-43D1-A723-A85AD42AE182">
+          <Shortcut Id="PlayDesktop" Name="桃灯夜行" Target="[GameHome]桃灯夜行.exe" WorkingDirectory="GameHome" Description="启动桃灯夜行"/>
+          <RegistryValue Root="HKCU" Key="Software\TaodengYX\Installer" Name="Desktop" Type="integer" Value="1" KeyPath="yes"/>
+        </Component>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="GameMenu" Name="桃灯夜行">
+          <Component Id="StartLinks" Guid="95858235-16B5-451E-90B1-60D728767766">
+            <Shortcut Id="PlayStart" Name="桃灯夜行" Target="[GameHome]桃灯夜行.exe" WorkingDirectory="GameHome"/>
+            <Shortcut Id="ShowGuide" Name="桃灯夜行攻略手册" Target="[GameHome]攻略研究与单机设计手册.html" WorkingDirectory="GameHome"/>
+            <RegistryValue Root="HKCU" Key="Software\TaodengYX\Installer" Name="StartMenu" Type="integer" Value="1" KeyPath="yes"/>
+            <RemoveFolder Id="CleanMenu" On="uninstall"/>
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="Complete" Title="桃灯夜行" Level="1" Absent="disallow">
+      <ComponentRef Id="Client"/>
+      <ComponentRef Id="WebviewFiles"/>
+      <ComponentRef Id="DesktopLink"/>
+      <ComponentRef Id="StartLinks"/>
+    </Feature>
+
+    <UI>
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Microsoft YaHei UI" Size="9"/>
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Microsoft YaHei UI" Size="12"/>
+      <TextStyle Id="WixUI_Font_Title" FaceName="Microsoft YaHei UI" Size="10" Bold="yes"/>
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal"/>
+      <Property Id="WixUI_Mode" Value="InstallDir"/>
+      <DialogRef Id="PrepareDlg"/>
+      <DialogRef Id="ProgressDlg"/>
+      <DialogRef Id="DiskCostDlg"/>
+      <DialogRef Id="ErrorDlg"/>
+      <DialogRef Id="FilesInUse"/>
+      <DialogRef Id="MsiRMFilesInUse"/>
+      <DialogRef Id="UserExit"/>
+      <DialogRef Id="FatalError"/>
+      <DialogRef Id="ResumeDlg"/>
+      <Dialog Id="Overview" Width="370" Height="270" Title="桃灯夜行 $(var.Version)">
+        <Control Id="Title" Type="Text" X="23" Y="20" Width="320" Height="24" Transparent="yes" Text="{\WixUI_Font_Bigger}桃灯夜行   $(var.Version)   /   Windows x64"/>
+        <Control Id="Location" Type="Text" X="23" Y="61" Width="325" Height="41" Text="桌面和开始菜单将添加快捷方式。当前用户安装位置：[GameHome]"/>
+        <Control Id="Saves" Type="Text" X="23" Y="111" Width="325" Height="40" Text="升级前请先退出游戏。安装与卸载均保留角色存档。建议先在游戏内按 Esc 导出角色备份。"/>
+        <Control Id="Dependency" Type="Text" X="23" Y="163" Width="325" Height="47" Text="独立窗口需要 Microsoft Edge WebView2 运行时。若无法启动，可用浏览器打开安装目录中的桃灯夜行.html。网页版与独立窗口的存档各自保存。"/>
+        <Control Id="Divider" Type="Line" X="0" Y="234" Width="370" Height="1"/>
+        <Control Id="Back" Type="PushButton" X="170" Y="243" Width="56" Height="17" Text="上一步">
+          <Publish Event="NewDialog" Value="WelcomeDlg">1</Publish>
+        </Control>
+        <Control Id="Next" Type="PushButton" X="227" Y="243" Width="56" Height="17" Text="下一步" Default="yes">
+          <Publish Event="NewDialog" Value="VerifyReadyDlg">1</Publish>
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="300" Y="243" Width="56" Height="17" Text="取消" Cancel="yes">
+          <Publish Event="SpawnDialog" Value="CancelDlg">1</Publish>
+        </Control>
+      </Dialog>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="Overview">1</Publish>
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="Overview">NOT Installed</Publish>
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="MaintenanceTypeDlg" Order="2">Installed</Publish>
+      <Publish Dialog="MaintenanceWelcomeDlg" Control="Next" Event="NewDialog" Value="MaintenanceTypeDlg">1</Publish>
+      <Publish Dialog="MaintenanceTypeDlg" Control="Back" Event="NewDialog" Value="MaintenanceWelcomeDlg">1</Publish>
+      <Publish Dialog="MaintenanceTypeDlg" Control="RepairButton" Event="NewDialog" Value="VerifyReadyDlg">1</Publish>
+      <Publish Dialog="MaintenanceTypeDlg" Control="RemoveButton" Event="NewDialog" Value="VerifyReadyDlg">1</Publish>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return" Order="999">1</Publish>
+    </UI>
+    <UIRef Id="WixUI_Common"/>
+  </Product>
+</Wix>

@@ -21,7 +21,7 @@ function title(){
  c.restore();
  let ruby='#a02d28';box(552,224,32,67,ruby,'#ffc791',5);box(555,227,26,61,null,'#ffc791',3);
  brush('单',568,244,22,'#ffe5b2');brush('机',568,271,22,'#ffe5b2');
- rule(138,344,82,'#d6b475');rule(397,344,82,'#d6b475');brush('万 象 重 铸',309,344,32,'#ffdf9c');center('2.0　·　独立新档',309,387,16,'#ffedc9');
+ rule(138,344,82,'#d6b475');rule(397,344,82,'#d6b475');brush('照 影 试 招',309,344,32,'#ffdf9c');center('2.1　·　可沿用 2.0 角色',309,387,16,'#ffedc9');
  let idx=loadRecent();
  btn(171,418,274,60,idx>=0?'继续冒险':'踏入江湖',startDefault,'gold',25);
  btn(171,493,132,44,'角色存档',()=>{slot=Math.max(0,idx);screen='slots'},'normal',17);
@@ -194,6 +194,7 @@ function menus(){
  else if(menu==='map')mapPanel();
  else if(menu==='journal')journalPanel();
  else if(menu==='book')bestiary();
+ else if(menu==='preview21')Preview21.panel();
  else if(menu==='hub20')Hub20.panel();
  else if(menu==='dojo20')Dojo20.panel();
  else if(menu==='bag')Satchel20.panel();
@@ -208,6 +209,8 @@ function menus(){
 }
 function render(){
  if(aliasBox?.style)aliasBox.style.display=screen==='job'&&!menu?'block':'none';
+ // Repaint an opaque base even if a panorama is unavailable during GPU recovery.
+ c.fillStyle='#071621';c.fillRect(0,0,canvas.width,canvas.height);
  clicks=[];c.lineCap='round';c.save();if(Display18.scale()!==1)c.scale(Display18.scale(),Display18.scale());
  if(screen==='game'){Victory.backdrop();if(!menu)hud()}
  else{titleBG();if(screen==='title')title();else if(screen==='job')charSelect();else drawSlots()}
