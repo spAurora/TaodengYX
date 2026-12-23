@@ -1,9 +1,10 @@
-桃灯夜行 2.6 · 四海同行  /  开发资料
+桃灯夜行 2.7 · 万象流光  /  开发资料
 
 直接玩请打开主目录的「桃灯夜行.html」，不需要解压源码。
 若要自行修改，把本压缩包内容解压到空目录，保持 work 子目录结构。运行 python work/build.py 会在同级 outputs 内生成完整单文件游戏，覆盖该生成位置上同名的 HTML。仅需 Python 3 标准库，不依赖服务器或外部资源。
+运行 python -X utf8 work/qa_luster27.py 检查内置的四职业招式预览与实战绘制。画质、心法、命中和双人挑战另有 qa_*27.py。说明见 work/luster27.md。
 四人组队和交易回归可运行 python -X utf8 work/qa_online26.py --interrupt 。加 --cloud 使用公网信令。组队说明见 work/online26.md 。
-2.6 可读 2.0 至 2.5 角色。运行 node work/audit23.cjs 检查模块清单和 164 招。底层重构评估与复测命令见 work/architecture23.md。
+2.7 可读 2.0 至 2.6 角色。运行 node work/audit23.cjs 检查模块清单和 164 招。底层重构评估与复测命令见 work/architecture23.md。
 qa_motion22.py、qa_forge22.py、qa_glow22.py、qa_cool22.py、qa_ledge22.py 和 qa_passive22.py 分别验证移动绘制、强化、光效、冷却、落点和被动。1.x 使用独立角色。安装包与验证见 work/installer/README.md。qa_high21.py 验证踏板、远景和图标，qa_cooldown21.py 测试冷却与读档，qa_preview21.py 测试 164 招观武动画及战斗状态隔离。运行时默认使用 outputs 内游戏。
 
 hub20.js 负责万象导航与大容量狐囊的本地存储。satchel20.js 管行囊和三套配装，sigil20.js 管器魂印，looter20.js 管自动拾取、分解、暂存与找回。mastery20.js 管武学修习，farm20.js 管连猎，realm20.js 管异界试炼，costume20.js 管人物装备外观与试衣镜，dojo20.js 管演武场。

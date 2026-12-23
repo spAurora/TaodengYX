@@ -21,7 +21,7 @@ function title(){
  c.restore();
  let ruby='#a02d28';box(552,224,32,67,ruby,'#ffc791',5);box(555,227,26,61,null,'#ffc791',3);
  brush('双',568,244,22,'#ffe5b2');brush('侠',568,271,22,'#ffe5b2');
- rule(138,344,82,'#d6b475');rule(397,344,82,'#d6b475');brush('四 海 同 行',309,344,32,'#ffdf9c');center('2.6　·　进入角色后按 F10 组队',309,387,16,'#ffedc9');
+ rule(138,344,82,'#d6b475');rule(397,344,82,'#d6b475');brush('万 象 流 光',309,344,32,'#ffdf9c');center('2.7　·　按 C 预览招式　·　F10 组队',309,387,16,'#ffedc9');
  let idx=loadRecent();
  btn(171,418,274,60,idx>=0?'继续冒险':'踏入江湖',startDefault,'gold',25);
  btn(171,493,132,44,'角色存档',()=>{slot=Math.max(0,idx);screen='slots'},'normal',17);

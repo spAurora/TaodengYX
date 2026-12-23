@@ -88,7 +88,7 @@ TEST="""()=>{
  beginMap(9,0);
  p.y=G-sc.fells.base-330;p.air=true;Fells.tick();
  const many=sc.mobs.slice(),maxed=m=>Object.assign(m,{hurtTm:.10,slow:1.86,stun:.75,chill:1.85,fracture:2.41,burn:1.57,
-  burnCd:.3,fire:283.83,brand23:s.play+3.7,inscriber23:'铜鼓传电',knock:55});
+  burnCd:.3,fire:283.83,brand23:s.play+3.7,inscriber23:'雷鼓',knock:55});
  many.forEach(maxed);
  for(let n=0;n<24;n++)bolt(sc.width+1501,G-22,550,0,22,'#ff7448',64,5,4,'none',.34);
  sync(frame());check(sc.mobs.length===many.length&&sc.shots.length===24,'loaded field');

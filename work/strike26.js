@@ -85,7 +85,7 @@ window.Strike26=(()=>{
   // Automatic second-promotion attacks also report source 1.
   if(k===1&&actor.lv>=28&&!mark&&pull===null&&!thunder)return true;
   return books.get(actor.job)[k].some(a=>a.unlock<=actor.lv&&a.effect===effects[fx]&&
-   (!mark||mark===a.name&&a.tech23.gain==='mark')&&(pull===null||a.tech23.shape==='pull')&&
+   (!mark||mark===Tech23.markKey(a.name)&&a.tech23.gain==='mark')&&(pull===null||a.tech23.shape==='pull')&&
    (!thunder||a.element==='thunder'))
  }
  function bucket(now,visit){return {time:now,left:384,targets:new Map(),last:0,visit}}

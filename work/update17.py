@@ -26,7 +26,7 @@ def photo17(name,label,caption):
 
 add('1.7 · 出招',title('folio','按单引号配招，按 E 换卷')+
  part('folio17','## 接口')+
- photo17('folio','自由配招','48 级剑客选中「雪映寒汀」。先点一招，再点下方要替换的格子。三卷可各存八招。')+
+ photo17('folio','自由配招','48 级剑客选中「霜华剑」。先点一招，再点下方要替换的格子。三卷可各存八招。')+
  """<h3>1.7 按键表</h3><p>数字键使用键盘上排。按住攻击键可以接续出招，心法点按一次就能维持一段时间。普通绝招之间无需等待旧版的独立冷却，仍要等上一招收势。早期章节中的图片保留原版布局。</p>"""+
  table('操作 按键或入口',[
  ['移动与跳跃','A、D 或方向键。空格或 W 跳跃，空中再跳一次。S 加空格下穿平台，Shift 闪身。'],
@@ -75,7 +75,7 @@ add('1.7 · 施法',title('flourish','冰脊、连雷和四门招式')+
  """<p>上述测试检查绘制过程，不代表实战帧率或伤害。</p></details>""")
 tone17=read('resonance17.md')
 audio17=P/'resonance17.wav'
-demo17='<audio controls preload="metadata" aria-label="碎汀冰脊、檐铃引电、煞和杀的音效对照" src="data:audio/wav;base64,'+base64.b64encode(audio17.read_bytes()).decode()+'"></audio>'
+demo17='<audio controls preload="metadata" aria-label="冰脊、引雷铃、煞和杀的音效对照" src="data:audio/wav;base64,'+base64.b64encode(audio17.read_bytes()).decode()+'"></audio>'
 add('1.7 · 辨声',title('resonance','听冰裂、电弧和两种暴击落点')+
  md(tone17.split('## 试听')[0])+demo17+
  md(tone17.split('## 试听')[1].split('## 接入方式')[0])+

@@ -216,21 +216,21 @@ function blossom(){
 // Named choreography also distinguishes side branches sharing the same skill number.
 const motifs=new Map();
 function set(fn,names){for(const name of names.split(' '))motifs.set(name,fn)}
-set(bird,'逐风破 鹤唳穿云 纸鸢钉影 折纸迎风 双飞燕 霜翎破 白雁回身 雷雀探枝 碎瓦惊鸿 归巢引 长风万里 鸿雁投沙 白翎开剪 纸燕衔炭 金乌炼砂 破晓金鸡 金羽贯天 鸦羽织网 芦间穿燕 履水如飞');
-set(koi,'回澜诀 石上听泉 饮露还锋 鱼鳞落雨 墨池涌夜 蝉翼掠水 潮头拍岸 伏潮归脉 潮生抱石 纸鱼引渡 息随潮生 砚底生泉');
-set(moon,'月钩回鞘 雪映寒汀 古镜分辉 水月倒悬 乌藤饮月 抱月沉江 飞檐借月 水纹分月 霜镜鸣雷 踏月翻身 弯弓照夜 缺月补弦 青萍问心');
-set(lantern,'孤灯照骨 倒海翻灯 夜网收灯 残灯缝影 灯船归渡 灯罩扣魂 灯河万盏 点火挑灯 烛心通明');
-set(lotus,'朱砚回春 枯荷惊蛰 九转归丹 莲座听雨 石佛推门 金刚震 赤脉周天');
-set(bell,'铜铃碎响 檐铃引电 镇魂印 司更巡电 铜钟抱柱 玉漏添水');
-set(antlers,'霜蹄踏露 林下鹿哨 雪堆鹿角 银角引霆');
-set(wheel,'朝阳开峡 金篆开山 风钻破楼 长虹渡关 曙色开弦 赤轮滚地 金轮伏魔 贯日满弓 白虹照胆');
-set(lion,'石狮镇巷 开门两响 伏虎撼山 石狮蹬门 卧虎吞溪 雨打铜人 狐火咒 铁衣晨练');
-set(bamboo,'双柳裁风 三叶分梢 竹节穿云 缠枝绊马 暮雨穿林 寒潭芦雪 柳堤试锋 穿竹留白 落叶知秋 烟蓑避雨');
-set(stele,'断碑一字 石桩锁地 悬岩落杵 一矢空城 崩崖落斧 卸甲归田 雪岭封关 沉岳归根 孤峰藏锋');
-set(drum,'铜鼓传电 惊堂裂鼓 百炉同铸 夜叩三更 擂鼓裂阵 雷鼓撼城 击节壮胆');
-set(blades,'天河剑阵 横溪照影 万川入鞘 剪影遁形 过桥无痕 入夜无声 冻浦磨锋 雷书破阵 窗纸替身');
+set(bird,'逐风破 鹤唳 缚影 纸鹤 双飞燕 霜翎破 雁返 雷雀 惊鸿 归巢引 长风万里 鸿雁投沙 白翎开剪 火燕 金乌炼砂 破晓金鸡 金羽贯天 鸦羽织网 飞燕步 踏波');
+set(koi,'回澜诀 叠浪斩 饮露 唤雨 墨涡 掠水 推潮掌 伏潮归脉 潮生 纸鱼 调息 涌泉');
+set(moon,'回月 霜华剑 古镜分辉 水月镜 饮月矢 抱月 飞檐借月 分月斩 霜镜鸣雷 踏月翻身 弯弓照夜 缺月补弦 青萍诀');
+set(lantern,'孤灯照骨 倒海翻灯 夜网收灯 残灯缝影 灯船归渡 摄魂灯 灯河万盏 挑灯 明烛');
+set(lotus,'回春咒 惊蛰 九转归丹 莲座听雨 石佛推门 金刚震 赤脉周天');
+set(bell,'震铃 引雷铃 镇魂印 司更巡电 铜钟 玉漏添水');
+set(antlers,'霜蹄 林下鹿哨 雪堆鹿角 银角引霆');
+set(wheel,'朝阳开峡 金篆 钻拳 长虹渡关 曙色开弦 赤轮滚地 金轮伏魔 贯日满弓 白虹照胆');
+set(lion,'石狮阵 双响 伏虎拳 石狮蹬门 卧虎吞溪 雨打铜人 狐火咒 铁衣');
+set(bamboo,'双斩 三连矢 穿竹 缠藤 暮雨 霜落 试锋 破竹箭 落叶知秋 烟蓑');
+set(stele,'断碑 锁地桩 悬岩落杵 一矢空城 崩崖落斧 卸甲掌 雪岭封关 沉岳归根 藏锋');
+set(drum,'雷鼓 惊堂裂鼓 百炉同铸 夜叩三更 破阵拳 雷鼓撼城 鼓劲');
+set(blades,'天剑阵 水刃 万川入鞘 遁影 无痕剑 入夜无声 冻浦磨锋 雷书破阵 替身符');
 set(boat,'烟雨归帆 逆水摇橹 双桨平波 焚舟破釜');
-set(blossom,'梅梢点穴 红绡绕指 花雨裁烟');
+set(blossom,'点梅 红绡 花雨');
 function motif(e){return motifs.get(e.name)||({ice:star,fire:flame,water:koi,light:wheel,earth:stele,shadow:moon,thunder:star,wind:bird})[e.element]||blades}
 
 // Marks follow the combat centres in world space. Keep the creature's face visible.

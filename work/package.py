@@ -52,6 +52,9 @@ paths.extend(str(k.relative_to(P).as_posix()) for k in sorted((P/'relay25').rglo
 for n in 'net26 avatars26 swarm26 loot26 strike26 trade26 crew26 route26 online26'.split():
  paths.extend([n+'.md','qa_'+n+'.py'])
 paths.extend([n+'26.jpg' for n in 'crew crewhud crewroom exchange gather party'.split()])
+paths.extend([n+'27.md' for n in 'aura blade bow burst duo effects fist luster rune'.split()])
+paths.extend(['qa_'+n+'27.py' for n in 'aura burst duo effects luster'.split()])
+paths+=['gallery27.jpg','settings27.jpg']
 archive=out/'开发资料.zip'
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=4) as z:
  for k in paths:

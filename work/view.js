@@ -63,6 +63,7 @@ function targetSeal23(m){
  jewel(0,0,10,'#b72936');center('痕',0,0,12,'#fff1ba',true);c.restore()
 }
 function drawWorld23(){
+ Luster27.begin(sc);
  let z=sc.zone,r=sc.room,d=BOOK[z],cam=sc.cam;
  let pos=r===4?.10+.80*cam/(sc.width-W):r===6||r===7||r===10||r===11?.15+.68*cam/(sc.width-W):r>=3?.54:.03+.16*r+.58*cam/(sc.width-W);
  c.save();if(shake&&screenShake)c.translate(rand(-shake,shake),rand(-shake,shake));
@@ -128,13 +129,17 @@ function drawWorld23(){
  }
  Haul.draw();Jump23.draw();
  Craft.carried();
+ Luster27.residue(c,sc);for(const e of sc.fx)Luster27.windup(c,e);
  if(Online26.active())Avatars26.draw();
  if(!p.air)shadow(p.x,p.y,31);
  c.save();if(p.ifr>0&&p.ifr<.68&&Math.floor(t*16)%2)c.globalAlpha=.65;
- if(Spell.active().length)Flourish.aura(c,p,live,Spell.active());Strike25.followThrough(c);Render23.character();c.restore();
- for(let e of sc.fx)if(e.tech)Spell.draw(e);else FX.cast(c,e);
- for(let b of sc.shots)FX.bolt(c,b,live);
+ const buffs27=Spell.active();
+ if(buffs27.length){Flourish.aura(c,p,live,buffs27);Aura27.draw(c,p,live,buffs27)}
+ Strike25.followThrough(c);Render23.character();c.restore();
+ for(const e of sc.fx){if(e.tech)Spell.draw(e);else FX.cast(c,e);Luster27.cast(c,e)}
+ for(const b of sc.shots){Luster27.flight(c,b,live);FX.bolt(c,b,live)}
  Souls.draw(c,sc,p,s,live,absorbing());Scroll18.draw();
+ for(const f of sc.soulFX)Luster27.soul(c,p,f);
  for(let a of sc.sparks){c.globalAlpha=Math.min(1,a.l*5);jewel(a.x,a.y,a.r,a.color)}c.globalAlpha=1;
  Strike25.draw(c);
  for(const a of sc.floats)if(!a.grade){

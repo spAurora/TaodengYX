@@ -372,6 +372,7 @@ function move(dt){
 }
 function projectiles(dt){
  for(let e of sc.fx){
+  if(e.t<1&&e.t+dt/e.dur>=1)Luster27.finish(sc,e);
   e.t+=dt/e.dur;if(e.tech){Spell.pulse(e);continue}
   if(!e.hit&&e.t>=(e.tech23?.times[0]??(e.type==='rain'?.43:.26))){e.hit=true;resolveCast(e)}
  }

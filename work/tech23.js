@@ -10,6 +10,14 @@ window.Tech23=(()=>{
    book.set(key,Object.freeze({shape,times:Object.freeze(times.slice()),width,lift,when,gain,desc}))
  }
  register(window.Martial23);register(window.Mystic23);
+ // 2.6 uses these strings as the on-wire IDs of marks on enemies.
+ // Keep them out of the UI, but stable in snapshots and combat reports.
+ const markIds=new Map(Object.entries({
+  缚影:'纸鸢钉影',无痕剑:'过桥无痕',潮生:'潮生抱石',锁地桩:'石桩锁地',烈鞭腿:'鞭梢炸火',
+  冰脊:'碎汀冰脊',火线:'灯芯一线',火燕:'纸燕衔炭',摄魂灯:'灯罩扣魂',
+  三连矢:'三叶分梢',暮雨:'暮雨穿林',霜落:'寒潭芦雪',破竹箭:'穿竹留白',霜蹄:'霜蹄踏露'
+ }));
+ const markKey=name=>markIds.get(name)||name;
  function decorate(a,job){
   a.tech23=book.get(job+':'+a.name);
   return a
@@ -92,7 +100,7 @@ window.Tech23=(()=>{
    case 'execute':return m.hp<=m.max*.35;
    case 'elite':return m.boss||m.elite;
    case 'opener':return m.hp>=m.max;
-   case 'marked':return m.brand23>s.play&&m.inscriber23!==e.name
+   case 'marked':return m.brand23>s.play&&m.inscriber23!==markKey(e.name)
   }
  }
  // Evaluate before the original status or ice shatter, but pay only after a real hit.
@@ -102,7 +110,7 @@ window.Tech23=(()=>{
   e.triggers23.add(m);
   const g=e.tech23.gain;
   switch(g){
-   case 'mark':m.brand23=s.play+4;m.inscriber23=e.name;break;
+   case 'mark':m.brand23=s.play+4;m.inscriber23=markKey(e.name);break;
    case 'break':m.fracture=Math.max(2,m.fracture||0);break;
    case 'slow':m.slow=Math.max(2,m.slow||0);break;
    case 'burn':const hot=m.burn>0;m.burn=1.6;m.burnCd=.4;m.fire=Math.max(hot?m.fire:0,e.damage*.08);break;
@@ -114,5 +122,5 @@ window.Tech23=(()=>{
    float(p.x,p.y-151,rewards[g],'#ffe990',15);
   e.paid23=true
  }
- return {register,decorate,describe,area,inside,share,begin,eligible,grant}
+ return {register,decorate,describe,area,inside,share,begin,eligible,grant,markKey}
 })();

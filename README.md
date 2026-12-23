@@ -8,8 +8,16 @@
 
 - 安装版请在 Releases 里下载名称以 `windows-x64.msi` 结尾的文件。安装在当前账户，默认提供桌面和开始菜单入口。安装包尚未签名。
 - 便携版请下载 `windows-x64.zip`，完整解压后运行「桃灯夜行.exe」。需要 Microsoft Edge WebView2 运行时。也可以直接打开同目录的「桃灯夜行.html」。游戏可离线运行。
-- 2.6 支持 2.0 至 2.5 存档。升级、移动文件或更换浏览器前请按 Esc 导出 JSON。角色没有自动出现时，在标题页选择「角色存档」并向空栏导入备份。1.x 存档请保留在原版。
+- 2.7 支持 2.0 至 2.6 存档。升级、移动文件或更换浏览器前请按 Esc 导出 JSON。角色没有自动出现时，在标题页选择「角色存档」并向空栏导入备份。1.x 存档请保留在原版。
 - 在浏览器里，Ctrl + W 可能会关闭页面。推荐使用独立窗口，或用 Ctrl + ↑ 大跳、Z 吸魂。
+
+## 2.7 万象流光
+
+四职业共 164 招增加专属图形和粒子。按 **C** 打开武学，点「动画预览」看飞行轨迹和逐段命中。按 **Esc → 画面设置** 可分开调整自己和队友的特效，默认自己华丽、队友精简。
+
+![四职业技能预览](work/gallery27.jpg)
+
+[技能特效](work/luster27.md) · [剑客](work/blade27.md) · [符师](work/rune27.md) · [弓手](work/bow27.md) · [拳师](work/fist27.md) · [心法](work/aura27.md) · [命中](work/burst27.md) · [双人挑战](work/duo27.md) · [画质设置](work/effects27.md)
 
 ## 2.6 四海同行
 
@@ -45,7 +53,7 @@
 
 [技能树](work/tree24.md) · [雷珠](work/volts24.md) · [剑客](work/blade24.md) · [符师](work/rune24.md) · [弓手](work/bow24.md) · [拳师](work/fist24.md)
 
-![檐铃引电](work/volts24.jpg)
+![引雷铃](work/volts24.jpg)
 
 ## 常用按键
 
@@ -82,8 +90,8 @@ python -X utf8 work/build.py
 python -X utf8 work/manual.py
 ./work/compile.ps1
 python -X utf8 work/package.py
-./work/installer/build.ps1 -Version 2.6.0
-./work/installer/verify.ps1 -Version 2.6.0
+./work/installer/build.ps1 -Version 2.7.0
+./work/installer/verify.ps1 -Version 2.7.0
 ```
 
 Windows 版需要 x64 的 .NET Framework 编译器。安装包脚本在临时目录缓存并校验 WiX 工具。输出在 `outputs`。WebView2 SDK 的许可和声明见 [work/wv2](work/wv2)。
@@ -94,6 +102,11 @@ Windows 版需要 x64 的 .NET Framework 编译器。安装包脚本在临时目
 
 ```powershell
 node work/audit23.cjs
+python -X utf8 work/qa_luster27.py
+python -X utf8 work/qa_effects27.py --built
+python -X utf8 work/qa_burst27.py --built
+python -X utf8 work/qa_aura27.py --built
+python -X utf8 work/qa_duo27.py
 python -X utf8 work/qa_online26.py --interrupt
 python -X utf8 work/qa_trade26.py
 python -X utf8 work/qa_route26.py

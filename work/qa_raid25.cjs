@@ -32,6 +32,7 @@ const skillBits=32704,button=i=>1<<i;
 for(let job=0;job<4;job++){
  for(const field of ['names','icons','cost','cool'])assert.equal(raid[field][job].length,9);
  for(let k=0;k<=8;k++){
+   assert.ok(raid.names[job][k].length>=2&&raid.names[job][k].length<=(k===8?4:3));
   const w=raid.create(job,(job+1)%4,0);
   w.step(.54,1,0);
   w.step(.05,button(6+k),0);

@@ -109,7 +109,7 @@ const Preview21=(()=>{
    const lift=elapsed<.2?Math.sin(Math.PI*elapsed/.2)*5:0;
    shadow(m.x,0,29);drawMob(c,m.x,-lift,m,m.chill?0:v.age,1);
    if(m.chill)Impact.frozen(m);
-   if(elapsed<.36){
+   if(elapsed<.36&&!Burst27.preview(c,e,m,elapsed)){
     c.save();c.globalAlpha=1-elapsed/.36;
     for(let i=0;i<7;i++){
      const theta=i*.898+j;
@@ -163,14 +163,20 @@ const Preview21=(()=>{
   for(let j=0;j<17;j++)jewel(87+50*j,446,3,'#8f8365');
   c.save();c.translate(473-centerAt*scale,428);c.scale(scale,scale);
   const actor=a.special24?Moves24.preview(e,v.mobs,z):null;
+  e.t=progress;const action27=actor||e;Luster27.windup(c,action27,true);
   showBand(z);targets(z);shadow(h.x,0,32);
-  if(a.type==='buff'&&z>.15)Flourish.aura(c,h,age,[a]);
+  if(a.type==='buff'&&z>.15){Flourish.aura(c,h,age,[a]);Aura27.draw(c,h,age,[a],true)}
   drawHero(c,h.x,h.y,h,age,1.09);
-  e.t=progress;
-  if(progress>0&&progress<1){if(actor)Moves24.paint(c,actor,!!v.band);else if(tech)Spell.draw(e);else FX.cast(c,e)}
+  if(progress>0&&progress<1){
+   if(actor)Moves24.paint(c,actor,!!v.band);else if(tech)Spell.draw(e);else FX.cast(c,e);
+   Luster27.cast(c,action27,false,true)
+  }else if(z>=dur)Luster27.embers(c,e,z-dur,true);
   for(const b of bolts){
    const u=z-v.launch;
-   if(u>=0&&u<b.life)FX.bolt(c,{...b,x:22+b.vx*u,y:-44+b.vy*u},age);
+   if(u>=0&&u<b.life){
+    const shot={...b,x:22+b.vx*u,y:-44+b.vy*u,age27:u};
+    Luster27.flight(c,shot,age,false,true);FX.bolt(c,shot,age)
+   }
    for(const {at,fx} of b.contacts)if(u>=at&&u<at+fx.dur){fx.t=(u-at)/fx.dur;FX.cast(c,fx)}
   }
   c.restore();

@@ -5,12 +5,12 @@ def picture20(stem,label,caption):
 
 def notes20(stem):
  text=re.split(r'^## (?:离线验证|测试方法|回归测试|回归检查|开发验证|验证|复测)\s*$',read(stem+'.md'),flags=re.M)[0]
- if stem.endswith('26'):text=re.sub(r'^# ', '## ', text)
+ if stem.endswith(('26','27')):text=re.sub(r'^# ', '## ', text)
  if stem.endswith('25'):
   text=re.sub(r'^# (?:桃灯夜行 2.5 · |2.5 · )?', '## ', text)
   text=text.split('## 开发验证')[0]
  if stem.endswith('24'):
-  text=text.replace('，详见[檐铃引电](volts24.md)','')
+  text=text.replace('，详见[引雷铃](volts24.md)','')
   text=re.sub(r'^# (?:桃灯夜行 2.4 · )?', '## ', text)
  if stem.endswith('23'):
   text=re.sub(r'^# (?:桃灯夜行 2.3 · |2.3 · )?', '## ', text)
@@ -23,24 +23,24 @@ def notes20(stem):
 
 legacy20=sections[1:]
 sections[:]=[]
-add('2.6 · 四海同行',title('start','从桃花津重新出发')+"""
-<p class="lead"><strong>2.6 可沿用 2.0 至 2.5 角色，不读取或导入 1.x 角色。</strong>从旧版迁移前请按 Esc 导出备份。换安装位置后角色栏若为空，请在标题页选空栏导入 JSON。</p>
+add('2.7 · 万象流光',title('start','从桃花津重新出发')+"""
+<p class="lead"><strong>2.7 可沿用 2.0 至 2.6 角色，不读取或导入 1.x 角色。</strong>从旧版迁移前请按 Esc 导出备份。换安装位置后角色栏若为空，请在标题页选空栏导入 JSON。</p>
 <p>按 <kbd>C</kbd> 或单引号进入选招页，点「动画预览」。需要比较实际输出时可进入 <kbd>F8</kbd> 听雨演武场。主动招式各自计时，两次起手至少间隔 0.5 秒，切卷不能跳过冷却。</p>
 <p>按 <kbd>F5</kbd> 可直接给灵犀诀加点。按 <kbd>6</kbd> 可以预览不同满器的强化收益。先到石拱桥入口试试跳上桃树枝，能站的横面两端有金色菱形。</p>
 <p>在 Esc 的画面设置中可打开帧率显示。自动平衡会在持续掉帧后调整场景分辨率，界面保持所选分辨率。原生画质保留完整分辨率和逐帧动作。流畅优先将场景上限设为 1280 × 720。稳帧模式默认开启，遇到绘制中断时保留上一帧。</p>
 <p>想试新招，可以新建符师。按 <kbd>I</kbd> 开心法，<kbd>L</kbd> 冰封怪群，再按 <kbd>U</kbd> 放三颗雷珠。按 <kbd>C</kbd> 打开<a href="#mastery20">本门技能树</a>。旧存档保留自定义配键，在自由配招第一页点「重置本卷」即可换成新的默认顺序。</p>
 <p>按住 Ctrl 加 W 或 ↑ 大跳，点右上角小地图展开<a href="#farm20">行路图</a>，寻找路灯和宝箱。施放技能前可在<a href="#mastery20">武学连招</a>查刻痕、时机与流派。<a href="#realm20">十二守灯人</a>列出首领绝技的躲法。</p>
-"""+shot('display23','画面设置　·　可观察帧率以及场景和界面各自的渲染宽度。')+"""
+"""+notes20('luster27')+shot('gallery27','观武台实机截取的四职业招式。')+shot('settings27','画面设置　·　可以独立选择本人与队友的特效档位。')+"""
 <p>背包开局是空的。按 <kbd>B</kbd>，左边四件已经穿在身上。先看它们的词条，再出东门到石拱桥。按住 J 出招，按住 Ctrl 或 Z 吸魂。拿到第一件装备就打开行囊，把鼠标移过去，看右边换上以后的变化。想留给其他配装用，先上锁。</p>
 <p>按 <kbd>F2</kbd> 找到下一件想做的事。新角色可以去<a href="#start20">演武场</a>试一套招式。老玩家可以直奔<a href="#sigil20">器魂印</a>、<a href="#farm20">灯阵连猎</a>和<a href="#realm20">异界试炼</a>。</p>
 <div class="numbers"><span><b>164</b>四职业招式总数</span><span><b>16</b>二转分支</span><span><b>3</b>配装方案</span><span><b>12</b>异界主题</span></div>
 <p>单个角色沿一条路线最多掌握 30 招，含普攻。本门 25 招、一转 2 式、二转 3 式。武学修习改变这些招式的表现，单独计入修习进度。</p>
 """+picture20('hub20','万象导航','万象录　·　截图中的角色等级、物品和解锁状态以示例角色为准。')+"""
 <h3>怎么查手册</h3>
-<p>前九章是 2.6 实用指南。接下来三章按<a href="#studyGear20">装备与暴击试算</a>、<a href="#studyDrop20">灵物和掉落</a>、<a href="#studyPath20">转职与副本</a>整理台韩端游资料。后面的 1.x 历史参考保留旧地图攻略、招式表、音频和当年的测试范围。遇到界面、按键和规则差异，以 2.x 章节和游戏内说明为准。</p>
+<p>前九章是 2.7 实用指南。接下来三章按<a href="#studyGear20">装备与暴击试算</a>、<a href="#studyDrop20">灵物和掉落</a>、<a href="#studyPath20">转职与副本</a>整理台韩端游资料。后面的 1.x 历史参考保留旧地图攻略、招式表、音频和当年的测试范围。遇到界面、按键和规则差异，以 2.x 章节和游戏内说明为准。</p>
 <p>单机冒险无需联网。用原角色按 F10 可进入<a href="#start20">主线组队</a>。按 F9 可进入<a href="#start20">双人合作</a>。本作的人物、故事、战斗、美术和配乐均独立制作。外部资料用于机制研究。地图有共用远景的区域，截图中的物品、材料与效果会随角色进度而变化。</p>
 """)
-add('2.6 · 操作',title('start20','四人主线组队、交易、双人挑战与演武场')+
+add('2.7 · 操作',title('start20','四人主线组队、交易、双人挑战与演武场')+
  table('目标 入口 在哪里看结果',[
  ['用现有角色组队','F10　主线组队','创建或加入房间。点「跟队」会合，同图可以交换装备。'],
  ['邀请好友一起打首领','F9　双人挑战','私发房间码，队友加入并准备后，房主开战。'],
@@ -62,7 +62,7 @@ extra22={
  'realm20':notes20('boss23')+shot('boss23','终章守灯人　·　红月赴宴第一段。'),
  'mastery20':notes20('strike25')+shot('strike25','剑、拳、箭、符的命中表现。')+notes20('audio25')+'<audio controls preload="none" src="data:audio/wav;base64,'+base64.b64encode((P/'audio25.wav').read_bytes()).decode()+'"></audio>'+notes20('mastery24')+shot('school24','师门传承　·　一转、二转与秘卷终式。')+
  notes20('folio24')+shot('folio24','符师一级默认键位　·　K、L、U 三招攻击，I 键心法。')+
- notes20('volts24')+shot('volts24','听雨演武场　·　檐铃引电在身前凝成三珠。')+
+ notes20('volts24')+shot('volts24','听雨演武场　·　引雷铃在身前凝成三珠。')+
  ''.join(notes20(n)+shot(n,cap) for n,cap in [('rune24','符师　·　火狐、冰脊与折纸。'),('blade24','剑客　·　万川入鞘。'),('bow24','弓手　·　藤索、雁阵与枫钉。'),('fist24','拳师　·　拳风、石杵与金锤。')])+
  notes20('tree24')+notes20('tech23')+notes20('martial23')+notes20('mystic23')+notes20('passive22')+shot('passive22','灵犀诀的下一重面板预览。'),
  'costume20':notes20('glow22')+shot('glow22','不同强化等级的出招光效。')

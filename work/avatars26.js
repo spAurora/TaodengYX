@@ -174,10 +174,13 @@ window.Avatars26=(()=>{
       if(e.id>=25)Crest18.draw(c,e)
      }
     }
+    Luster27.cast(c,e,true)
    }
    for(const b of m.bolts){
     const x=mix(b.x,b.X,f),y=mix(b.y,b.Y,f);
-    if(abs(x-cam-640)<780&&abs(y+lift-360)<465)FX.bolt(c,{...b,x,y},now/1000)
+    if(abs(x-cam-640)<780&&abs(y+lift-360)<465){
+     const shot={...b,x,y};Luster27.flight(c,shot,now/1000,true);FX.bolt(c,shot,now/1000)
+    }
    }
   }finally{c.restore()}
  }

@@ -70,7 +70,7 @@ function equipBest(){Haul.flush(s);const count=Gear.auto(s);stats();save();toast
 function pause(){if(screen==='game'&&!menu)openPanel('pause')}
 function exportSave(){
  save();const u=URL.createObjectURL(new Blob([JSON.stringify({game:'桃灯夜行',edition:2,hero:s})],{type:'application/json'})),a=document.createElement('a');
- a.href=u;a.download='桃灯夜行2.6-'+jobs[s.job]+'-'+s.level+'级-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)
+ a.href=u;a.download='桃灯夜行2.7-'+jobs[s.job]+'-'+s.level+'级-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)
 }
 const file=document.querySelector('#restore');
 file.onchange=async()=>{

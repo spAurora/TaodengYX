@@ -33,6 +33,7 @@ for(let job=0;job<4;job++){
   list.forEach((a,i)=>{
    assert.equal(i,a.id);
    const key=job+':'+a.name;
+   assert.ok(a.unlock>=25?a.name.length===4:[2,3].includes(a.name.length),'skill name length '+key);
    const q=ctx.Tech23.decorate(a,job).tech23;
    assert.ok(q,'missing skill '+key);
    assert.ok(q.desc&&Number.isFinite(q.lift)&&q.width>0&&q.times.length&&q.times.every((v,j)=>v>=0&&v<1&&(!j||v>q.times[j-1])),key+' timing/geometry');

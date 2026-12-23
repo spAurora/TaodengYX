@@ -230,10 +230,11 @@ window.Team25=(()=>{
   if(k!==3&&k!==4&&k!==6&&k!==8)Art23.draw(c,a);
   c.restore()
  }
- function hit(h){
+ function hit(h,duo){
   const p=clamp(h.t,0,1),enemy=h.side===-1,col=enemy?warn:inks[h.side];
   c.save();c.translate(h.x,h.y-44);c.globalAlpha=clamp((1-p)*4,0,1);
-  if(p<.52){
+  if(duo?.active(h.side)&&[0,1].includes(h.side))duo.impact(h);
+  else if(p<.52){
    halo(0,0,45*(1-p),col);
    for(let n=0;n<8;n++){
     const r=n*2.4+h.id,w=p*58;
@@ -361,6 +362,9 @@ window.Team25=(()=>{
   sounds(q);
   c.save();c.lineCap=c.lineJoin='round';
   field(q);
+  // Large silhouettes stay behind warning areas, combatants and damage numbers.
+  const duo=window.Duo27?.frame(c,q,seat);
+  if(duo)duo.under();
   // Show the earliest pulse only when several warning rectangles share the same floor.
   for(const a of q.zones){
    if(a.kind===1&&q.zones.some(b=>b.kind===1&&b.x===a.x&&b.w===a.w&&
@@ -376,9 +380,10 @@ window.Team25=(()=>{
   }
   const a=q.players[seat],b=q.players[1-seat],overlap=abs(a.x-b.x)<84&&abs(a.y-b.y)<30;
   for(const i of [1-seat,seat])hero(q.players[i],i,q.t,i===seat);
-  for(const f of q.fx)effect(q,f);
-  for(const s of q.shots)shot(s,q);
-  for(const h of q.sparks)hit(h);
+  if(duo)duo.front();
+  for(const f of q.fx)if(!duo?.active(f.owner))effect(q,f);
+  for(const s of q.shots)if(duo?.active(s.owner)&&(s.owner===0||s.owner===1))duo.shot(s);else shot(s,q);
+  for(const h of q.sparks)hit(h,duo);
   for(const i of [1-seat,seat])name(q.players[i],i,i===seat,overlap);
   if(q.done)result(q,seat);else hud(q,seat,ping);
   c.restore()

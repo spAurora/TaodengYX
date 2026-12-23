@@ -1,4 +1,4 @@
-// 桃灯夜行 · 檐铃引电。所有弹体、轨迹与击中状态归本次施法所有。
+// 桃灯夜行 · 引雷铃。所有弹体、轨迹与击中状态归本次施法所有。
 ;(()=>{
 'use strict';
 const {abs,hypot,max,min,sin,cos,atan2,PI,floor}=Math,TAU=2*PI;
