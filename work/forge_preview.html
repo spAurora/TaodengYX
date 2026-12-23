@@ -1,8 +1,8 @@
 <!doctype html><html lang="zh-CN">
 <head><meta charset="utf-8"><title>桃灯夜行 · 淬炼图谱</title>
 <style>*{box-sizing:border-box}html,body{margin:0;height:100%;background:#081727;display:grid;place-items:center}
-canvas{display:block;width:min(100vw,166.667vh);height:auto}</style></head>
-<body><canvas width="2400" height="1440" title="单击或按空格键暂停 / 继续" aria-label="桃灯夜行，四种兵器与装备强化等级对照"></canvas>
+canvas{display:block;width:min(100vw,166.667vh);height:auto;touch-action:manipulation}</style></head>
+<body><canvas width="2400" height="1440" title="选部位、动作和对比等级，按空格暂停" aria-label="桃灯夜行，四职业各部位强化特效对照，左右键调节末列等级，上下键选部位，回车切动作，空格暂停"></canvas>
 <script src="hero.js"></script>
 <script>
 const b=document.querySelector('canvas'),g=b.getContext('2d'),W=b.width,H=b.height;
@@ -11,7 +11,7 @@ const font='Microsoft YaHei',pen='STXingkai',kai='KaiTi';
 const jobs=['剑客','符师','弓手','拳师'],arms=['长剑','符杖','长弓','拳套'];
 const names=['未淬炼','蓝星','蓝光','浓蓝','青绿','碧绿','紫焰','金辉','橙红','猩红','七彩流光'];
 const colours=['#c4d8de','#79c7ff','#509fff','#5789ff','#46e7d0','#63f892','#dc96ff','#ffda58','#ff9355','#ff5171','#fcf0de'];
-const marks=['剑锋留光','衣边流彩','步履飞星','玉坠悬辉'];
+const marks=['兵器','衣袍','轻靴','玉佩','全身'];
 function write(str,x,y,sz,color=gold,f=font,align='center',w=400){
  g.font=w+' '+sz+'px "'+f+'",KaiTi,sans-serif';g.fillStyle=color;g.textAlign=align;g.textBaseline='middle';g.fillText(str,x,y)
 }
@@ -35,6 +35,31 @@ function cloud(x,y,scale,fill){
  g.fill(new Path2D('M0 0C76 -11 81 4 112 -13Q127 -29 154 -21C192 -62 210 -30 244 -37Q265 -39 281 -53Q264 -27 223 -28Q199 -28 205 -19C229 -7 239 -24 249 -16Q270 -24 307 -19Q324 -16 347 -25Q322 -3 277 -15Q255 -17 236 -1Q218 11 183 0Q155 -8 127 3Q110 10 67 2Q41 0 0 0'));
  g.restore()
 }
+let slot=0,pose=0,rank=10,actors=[],targets=[],hover=-1;
+let t=2.23,hold=location.search.includes('still'),prev=performance.now();
+const columns=[397,835,1273,1711,2149],rows=[473,728,983,1238];
+function chooseSlot(j){slot=(j+marks.length)%marks.length;rebuild()}
+function chooseRank(j){rank=(j+11)%11;rebuild()}
+function choosePose(j){
+ pose=j%3;
+ if(hold&&pose===2)t=Math.floor(t/1.33)*1.33+.23;
+ rebuild()
+}
+function rebuild(){
+ actors=jobs.map((_,job)=>[1,3,5,7,rank].map(r=>{
+   const ranks=marks.slice(0,4).map((_,i)=>slot===4||slot===i?r:0);
+   return {job,dir:1,rank:ranks[0],ranks,items20:Array.from({length:4},()=>({level:28}))}
+ }));
+ draw(t)
+}
+function button(x,y,w,h,label,on,fn,col){
+ const over=targets.length===hover;
+ targets.push({x,y,w,h,fn});
+ g.beginPath();g.roundRect(x,y,w,h,10);
+ g.fillStyle=on?'#85471d':over?'#265958':'#11293a';g.fill();
+ g.strokeStyle=on?'#ffce70':over?'#54e8c8':'#52787c';g.lineWidth=on?3:1.5;g.stroke();
+ write(label,x+w/2,y+h/2,29,col||(on?light:aqua),font,'center',600)
+}
 function page(){
  const v=g.createLinearGradient(0,0,0,H);v.addColorStop(0,'#133746');v.addColorStop(.17,'#102933');v.addColorStop(.77,'#0c1b2b');v.addColorStop(1,'#163243');
  rect(0,0,W,H,v);rect(0,0,W,H,rad(1240,0,1060,'#22767d40'));
@@ -55,59 +80,64 @@ function page(){
  }
  g.strokeStyle='#e5be7b99';g.lineWidth=2;g.strokeRect(16,16,W-32,H-32);
  g.strokeStyle='#e5be7b55';g.lineWidth=1.2;g.strokeRect(24,24,W-48,H-48);
- rule(92,151,2308);
- write('桃灯夜行',116,94,46,gold,pen,'left');write('上 元 诡 宴',318,96,23,dim,kai,'left');
- write('淬 炼 图 谱',1199,95,78,'#091727',pen);
- write('淬 炼 图 谱',1199,91,78,light,pen);
- rule(701,90,932);rule(1468,90,1699);
- write('兵  器  篇',2282,94,35,gold,kai,'right');
- const cw=197;
- for(let j=0;j<=10;j++){
-  const x=282+cw*j,col=colours[j];
-  const shade=j===10?rainbow(x-58,0,116):col;
-  write('+'+j,x,191,36,col,font,'center',700);write(names[j],x,232,25,shade,font,'center',500);
-  line(x-48,264,x+48,264,shade,2.3);diamond(x,264,8,col);
-  if(j)line(x-cw/2,179,x-cw/2,1017,'#b6e2e113');
-  if(j===10)rect(x-cw/2,270,cw,760,'#82c5cb08')
+
+ rule(77,149,2323);
+ write('桃灯夜行',82,89,43,gold,pen,'left');write('强化光效图谱',314,89,39,light,kai,'left',700);
+ for(let j=0;j<5;j++)button(683+154*j,55,143,67,marks[j],slot===j,()=>chooseSlot(j));
+ ['站立','奔跑','出招'].forEach((v,j)=>button(1634+j*152,55,140,67,v,pose===j,()=>choosePose(j)));
+ button(2120,55,184,67,hold?'继续 ▶':'暂停 Ⅱ',hold,toggle);
+ for(let j=0;j<5;j++){
+  const x=columns[j],r=[1,3,5,7,rank][j],col=colours[r];
+  if(j===4){
+   rect(x-209,165,418,1103,'#66ddd70c');line(x-209,166,x-209,1268,'#68cdc579');
+   write('可调',x+154,206,24,aqua)
+  }else if(j>0)line(x-219,280,x-219,1268,'#81afc423');
+  const shade=r===10?rainbow(x,0,142):col;
+  write('+'+r,x-81,208,49,col,font,'center',700);
+  write(names[r],x+44,209,34,shade,kai,'center',700);
+  line(x-147,249,x+147,249,shade,2.3);diamond(x,249,8,col)
  }
  for(let i=0;i<4;i++){
-  const y=428+192*i;
-  if(i)line(76,y-167,2324,y-167,'#85d5c826');
-  write(jobs[i],116,y-87,39,gold,kai,'center',700);
-  write(arms[i],116,y-39,23,dim);
-  line(186,y-121,186,y-10,'#f5d49a73');
-  diamond(186,y-67,6,gold);
-  for(let j=0;j<=10;j++)ellipse(282+j*197-(i===0?22:4),y+3,47,7,'#030c18a6')
- }
- rule(84,1048,2316);rule(825,1100,990);rule(1410,1100,1575);
- write('单件淬炼  +10',1200,1104,48,light,kai,'center',700);
- const pieces=['兵器','衣袍','轻靴','玉佩'];
- for(let j=0;j<4;j++){
-  const x=252+548*j;
-  ellipse(x,1349,76,10,'#030c18a6');
-  write(pieces[j],x+221,1216,39,gold,kai,'left',700);
-  line(x+222,1252,x+366,1252,'#d8b87880');diamond(x+222,1252,5);
-  write(marks[j],x+221,1290,26,dim,font,'left');
-  if(j)line(x-134,1180,x-134,1338,'#f2d49b50');
- }
-}
-page();const sky=document.createElement('canvas');sky.width=W;sky.height=H;sky.getContext('2d').drawImage(b,0,0);
-function draw(t){
- g.drawImage(sky,0,0);
- for(let i=0;i<4;i++){
-  for(let r=0;r<11;r++){
-   const x=282+197*r-(i===0?22:i===1?7:0),y=428+192*i;
-   drawHero(g,x,y,{job:i,dir:1,rank:r,ranks:[r,0,0,0]},t,1.44)
+  const y=rows[i];
+  if(i)line(73,y-213,2328,y-213,'#b8eed635');
+  write(jobs[i],121,y-97,42,gold,kai,'center',700);
+  write(arms[i],121,y-45,25,dim);
+  line(193,y-121,193,y-31,'#f5d49a73');diamond(193,y-74,6);
+  for(let j=0;j<5;j++){
+   const x=columns[j]+(slot===1||slot===2?23:slot===3?0:-22);
+   ellipse(x,y+2,79,10,'#010c16a6');
+   g.save();g.beginPath();g.rect(columns[j]-205,y-210,408,247);g.clip();
+   const actor=actors[i][j];
+   actor.run=pose===1;actor.attack=pose===2&&t%1.33<.57?t%1.33/.57:0;
+   actor.combo=Math.floor(t/1.33)%3;
+   drawHero(g,x,y,actor,t,1.81);
+   g.restore()
   }
  }
- for(let j=0;j<4;j++){
-  let ranks=[0,0,0,0];ranks[j]=10;
-  drawHero(g,252+548*j,1346,{job:0,dir:1,ranks,rank:ranks[0]},t,2.04)
- }
+ rule(81,1284,2319);
+ write('末列强化等级',86,1354,32,light,font,'left',600);
+ for(let i=0;i<11;i++)button(314+i*114,1323,101,62,'+'+i,rank===i,()=>chooseRank(i),colours[i]);
+ write('← → 调级    ↑ ↓ 选部位    回车换动作    空格暂停',2310,1356,27,dim,font,'right')
 }
-let t=2.23,hold=location.search.includes('still'),prev=performance.now();
-function anim(now){if(!hold&&now-prev>65){t+=Math.min(.12,(now-prev)*.001);prev=now;draw(t)}requestAnimationFrame(anim)}
-draw(t);requestAnimationFrame(anim);
-function toggle(){hold=!hold;prev=performance.now()}
-addEventListener('click',toggle);addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat)toggle()})
+function draw(clock){targets=[];page()}
+function anim(now){
+ if(!hold&&now-prev>=42){t+=Math.min(.1,(now-prev)*.001);prev=now;draw(t)}
+ requestAnimationFrame(anim)
+}
+function toggle(){hold=!hold;prev=performance.now();draw(t)}
+function locate(e){
+ const r=b.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
+ return targets.findIndex(q=>x>=q.x&&y>=q.y&&x<q.x+q.w&&y<q.y+q.h)
+}
+b.addEventListener('pointermove',e=>{
+ const i=locate(e);
+ if(i!==hover){hover=i;b.style.cursor=i<0?'default':'pointer';if(hold)draw(t)}
+});
+b.addEventListener('click',e=>{const i=locate(e);if(i>=0)targets[i].fn();else toggle()});
+addEventListener('keydown',e=>{
+ const fn={Space:toggle,ArrowLeft:()=>chooseRank(rank-1),ArrowRight:()=>chooseRank(rank+1),
+   ArrowDown:()=>chooseSlot(slot+1),ArrowUp:()=>chooseSlot(slot-1),Enter:()=>choosePose(pose+1)}[e.code];
+ if(fn){e.preventDefault();if(!e.repeat||e.code.startsWith('Arrow'))fn()}
+});
+rebuild();requestAnimationFrame(anim);
 </script></body></html>

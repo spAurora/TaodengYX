@@ -79,7 +79,7 @@ const Deck=(()=>{
    Y=y=>120-(G-y-top)*(sc.fells?.030:sc.climb?37/(sc.climb.peak+55):.089);
    c.save();c.beginPath();c.rect(a+3,y+2,w-6,51);c.clip();
    rect(X(sc.cam),y+3,X(W)-X(0),48,'#56789235');
-   for(let v of sc.platforms){if(v.x+v.w<l||v.x>l+span)continue;line(X(v.x),Y(v.y),X(v.x+v.w),Y(v.y),v.terrace?['#9ae6c2','#91d8ff','#ffda83'][v.row]||'#ab9287':v.highway?'#78d8cc':'#a4b0b2',2)}
+   for(let v of (sc.ground22||sc.platforms)){if(v.x+v.w<l||v.x>l+span)continue;line(X(v.x),Y(v.y),X(v.x+v.w),Y(v.y),v.ledge22?v.ledge22==='branch'?'#a2f99b':'#ffb375':v.terrace?['#9ae6c2','#91d8ff','#ffda83'][v.row]||'#ab9287':v.highway?'#78d8cc':'#a4b0b2',2)}
    if(!top)line(a,121,a+w,121,'#9b8568',2);
    for(let v of sc.mobs)if(v.hp>0)ellipse(X(v.x),Y(v.y)-3,v.elite?3:1.7,v.elite?3:1.7,v.elite?'#ff5948':'#de9771');
    for(let v of sc.citizens)jewel(X(v.x),115,4,'#ffdf91');
@@ -89,7 +89,7 @@ const Deck=(()=>{
    if(sc.chest&&!sc.chest.open)jewel(X(sc.chest.x),Y(sc.chest.y)-5,4,gold);
    if(sc.shrine)jewel(X(sc.shrine.x),Y(sc.shrine.y)-5,4,'#8dcfff');
    // Highlight the precise landing surface the collision code is using.
-   const foot=!p.air&&sc.platforms.find(v=>v.y===p.y&&p.x>v.x-6&&p.x<v.x+v.w+6);
+   const foot=!p.air&&(sc.ground22||sc.platforms).find(v=>v.y===p.y&&p.x>v.x-6&&p.x<v.x+v.w+6);
    if(foot){
      const start=X(foot.x),end=X(foot.x+foot.w),fy=Y(foot.y);
      line(start,fy,end,fy,'#112332',4);

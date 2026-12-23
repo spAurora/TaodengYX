@@ -1,5 +1,5 @@
 'use strict';
-const canvas=document.querySelector('canvas'),c=canvas.getContext('2d',{alpha:false}), W=1280,H=720,G=576;
+const canvas=document.querySelector('canvas'), W=1280,H=720,G=576;
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v)), rand=(a,b)=>a+Math.random()*(b-a),choose=a=>a[Math.floor(Math.random()*a.length)];
 const jobs=['剑客','符师','弓手','拳师'], jobcolors=['#74ead1','#e4a6ff','#ffd276','#ff8764'],nums='一二三四五六七八九十'.split('').concat(['十一','十二']);
 const mobTypes=[[0,1,10],[1,4,3],[2,0,9],[3,5,9],[4,6,7],[5,3,11],[6,2,8],[7,1,9],[8,6,5],[9,7,0],[10,4,11],[11,8,10]];
@@ -13,6 +13,7 @@ function readAlias(){return (typeof aliasBox.value==='string'?aliasBox.value:'')
 function startPicker(i){clicks=[];slot=i;screen='job';job=0;look=0;hard=false;aliasBox.value=''}
 function clearInput(){if(aliasBox&&aliasBox.style)aliasBox.style.display='none'}
 const getLocal=(key)=>{try{return localStorage.getItem(key)}catch{return null}};
+let c=Frame22.attach();
 function putLocal(k,v){try{localStorage.setItem(k,v);return true}catch{badSave=true;return false}}
 function toast(str,color='#fff1c6'){notices.unshift({str,color,end:t+2.5});notices.length=Math.min(3,notices.length)}
 function sound(name,i=0){if(enabled) SFX.play(name,i)}
@@ -21,13 +22,13 @@ function full(){if(document.fullscreenElement)document.exitFullscreen().catch(()
 function maxStage(){return Math.min(47,s.clear)}
 function lvAt(z,r){return z*4+Math.min(3,r)+1}
 function expNeed(lv){return 80+lv*12}
-function stats(){
+function stats(estimate=null){
  if(p&&sc?.owner===s){p.style=s.style;p.items20=s.gear.slots}
  const extra=Haul.bonus(s),lantern=Craft.bonus(s);
- const g=Gear.stats(s),a=Arts.stats(s),h=Honor.bonus(s),b=Fishing.bonus(s),u=Spirit.bonus(s),eye=s.eyeUntil>s.play;
- st={atk:Math.round(lantern.atk+extra.atk+15+3*s.level+Shrine.pairs(s)*2+g.atk+a.atk+h.atk+b.atk+u.atk),hp:Math.round(lantern.hp+extra.hp+150+18*s.level+Shrine.count(s)*8+g.hp+a.hp+h.hp+b.hp+u.hp),mp:100+3*s.level,
+ const g=Gear.stats(s),a=estimate||Arts.stats(s),h=Honor.bonus(s),b=Fishing.bonus(s),u=Spirit.bonus(s),eye=s.eyeUntil>s.play;
+ const computed={atk:Math.round(lantern.atk+extra.atk+15+3*s.level+Shrine.pairs(s)*2+g.atk+a.atk+h.atk+b.atk+u.atk),hp:Math.round(lantern.hp+extra.hp+150+18*s.level+Shrine.count(s)*8+g.hp+a.hp+h.hp+b.hp+u.hp),mp:100+3*s.level,
  badge:h.name,buff:b.name,until:b.until,def:Math.floor(lantern.def+extra.def+g.def+a.def+h.def+b.def+u.def),crit:Math.min(.96,lantern.crit+extra.crit+.08+g.crit+a.crit+h.crit+u.crit+(eye?.4:0)),speed:lantern.speed+extra.speed+290+a.speed+u.speed,leech:extra.leech+a.leech+(eye?.1:0),pet:extra.pet+a.pet,title:a.title,rank:Gear.rank(s)};
- Scroll18.bonus(s,st);Spell.amend(st);s.hp=Math.min(s.hp,st.hp);s.mp=Math.min(s.mp,st.mp);statsAge=0
+ Scroll18.bonus(s,computed);Spell.amend(computed);if(estimate)return computed;st=computed;s.hp=Math.min(s.hp,st.hp);s.mp=Math.min(s.mp,st.mp);statsAge=0
 }
 function refresh(){slotData=[0,1,2,3].map(i=>{try{const d=Hub20.read(getLocal(saveKey(i)));return validHero(d)?d:null}catch{return null}})}
 function save(){
@@ -69,7 +70,7 @@ function equipBest(){Haul.flush(s);const count=Gear.auto(s);stats();save();toast
 function pause(){if(screen==='game'&&!menu)openPanel('pause')}
 function exportSave(){
  save();const u=URL.createObjectURL(new Blob([JSON.stringify({game:'桃灯夜行',edition:2,hero:s})],{type:'application/json'})),a=document.createElement('a');
- a.href=u;a.download='桃灯夜行2.1-'+jobs[s.job]+'-'+s.level+'级-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)
+ a.href=u;a.download='桃灯夜行2.2-'+jobs[s.job]+'-'+s.level+'级-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)
 }
 const file=document.querySelector('#restore');
 file.onchange=async()=>{

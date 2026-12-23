@@ -1,7 +1,7 @@
 #Requires -Version 7
 [CmdletBinding()]
 param(
-  [string] $Version='2.1.0',
+  [string] $Version='2.2.0',
   [string] $Source=(Join-Path $PSScriptRoot '..\..\outputs'),
   [string] $Package=(Join-Path $Source "TaodengYX-$Version-windows-x64.msi")
 )

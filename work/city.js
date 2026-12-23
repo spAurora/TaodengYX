@@ -1042,7 +1042,7 @@ function build(sc){
  const w=sc.width;
  if(!paper)paper=document.createElement('canvas');
  paper.width=w;paper.height=576-CROP;
- c=paper.getContext('2d');c.lineJoin=c.lineCap='round';c.translate(0,-CROP);
+ c=paper.getContext('2d',{willReadFrequently:true});c.lineJoin=c.lineCap='round';c.translate(0,-CROP);
  district();
  port(w);
  if(z===0){
@@ -1127,9 +1127,10 @@ function lively(e,t){
 }
 window.drawCity=function(ctx,sc,t=0){
  const k=sc.zone+'/'+sc.width+'/'+(sc.citizens||[]).map(b=>b.kind+b.x).join('.');
- if(stamp!==k){build(sc);stamp=k}
+ if(stamp!==k||!Raster21.intact(paper)){build(sc);Raster21.mark(paper);stamp=k}
  c=ctx;const left=Math.round(sc.cam||0);
- c.save();c.drawImage(paper,left,0,1280,paper.height,0,CROP,1280,paper.height);
+ // Houses and trees can be stood on, so finish the remaining 30% of the foreground camera lift.
+ c.save();c.translate(0,(sc.lift||0)*.30);c.drawImage(paper,left,0,1280,paper.height,0,CROP,1280,paper.height);
  c.translate(-left,0);c.lineJoin=c.lineCap='round';
  for(let j=0;j<fx.length;j++){const a=fx[j];if(a.x>left-150&&a.x<left+1430)lively(a,t)}
  c.restore()

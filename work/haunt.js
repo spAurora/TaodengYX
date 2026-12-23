@@ -35,7 +35,7 @@ function haze(x,y,w,h,color){
 // 一次绘制两副神态。之后每帧只需取样水纹，无需反复描摹衣纹与发丝。
 function bride(){
  const prev=c,im=document.createElement('canvas');
- im.width=336;im.height=200;c=im.getContext('2d');
+ im.width=336;im.height=200;c=im.getContext('2d',{willReadFrequently:true});
  for(let k=0;k<2;k++){
   push(84+k*168,0,0,2);
   c.lineCap=c.lineJoin='round';
@@ -198,7 +198,7 @@ window.Haunt=function(ctx,sc,p,live){
   const dx=px-x,behind=p.dir*dx>58;
   let intensity=behind?smooth((abs(dx)-58)/121)*(.61+.18*sin(live*.62+2*k)):0;
   if(abs(dx)>770)intensity=0;
-  const a=m.shadows[k];
+  const a=m.shadows[k]??(m.shadows[k]=.01);
   m.shadows[k]+=(intensity-a)*(1-exp(-dt*(intensity>a?1.68:3.4)));
   watcher(x,454+sin(14*k+seed)*9,live+k*.84,dx>0?1:-1,m.shadows[k])
  }

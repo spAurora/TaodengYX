@@ -9,6 +9,22 @@
   const sum=a=>a.reduce((x,y)=>x+y,0),count=x=>Number.isSafeInteger(x)&&x>=0;
   const size=i=>Number.isInteger(i)&&i>=0&&i<3;
   const rows=(a,n,fn)=>Array.isArray(a)&&a.length===n&&a.every(fn);
+  // 每一阶独立记录投入的封印物，归属装备部位。2.0/2.1 未记录用料，默认为小灵葫。
+  const steps=[75,80,85,90,100,110,120,140,170,210], flats=[1,1,1,2,2,2,3,4,5,7];
+  const strength=[100,125,150];
+  function track(s,slot){
+    const rank=s.gear.slots[slot].rank;
+    return s.vessels?.steps22?.[slot]??Array(rank).fill(0)
+  }
+  // inc 按十万分之一计。主词条取部位阶数，基础属性还会吃到材料品质。
+  function power(rank,history){
+    let inc=0,flat=0;
+    for(let j=0;j<rank;j++){
+      const i=history?.[j]??0;
+      inc+=steps[j]*strength[i];flat+=flats[j]+i
+    }
+    return {factor:1+inc/100000,flat,percent:inc/1000}
+  }
   function valid(s){
     if(!s)return false;
     const v=s.vessels;
@@ -16,6 +32,7 @@
     return !!v&&typeof v==='object'&&!Array.isArray(v)&&
       (v.active===-1||size(v.active))&&typeof v.paused==='boolean'&&(!v.paused||v.active===-1)&&
       rows(v.empty,3,count)&&rows(v.full,3,count)&&rows(v.charge,3,(n,i)=>count(n)&&n<capacity[i])&&
+      (v.steps22===undefined||rows(v.steps22,4,(a,j)=>rows(a,s.gear.slots[j].rank,size)))&&
       rows(v.misses,4,n=>count(n)&&n<=2)&&count(v.wards)&&typeof v.protect==='boolean'&&
       (v.active>=0||v.paused||sum(v.empty)+sum(v.charge)===0);
   }
@@ -93,19 +110,22 @@
     v.empty[i]++;refill(v,i);
     return names[i]+' +1';
   }
-  function quote(s,slot,i){
-    const v=init(s),rank=s.gear.slots[slot].rank,miss=v.misses[slot];
-    if(rank>=limit)return {maxed:true,rank};
-    const chance=miss===2?100:Math.min(100,rate[rank]+extra[i]);
+  function quote(s,slot,i,step=s.gear.slots[slot].rank){
+    const v=init(s),rank=s.gear.slots[slot].rank,miss=v.misses[slot],refine=step<rank;
+    if(!count(step)||step>rank||step>=limit||!size(i))return {maxed:true,rank};
+    const old=track(s,slot),next=old.slice(),prev=old[step];
+    if(refine&&prev>=i)return {maxed:true,rank};
+    next[step]=i;
+    const chance=refine||miss===2?100:Math.min(100,rate[rank]+extra[i]);
     const guard=chance<100&&v.protect&&v.wards>0;
-    return {maxed:false,rank,miss,chance,guard,ore:oreCost[rank],gold:goldCost[rank],material:names[i]};
+    return {maxed:false,rank,step,refine,prev,next,miss,chance,guard,ore:oreCost[step],gold:goldCost[step],material:names[i]};
   }
-  function upgrade(s,slot,i){
+  function upgrade(s,slot,i,step){
     const v=init(s);
     const refuse=message=>({ok:false,success:false,message});
     if(!size(i)||!count(slot)||slot>=4)return refuse('请选择装备部位和一种满器');
-    const q=quote(s,slot,i);
-    if(q.maxed)return refuse('该部位已满阶');
+    const q=quote(s,slot,i,step);
+    if(q.maxed)return refuse(step===undefined?'该部位已满阶':'补炼需选择更大的满器');
     if(!v.full[i])return refuse('需要一件已满的'+names[i]+'，按 2 查看封印物');
     if(s.gold<q.gold||s.ore<q.ore)return refuse(s.gold<q.gold?'铜钱不足':'锻石不足，可分解闲置装备');
     const success=q.chance===100||Math.random()*100<q.chance;
@@ -113,8 +133,10 @@
     if(!success&&q.guard)v.wards--;
     else {v.full[i]--;s.ore-=q.ore;}
     if(success){
-      s.gear.slots[slot].rank++;v.misses[slot]=0;
-      return {ok:true,success:true,message:'强化成功，升至 +'+(q.rank+1)};
+      v.steps22??=[0,1,2,3].map(j=>track(s,j).slice());
+      v.steps22[slot]=q.next;
+      if(!q.refine){s.gear.slots[slot].rank++;v.misses[slot]=0}
+      return {ok:true,success:true,message:(q.refine?'补炼成功，第 '+(q.step+1)+' 阶':'强化成功，升至 +'+(q.rank+1))+' · '+q.material};
     }
     v.misses[slot]++;
     const info=q.guard?'护封符保住了满器和锻石':'消耗满器和锻石，装备不降阶';
@@ -241,11 +263,11 @@
       box(479,y,641,95,on?'#1c3f4d':ink,on?'#dba7fd':line,9);
       vessel(c,525,y+49,i,78,v.charge[i]/capacity[i],t);
       text(names[i],569,y+25,19,colors[i],'left',true);
-      text('容量 '+capacity[i]+' 颗',658,y+26,16,cream);
-      text(i?'成功率 +'+extra[i]+'%':'基础成功率',767,y+26,15,i?mint:muted);
-      text('空器 '+v.empty[i],569,y+64,16,cream);
-      text('满器 '+v.full[i],656,y+64,16,violet);
-      text((on?'当前 ':charged?'保留 ':'进度 ')+v.charge[i]+'/'+capacity[i],754,y+64,16,charged?mint:muted);
+      text('紫魂 '+v.charge[i]+'/'+capacity[i],646,y+26,15,cream);
+      text('成功率 +'+extra[i]+'%',748,y+26,14,i?mint:muted);
+      text('空 '+v.empty[i],569,y+64,15,cream);
+      text('满 '+v.full[i],644,y+64,15,violet);
+      text('本阶倍率 ×'+[1,1.25,1.5][i],741,y+64,14,colors[i],'left',true);
       btn(868,y+25,92,44,on?'已佩戴':charged?'续装':'佩戴',()=>{
         if(equip(s,i))toast('已佩戴'+names[i]+'，紫魂 '+v.charge[i]+'/'+capacity[i],mint);
       },canEquip?'jade':'off',16);
@@ -259,5 +281,5 @@
     btn(842,563,262,44,'前往强化  ·  U',()=>open('shop'),'gold',18);
     c.restore();
   }
-  window.Vessels={init,valid,hud,feed,loot,panel,equip,buy,quote,upgrade,vessel,names};
+  window.Vessels={power,track,strength,init,valid,hud,feed,loot,panel,equip,buy,quote,upgrade,vessel,names};
 })();

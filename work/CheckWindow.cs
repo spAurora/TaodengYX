@@ -48,13 +48,13 @@ internal sealed partial class GameWindow {
         await Key(core,"ControlLeft",17,false,0);
         string released=await core.ExecuteScriptAsync("(()=>{save();return !absorbing()&&!keys.KeyJ&&!keys.KeyK&&validHero(JSON.parse(localStorage.getItem(saveKey(2))))})()");
         if(pass!="true"||released!="true")throw new Exception(init+" / "+result+" / "+pass+" / "+released);
-        foreach(int n in new int[]{2,3,4,6,7,8}) {
+        foreach(int n in new int[]{2,3,4,5,6,7,8}) {
             await Key(core,"F"+n,111+n,true,0);
             await Key(core,"F"+n,111+n,false,0);
             await Observe(core,"menu===Hub20.keys['F"+n+"']");
             await core.ExecuteScriptAsync("render();back()");
         }
-        File.WriteAllText(Path.Combine(Launcher.Root,"check.txt"),"PASS F2,F3,F4,F6,F7,F8 / resize "+resized+" / native 1080p / "+init+" / "+result+" / key-up + valid save "+released);
+        File.WriteAllText(Path.Combine(Launcher.Root,"check.txt"),"PASS F2,F3,F4,F5,F6,F7,F8 / resize "+resized+" / native 1080p / "+init+" / "+result+" / key-up + valid save "+released);
         Close();
     }
 }

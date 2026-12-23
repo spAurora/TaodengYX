@@ -17,7 +17,7 @@ const Victory=(()=>{
   if(menu!=='talk'){scene=null;world();return}
   if(!still||still.width!==canvas.width){still=document.createElement('canvas');still.width=canvas.width;still.height=canvas.height;scene=null}
   if(scene!==dialog){
-   shake=hurtTint=fog=stopTime=0;world();still.getContext('2d').drawImage(canvas,0,0);scene=dialog
+   shake=hurtTint=fog=stopTime=0;world();still.getContext('2d',{willReadFrequently:true}).drawImage(c.canvas,0,0);scene=dialog
   }else c.drawImage(still,0,0,W,H)
  }
  return {offer,show,hud,backdrop}

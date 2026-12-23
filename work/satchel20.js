@@ -100,7 +100,7 @@
    const a=[];a.rank=rank;Armory.extra(i,a);return a
  }
  function summary(i,rank){
-   const p=Gear.attributes(i,rank);
+   const p=Gear.attributes(i,rank,s);
    return keys.map((k,n)=>p[k]?(n===1?'血':statsCN[n][0])+p[k]+(n===3?'%':''):'').filter(Boolean).join('  ')
  }
  function brief(label){
@@ -142,7 +142,8 @@
    box(x,88,w,547,grad(0,88,635,'#1f3847',bg),'#877d63',9);
    box(x+14,104,78,77,'#081928',q,9);Gear.icon(c,x+53,142,75,Gear.art(s,i),i.q);
    txt(Gear.label(s,i),x+105,119,19,q,'left',true,sans,0,228);
-   draw(parts[i.slot]+'  '+i.level+' 级　部位强化 +'+r,x+105,147,15,cream);
+   const inc=Vessels.power(r,Vessels.track(s,i.slot)).percent;
+   draw(parts[i.slot]+' '+i.level+'级　+'+r+(r?'　基础 +'+inc+'%':''),x+105,147,15,cream,222);
    draw(hover?'悬停预览 · 点击卡片选定':body?'已穿戴　·　装备现值':'对比 '+Gear.name(s,worn),x+105,172,14,mint,220);
    rule(x+18,197,w-36,edges);
    draw(body?'装备合计':'换装后装备合计',x+17,218,16,gold);

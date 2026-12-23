@@ -4,11 +4,15 @@ const Spell=(()=>{
  const initial=[[1,2,3,4,5,21,6,7],[4,5,8,9,10,11,12,13],[14,15,16,17,18,19,20,24]];
  const buffTips={fury:'攻击 +22%',guard:'减伤 25%',haste:'移速 +54',focus:'暴击率 +16%',edge:'暴击升杀率 45%',spring:'每秒多回 12 内力',blood:'吸血 +6%',veil:'闪避 20%'};
  // Seconds by spell id, independent of its hotkey or page. J keeps its own attack interval.
- const recovery=[0,0,0,1.2,0,0,0,0,0,0,1.2,1.4,1.6,1.8,2.2,2.6,3,3.4,4.2,4.8,6,8,10,12,14,2.4,3,4,5,8];
+ const recovery=[0,1.2,2.2,2.6,1,1.1,1.2,1.4,1.5,1.6,1.6,1.7,1.9,2,2.2,2.6,3,3.4,4.2,4.8,6,8,10,12,14,2.4,3,4,5,8];
+ // Independent spell timers plus a short interval between two different active casts.
+ const gap=.5;
+ function shared(){const r=(s.spells?.next22||0)-s.play;return r>1e-6?r:0}
  function duration(a){return a.id===0?a.cd:recovery[a.id]||0}
  function valid(d){
   const a=d.spells;if(a===undefined)return true;
   const int=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
+  if(a?.next22!==undefined&&(!Number.isFinite(a.next22)||a.next22<0||a.next22>d.play+gap+.001))return false;
   if(a?.until21!==undefined&&(!Array.isArray(a.until21)||a.until21.length!==recovery.length||
    !a.until21.every((v,i)=>Number.isFinite(v)&&v>=0&&v<=d.play+recovery[i]+.001)))return false;
   return !!a&&int(a.page,0,2)&&Array.isArray(a.bars)&&a.bars.length===3&&a.bars.every(b=>Array.isArray(b)&&b.length===8&&new Set(b).size===8&&b.every(v=>int(v,1,29)&&Scroll18.allowed(d,v)))&&
@@ -60,7 +64,7 @@ const Spell=(()=>{
   if(!a.id){p.cd[0]=a.cd;return}
   if(!a.cd)return;
   const timers=state().until21??=Array(recovery.length).fill(0);
-  timers[a.id]=s.play+a.cd
+  state().next22=s.play+gap;timers[a.id]=s.play+a.cd
  }
  function active(){
   if(!s?.spells)return [];
@@ -84,17 +88,20 @@ const Spell=(()=>{
  function input(){
   if(p.buffer>0&&fire(p.pending))return;
   if(p.attack&&p.attack<.72||p.stun>0||p.dashTm>0)return;
-  const b=bar(),keyState=keysDown();let waiting=false;
+  const b=bar(),keyState=keysDown(),lock=shared();let soon=Infinity;
   for(let n=1;n<=8;n++){
    let slot=((p.lastHeld??-1)+n)%8;
    const id=b[slot];
    if(!keyState[codes[slot]]||id>=21&&id<25)continue;
-   if(cool(id)>0){waiting=true;continue}
+   const wait=Math.max(cool(id),lock);
+   if(wait>0){
+    if(ready(id)&&s.mp>=list()[id].mp)soon=Math.min(soon,wait);
+    continue
+   }
    if(fire(id)){p.lastHeld=slot;return}
   }
-  // A cooling attack held on its own falls back to the basic swing, but a tap
-  // buffered just before the timer expires takes priority over this fallback.
-  if(keyState.KeyJ||waiting&&p.buffer<=0)fire(0)
+  // Only J requests a basic attack. Don't let an automatic swing delay the next held skill.
+  if(keyState.KeyJ&&soon>Math.min(.31,list()[0].cd)*.72)fire(0)
  }
  function key(k){
   const slot=codes.indexOf(k);
@@ -130,7 +137,7 @@ const Spell=(()=>{
     p.dashTm=.157;p.dashV=Math.min(246,range*.69)/p.dashTm;p.ifr=Math.max(.24,p.ifr);
     const d=keysDown();
     p.dashLedge=(sc.climb||sc.room===15)&&!p.air&&!d.KeyA&&!d.KeyD&&!d.ArrowLeft&&!d.ArrowRight?
-     sc.platforms.find(v=>v.y===y&&x>=v.x-6&&x<=v.x+v.w+6):null
+     (sc.ground22||sc.platforms).find(v=>v.y===y&&x>=v.x-6&&x<=v.x+v.w+6):null
    }
   }
   sc.fx.push(e);if(enabled)Resonance.cast(e);if(e.id>=25)Scroll18.attach(e)
@@ -191,7 +198,7 @@ const Spell=(()=>{
    i++
   }
  }
- return {clearSchool,ready,need:id=>Scroll18.need(id),tip:a=>Scroll18.tip(a),keys,codes,flipKey:'E',page,bar,valid,list,set,switchTo,resetBar,active,has,amend,duration,cool,commit,input,key,cast,start,pulse,draw,hud}
+ return {clearSchool,ready,need:id=>Scroll18.need(id),tip:a=>Scroll18.tip(a),keys,codes,flipKey:'E',page,bar,valid,list,set,switchTo,resetBar,active,has,amend,duration,cool,gap,shared,commit,input,key,cast,start,pulse,draw,hud}
 })();
 function keysDown(){return keys}
 

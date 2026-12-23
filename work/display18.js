@@ -5,7 +5,7 @@ const Display18=(()=>{
  const native=()=>!!window.chrome?.webview?.postMessage;
  const label=n=>n?n+' × '+n*9/16:'适应屏幕';
  function pixel(n){
-  res=n;canvas.width=n;canvas.height=n*9/16;mouse.x=mouse.y=-1;
+  res=n;if(canvas.width!==n||canvas.height!==n*9/16){canvas.width=n;canvas.height=n*9/16;}mouse.x=mouse.y=-1;
   putLocal(slotKey+'pixels',String(n))
  }
  function windowSize(n){
@@ -14,7 +14,7 @@ const Display18=(()=>{
  }
  function restore(){
   const r=Number(getLocal(slotKey+'pixels')),size=Number(getLocal(slotKey+'window'));
-  if(sizes.includes(r)&&r!==1280)pixel(r);
+  if(sizes.includes(r)&&r!==res)pixel(r);
   if(native()&&sizes.includes(size))windowSize(size)
  }
  function panel(){
@@ -28,7 +28,8 @@ const Display18=(()=>{
    const n=sizes[i];
    btn(173+(i%3)*318,192+Math.floor(i/3)*61,298,49,label(n),()=>pixel(n),n===res?'gold':'normal',18)
   }
-  txt('低配置设备建议 960 × 540。原始画幅为 1280 × 720，4K 渲染需要更高的显卡性能。',175,333,17,cream);
+  btn(173,314,228,39,Frame22.stable()?'稳帧模式　开':'稳帧模式　关',Frame22.toggle,Frame22.stable()?'jade':'normal',17);
+  txt('移动时闪黑建议开启。高分辨率下较慢时可降低分辨率或关闭。',418,333,16,cream);
   rule(176,366,927);
   const r=canvas.getBoundingClientRect();
   row(402,isNative?'窗口大小':'画面大小','实际显示约 '+Math.round(r.width*devicePixelRatio)+' × '+Math.round(r.height*devicePixelRatio)+(fs?'　·　全屏':''));

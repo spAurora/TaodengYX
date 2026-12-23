@@ -8,10 +8,10 @@
 
 - 安装版请在 Releases 里下载名称以 `windows-x64.msi` 结尾的文件。安装在当前账户，默认提供桌面和开始菜单入口。安装包尚未签名。
 - 便携版请下载 `windows-x64.zip`，完整解压后运行「桃灯夜行.exe」。需要 Microsoft Edge WebView2 运行时。也可以直接打开同目录的「桃灯夜行.html」。游戏可离线运行。
-- 2.1 兼容 2.0 存档。升级、移动文件或更换浏览器前请按 Esc 导出 JSON。角色没有自动出现时，在标题页选择「角色存档」并向空栏导入备份。1.x 存档请保留在原版。
+- 2.2 支持 2.0 和 2.1 存档。升级、移动文件或更换浏览器前请按 Esc 导出 JSON。角色没有自动出现时，在标题页选择「角色存档」并向空栏导入备份。1.x 存档请保留在原版。
 - 在浏览器里，Ctrl + W 可能会关闭页面。推荐使用独立窗口，或改按 Z 吸魂。
 
-![石拱桥上层](work/bridge21.jpg)
+![石拱桥桃树](work/ledge22.jpg)
 
 ## 常用按键
 
@@ -23,9 +23,14 @@
 |Ctrl 或 Z、O|吸魂、施放魂术|
 |C、单引号、E|武学、自由配招、切卷|
 |B、逗号、F2|行囊、灵狐拾遗、万象录|
+|F5、U|被动加点、铁铺强化与补炼|
 |F、F4、F6、F8|互动、灯阵连猎、异界试炼、听雨演武场|
 
-选中武学后点「动画预览」，可提前观看未解锁的招式。长按攻击时，高阶招式冷却期间会自动穿插普攻，其他已按住且就绪的攻击优先。
+选中武学后点「动画预览」，可提前观看未解锁的招式。按住 K 只在就绪时施放该招。例如弓手的双飞燕每次射出两箭，冷却 1.2 秒。想穿插普攻可同时按住 J。
+
+按 F5 在第五行找到灵犀诀。按 U 选择部位和满器，查看强化前后的属性。2.0、2.1 旧档保留阶数，缺少用料记录的阶位按小灵葫计算，可以用更大的满器逐阶补炼。
+
+战斗中掉帧时，可在 Esc 的画面设置中先降低分辨率。默认开启稳帧模式，优先保留完整帧。
 
 ![观武台](work/preview21.jpg)
 
@@ -38,8 +43,8 @@ python -X utf8 work/build.py
 python -X utf8 work/manual.py
 ./work/compile.ps1
 python -X utf8 work/package.py
-./work/installer/build.ps1 -Version 2.1.0
-./work/installer/verify.ps1 -Version 2.1.0
+./work/installer/build.ps1 -Version 2.2.0
+./work/installer/verify.ps1 -Version 2.2.0
 ```
 
 Windows 版需要 x64 的 .NET Framework 编译器。安装包脚本在临时目录缓存并校验 WiX 工具。输出在 `outputs`。WebView2 SDK 的许可和声明见 [work/wv2](work/wv2)。
@@ -50,6 +55,12 @@ Windows 版需要 x64 的 .NET Framework 编译器。安装包脚本在临时目
 python -X utf8 work/qa_high21.py
 python -X utf8 work/qa_cooldown21.py
 python -X utf8 work/qa_preview21.py
+python -X utf8 work/qa_motion22.py
+python -X utf8 work/qa_forge22.py
+python -X utf8 work/qa_cool22.py
+python -X utf8 work/qa_passive22.py
+python -X utf8 work/qa_ledge22.py
+python -X utf8 work/qa_glow22.py --bundled
 python -X utf8 work/checkdocs.py
 python -X utf8 work/verify13.py
 ```

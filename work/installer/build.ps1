@@ -1,7 +1,7 @@
 #Requires -Version 7
 [CmdletBinding()]
 param(
-  [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+$')][string] $Version='2.1.0',
+  [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+$')][string] $Version='2.2.0',
   [string] $Source=(Join-Path $PSScriptRoot '..\..\outputs'),
   [string] $Destination=$Source,
   [string] $WixZip=(Join-Path ([IO.Path]::GetTempPath()) 'Taodeng-WiX3141\wix.zip')

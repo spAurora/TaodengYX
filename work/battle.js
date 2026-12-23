@@ -23,7 +23,7 @@ function enter(z,r,b=0,land=''){
  }else if(r<3){
   World.placeMobs();Shrine.setup()
  }
- Climb.setup(land);Fells.setup(land);Footholds.setup();if(r===14)Raid.setup();else if(r===11)Mine.setup();else if(r===10)Bamboo.setup();else if(r>=6&&r<10)setupPatrol(z,r);Wish18.setup();
+ Climb.setup(land);Fells.setup(land);Footholds.setup();if(r===14)Raid.setup();else if(r===11)Mine.setup();else if(r===10)Bamboo.setup();else if(r>=6&&r<10)setupPatrol(z,r);Wish18.setup();Ledge22.setup();
  if(r===4){s.hp=st.hp;s.mp=st.mp}else if(typeof land!=='number'){s.hp=Math.min(st.hp,s.hp+st.hp*.12);s.mp=Math.min(st.mp,s.mp+st.mp*.25)}
  if(r===15)Realm20.setup();if(r===16)Dojo20.setup();
  s.pos=[z,r>=6?4:r];fog=1;shake=0;hurtTint=0;stopTime=0;save()
@@ -164,7 +164,7 @@ function nearest(x,y,range,dir=0){
  return best
 }
 function fire(i){
- if(Spell.cool(i)>0||p.stun>0||p.attack&&p.attack<.72||p.dashTm>0)return false;
+ if(Spell.cool(i)>0||(i>0&&Spell.shared()>0)||p.stun>0||p.attack&&p.attack<.72||p.dashTm>0)return false;
  let a=Spell.list()[i];if(!a)return false;if(i>=25&&!Spell.ready(i)){if(p.buffer>.175)toast(Spell.need(i));p.buffer=0;return false}if(s.level<a.unlock||s.mp<a.mp){if(p.buffer>.175)toast(s.level<a.unlock?a.unlock+' 级解锁':'内力不足，普攻可以回气');p.buffer=0;return false}
  if(!keys.KeyA&&!keys.KeyD&&!keys.ArrowLeft&&!keys.ArrowRight){let m=nearest(p.x,p.y-46,a.range+45);if(m)p.dir=Math.sign(m.x-p.x)||p.dir}
  p.combo=i?0:p.comboTm>0?(p.combo+1)%3:0;p.comboTm=.78;p.attack=.001;p.skill=i<4?i:a.type==='lunge'?1:a.type==='buff'?3:2;p.anim=i>3?(a.type==='buff'?.32:clamp(a.span*.65,.30,.54)):i?.36:Math.min(.31,a.cd);p.castDir=p.dir;Spell.commit(a);p.buffer=0;
@@ -175,7 +175,7 @@ function fire(i){
  sc.fx.push(e);if(i){if(enabled)Resonance.cast({...e,id:i})}else sound('swing',s.job);if(sc.room!==16)Lineage.cast(s,i);
  if(a.type==='dash'){
   p.dashLedge=(sc.climb||sc.room===15)&&!p.air&&!keys.KeyA&&!keys.KeyD&&!keys.ArrowLeft&&!keys.ArrowRight?
-   sc.platforms.find(q=>q.y===p.y&&p.x>=q.x-6&&p.x<=q.x+q.w+6):null;
+   (sc.ground22||sc.platforms).find(q=>q.y===p.y&&p.x>=q.x-6&&p.x<=q.x+q.w+6):null;
   p.dashTm=.195;p.dashV=a.range/.195;p.ifr=Math.max(.3,p.ifr)}
  return true
 }
@@ -327,7 +327,7 @@ function move(dt){
  let prev=p.y;
  if(!p.dash){p.vy=Math.min(1130,p.vy+2000*dt);p.y+=p.vy*dt}
  let floor=G;
- if(p.drop<=0&&p.vy>=0)for(let a of sc.platforms)if(p.x>a.x-6&&p.x<a.x+a.w+6&&prev<=a.y+.01)floor=Math.min(floor,a.y);
+ if(p.drop<=0&&p.vy>=0)for(let a of (sc.ground22||sc.platforms))if(p.x>a.x-6&&p.x<a.x+a.w+6&&prev<=a.y+.01)floor=Math.min(floor,a.y);
  if(p.y>=floor&&p.vy>=0){
   if(p.air&&p.vy>545){sound('land');burst(p.x,floor,'#fff5db',5,72)}
   p.y=floor;p.air=false;p.hang=.10;p.jumps=0;p.vy=0

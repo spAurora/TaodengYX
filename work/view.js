@@ -64,7 +64,7 @@ function world(){
  c.save();c.translate(0,sc.lift*.7);
  if(r===11){Mine.back(c,sc,live)}else if(!Climb.hidden(r)&&r!==4&&r!==14){Vista.back();Landmarks.draw(c,sc,live);Haunt(c,sc,p,live)}else if(r===4){drawCity(c,sc,live);if(Feast.active(s,z)||Bowl.night(s,z))rect(-10,-10,W+20,610,'#10225053')}
  c.restore();c.save();c.translate(0,sc.lift);if(sc.lift<712)drawTerrain(c,sc,live,p.x);c.restore();
- c.save();c.translate(-cam,sc.lift);Footholds.draw(c,sc,live);
+ c.save();c.translate(-cam,sc.lift);Ledge22.draw(c);Footholds.draw(c,sc,live);
  if(sc.climb){Perch.draw(c,sc,live);Climb.draw();Fells.draw()}
  if(r===14)Raid.draw(c,sc,live);if(r===15)Realm20.draw(c);if(r===16)Dojo20.draw(c);Farm20.draw(c);
  if(sc.patrol)patrolObjects();
@@ -163,6 +163,6 @@ function hud(){
  }
  if(r===4&&!Bowl.night(s,z)&&!s.bowl?.step)btn(28,190,147,28,'灵狐拾取 · 逗号',()=>openPanel('haul'),'normal',14);
  rect(0,591,W,129,grad(0,591,720,'#11152900','#0a1121f7'));
- Deck.shortcuts();
+ Deck.shortcuts();Hub20.quickPassive();
  Folio.hud();Spell.hud();Scroll18.hud();Victory.hud()
 }

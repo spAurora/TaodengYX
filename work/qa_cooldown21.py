@@ -1,4 +1,4 @@
-"""2.1 skill timing. Run against the built game or pass --source for local JS."""
+"""2.1 persistence plus 2.2 skill timing. Run against the built game or pass --source for local JS."""
 from pathlib import Path
 import sys,re,base64
 from playwright.sync_api import sync_playwright
@@ -25,9 +25,9 @@ TEST=r"""()=>{
   for(const m of list){
    if(a>1&&m.id<25||b>1&&m.id<27)continue;
    const id=m.id;
-   const timed=id===3||id>=10;
-   check(id===0?m.cd>0:timed?m.cd>0&&m.cd<=14:m.cd===0,'interval '+id);
-   enter(0,4);s.mp=st.mp;
+   const timed=id!==0;
+   check(m.cd>0&&m.cd<=14,'interval '+id);
+   s.play+=.51;enter(0,4);s.mp=st.mp;
    check(fire(id),'first cast '+id);
    check(Math.abs(Spell.cool(id)-m.cd)<1e-5,'duration '+id);
    if(timed){
@@ -47,7 +47,7 @@ TEST=r"""()=>{
  Spell.switchTo(1);Spell.set(2,id);check(Spell.cool(id)===left,'same cooldown on different page');
  back();enter(0,0);check(!Spell.cast(id)&&Spell.cool(id)===left,'travel');
  save();let d=Hub20.read(localStorage.getItem(saveKey(slot)));
- check(validHero(d),'valid after save');let old=structuredClone(d);delete old.spells.until21;
+ check(validHero(d),'valid after save');let old=structuredClone(d);delete old.spells.until21;delete old.spells.next22;
  check(validHero(old),'2.0 hero accepted');let bad=structuredClone(d);
  bad.spells.until21[id]=bad.play+100;check(!validHero(bad),'tampered timer');
  loadSlot(slot,d);check(Spell.cool(id)===left,'reload');
@@ -56,10 +56,10 @@ TEST=r"""()=>{
  const orig=fire,log=[];fire=i=>{const ok=orig(i);if(ok)log.push([i,s.play]);return ok};
  keys={KeyK:true};Spell.key('KeyK');step(540);keys={};
  const specials=log.filter(r=>r[0]===29);
- check(specials.length===2&&specials[1][1]-specials[0][1]>=8-1e-5&&log.some(r=>r[0]===0),'held skill fallback');
+ check(specials.length===2&&specials[1][1]-specials[0][1]>=8-1e-5&&!log.some(r=>r[0]===0),'held skill waits for recovery');
  log.length=0;Spell.set(1,4);keys={KeyK:true,KeyL:true};step(90);keys={};
  check(log.some(r=>r[0]===4)&&!log.some(r=>r[0]===0),'ready skill priority');
- log.length=0;Spell.set(3,21);keys={Digit6:true};s.mp=st.mp;Spell.key('Digit6');step(590);keys={};
+ step(32);log.length=0;Spell.set(3,21);keys={Digit6:true};s.mp=st.mp;Spell.key('Digit6');step(590);keys={};
  check(log.filter(r=>r[0]===21).length===1&&log.length===1,'buff only once');
  fire=orig;fresh(2);Spell.switchTo(1);
  [4,5,10,13,17,20,22,29].forEach((id,k)=>Spell.set(k,id));

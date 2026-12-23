@@ -21,7 +21,7 @@ function title(){
  c.restore();
  let ruby='#a02d28';box(552,224,32,67,ruby,'#ffc791',5);box(555,227,26,61,null,'#ffc791',3);
  brush('单',568,244,22,'#ffe5b2');brush('机',568,271,22,'#ffe5b2');
- rule(138,344,82,'#d6b475');rule(397,344,82,'#d6b475');brush('照 影 试 招',309,344,32,'#ffdf9c');center('2.1　·　可沿用 2.0 角色',309,387,16,'#ffedc9');
+ rule(138,344,82,'#d6b475');rule(397,344,82,'#d6b475');brush('踏 枝 淬 灵',309,344,32,'#ffdf9c');center('2.2　·　可沿用 2.x 角色',309,387,16,'#ffedc9');
  let idx=loadRecent();
  btn(171,418,274,60,idx>=0?'继续冒险':'踏入江湖',startDefault,'gold',25);
  btn(171,493,132,44,'角色存档',()=>{slot=Math.max(0,idx);screen='slots'},'normal',17);
@@ -89,7 +89,7 @@ function guide(){
  }
  rule(177,497,922);center('2 封印物　·　紫魂填满后按 U 强化　·　Tab 经脉　·　小地图白点是你，金色是宝箱，红色是精英。',640,535,17,cream);
  center('单引号 自由配招　·　反斜杠 百器谱　·　Ctrl 或 Z 可边吸魂边出招，点击左上魂条开启自动吸魂。',640,570,17,muted);
- center('3 集市　4 灯历　5 竹道　Alt 加 6～0 换装 / 异闻 / 帮会 / 采矿 / 原声　逗号 拾取分解',640,600,17,mint);center('F2 万象录　 F3 器魂印　 F4 连猎　 F6 异界试炼　 F7 试衣镜　 F8 听雨演武场',640,630,15,cream)
+ center('3 集市　4 灯历　5 竹道　Alt 加 6～0 换装 / 异闻 / 帮会 / 采矿 / 原声　逗号 拾取分解',640,600,17,mint);center('F2 万象录　 F3 器魂印　 F4 连猎　 F5 被动　 F6 异界试炼　 F7 试衣镜　 F8 听雨演武场',640,630,15,cream)
 }
 function talk(){
  let a=dialog;plate(155,365,970,293);
@@ -207,7 +207,8 @@ function menus(){
  else if(menu==='shop')Gear.panel(c,s,menu,ui);
  else if(menu==='fox')Arts.panel(c,s,menu,ui)
 }
-function render(){
+function render(){Frame22.paint(paintScene22)}
+function paintScene22(){
  if(aliasBox?.style)aliasBox.style.display=screen==='job'&&!menu?'block':'none';
  // Repaint an opaque base even if a panorama is unavailable during GPU recovery.
  c.fillStyle='#071621';c.fillRect(0,0,canvas.width,canvas.height);
@@ -222,6 +223,7 @@ function render(){
 }
 let last=0;
 function loop(now){
+ if(Frame22.blocked()){last=now;requestAnimationFrame(loop);return}
  let dt=last?Math.min(.085,(now-last)/1000):.016;last=now;t+=dt;fog=Math.max(0,fog-dt*2.6);
  for(let n=0;n<dt;n+=1/90)tick(Math.min(dt-n,1/90));
  LocalMusic.update();Extras.update();Wind.update(sc?.zone||0,sc?.room??4,!!s&&!menu&&enabled&&!document.hidden);render();requestAnimationFrame(loop)

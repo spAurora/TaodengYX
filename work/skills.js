@@ -55,8 +55,9 @@
   const points = s => Math.max(0, s.level - read(s).r.reduce((x,y)=>x+y,0));
   const pct = n => Math.round(n*100)+'%';
   const round = n => Math.round(n*1000)/1000;
-  function stats(s) {
-    const a=read(s), x=a.r[4], y=a.r[5], path=paths[s.job][s.tier-1];
+  function stats(s) {return totals(s,read(s))}
+  function totals(s,a) {
+    const x=a.r[4], y=a.r[5], path=paths[s.job][s.tier-1];
     const p=path ? path[3] : {};
     const out={
       atk:x*2+(p.atk||0),
@@ -278,57 +279,90 @@
     if(a.range>0)a.range=Math.round(a.range*(1+r[2]*.01));
     if(a.type==='buff')a.span=Math.round(10*a.span*(1+r[3]*.03))/10
   }
+  // Preview with a copied rank array, including the live character's buffs, cap and rounding.
+  const focused=new WeakMap();
+  function passivePreview(s,i){
+    const rank=read(s).r[i],next=Math.min(10,rank+1);
+    const d={...s,arts:{...s.arts,r:s.arts.r.slice()}};
+    d.arts.r[i]=next;
+    if(i>=4){
+      const before=st,after=window.stats(totals(s,d.arts));
+      const chance=n=>Number((100*n).toFixed(2))+'%';
+      return i===4?[
+        ['攻击',before.atk,after.atk],['暴击率',chance(before.crit),chance(after.crit)],
+        after.crit>=.96?'暴击率上限 96%，超出部分不生效':'已计入装备、心法与临时增益'
+      ]:[
+        ['气血上限',before.hp,after.hp],['防御',before.def,after.def],
+        '增加上限后，当前气血不会自动回满'
+      ]
+    }
+    const id=[0,1,4,21][i],old=Spell.list()[id],skill=Codex17.list(d)[id];
+    if(id>3)Lineage.modify(d,skill);
+    applyBase(d,skill);Mastery20.modify(d,skill);
+    const unit=['伤害增幅','耗内减免','范围增幅','时长增幅'][i];
+    const scale=n=>Number((n*[1.5,2,1,3][i]).toFixed(1))+'%';
+    const metric=a=>[Number((a.mult*100).toFixed(2))+'%',a.mp+' 点',a.range+' 像素',a.span+' 秒'][i];
+    return [[unit,scale(rank),scale(next)],[['普攻倍率','耗内','攻击范围','持续时间'][i],metric(old),metric(skill)],'示例 · '+old.name+'　含当前修习效果']
+  }
   function training(c,s,ui){
     const {box,text,btn,toast}=ui;
     const a=read(s), spare=points(s);
-    text('悟性  '+spare+' / '+s.level,437,156,19,gold,'left',true);
-    text('每升一级得 1 点',572,157,15,muted);
+    text('可用悟性  '+spare+' / '+s.level,437,156,19,gold,'left',true);
+    text('每升一级得 1 点　·　每重消耗 1 点',629,157,15,muted);
     box(160,188,590,438,'#12333b',edge,9);
+    let focus=focused.get(s)??4;
+    if(ui.mx>=160&&ui.mx<750&&ui.my>=188&&ui.my<626)focus=Math.floor((ui.my-188)/73);
     for(let i=0;i<6;i++){
-      const y=188+i*73,rank=a.r[i];
-      const o={name:passives[i][0],desc:passives[i][1],unlock:1};
-      const lock=s.level<o.unlock, max=rank===10;
+      const y=188+i*73,rank=a.r[i],max=rank===10,chosen=focus===i;
       if(i)rule(c,175,y,560);
-      if(i%2){c.fillStyle='#9acad009';c.fillRect(162,y+1,586,69);}
-      c.save();
-      if(lock)c.globalAlpha=.5;
+      if(chosen)box(163,y+2,584,69,'#245454','#90bca4',6);
+      else if(i%2){c.fillStyle='#9acad009';c.fillRect(162,y+1,586,69);}
+      ui.hit(163,y+2,480,69,()=>focused.set(s,i));
       icon(c,199,y+36,51,i<4?s.job:4,i<4?i:i-4);
-      c.restore();
-      text(o.name,236,y+23,18,lock?muted:ivory,'left',true);
-        text(['威力','节气','范围','增益','攻暴','生存'][i],365,y+23,15,jade);
+      text(passives[i][0],236,y+23,18,chosen?gold:ivory,'left',true);
+      text(['威力','节气','范围','增益','攻击 · 暴击','生存'][i],354,y+23,15,jade);
       gauge(c,472,y+23,rank);
       text(rank+' / 10',635,y+23,15,rank?gold:muted,'right');
-      text(o.desc,236,y+50,15,muted);
-      btn(650,y+17,85,39,lock?o.unlock+' 级开':max?'圆满':'修习',()=>{
-        if(s.level<o.unlock||a.r[i]>=10||points(s)<=0)return;
-        a.r[i]++;
-        toast(o.name+'  ·  第 '+a.r[i]+' 重',gold);
-      },lock||max||spare<=0?'off':'jade',16);
+      text(passives[i][1],236,y+50,15,chosen?ivory:muted);
+      btn(650,y+17,85,39,max?'圆满':'+ 1 重',()=>{
+        if(a.r[i]>=10||points(s)<=0)return;
+        focused.set(s,i);a.r[i]++;
+        toast(passives[i][0]+'  ·  第 '+a.r[i]+' 重　剩余悟性 '+points(s),gold);
+      },max||spare<=0?'off':chosen?'gold':'jade',16);
     }
+    const rank=a.r[focus],full=rank===10,rows=passivePreview(s,focus);
     box(764,188,356,438,'#102f38',edge,9);
-    icon(c,806,230,55,s.job,s.tier||0);
-    text(stats(s).title,850,217,21,gold,'left',true);
-    text(s.lineage?.path?'已二转':s.tier?'已一转':'初入江湖',850,245,16,jade);
-    rule(c,780,270,324);
-    text('师门考校',782,293,19,ivory,'left',true);
-    text(window.Lineage?Lineage.hint(s):'12 级起，斩妖习武入门。',782,323,15,muted);
-    btn(779,345,326,44,'师门转职  ·  修习专精',()=>ui.open('lineage'),'gold',18);
-    btn(779,401,326,44,'招式配置  ·  换招',()=>ui.open('folio'),'jade',18);
-    rule(c,780,466,324);
-    text('六项根基对所有路线生效。每项上限十重。',780,491,15,muted);
-      text('重修只退还悟性，不改变门派与修为。',780,520,15,muted);
-      const fee=30;
-      btn(779,540,326,36,'重修根基  ·  '+fee+' 铜钱',()=>{
-        if(spare===s.level)return;
-        if(s.gold<fee){toast('铜钱不足');return;}
-        confirmAction('花 30 铜钱返还全部悟性？门派、专精与武学修习保留。',()=>{
-          if(s.gold<fee){closeMenu();return}
-          s.gold-=fee;a.r.fill(0);ui.open('artsBase');
-          toast('悟性已全部返还，可重新修习',gold);
-        });
-      },spare===s.level?'off':'normal',16);
-      btn(779,582,326,33,'返回武学修习　C',()=>ui.open('arts'),'jade',16)
+    icon(c,806,227,52,focus<4?s.job:4,focus<4?focus:focus-4);
+    text(passives[focus][0],850,214,21,gold,'left',true);
+    text(full?'十重圆满':spare?'消耗 1 点悟性':'悟性不足，升级可得',850,244,15,spare?jade:muted);
+    rule(c,780,264,324);
+    text('加点预览',782,288,17,ivory,'left',true);
+    text('当前 '+rank+' 重',948,288,15,muted,'center');
+    text(full?'已满重':'升至 '+(rank+1)+' 重',1057,288,15,jade,'center');
+    for(let j=0;j<2;j++){
+      const y=328+j*40,[label,was,now]=rows[j];
+      box(779,y-17,327,34,'#0b222a',null,4);
+      text(label,792,y,16,muted);text(was,947,y,17,ivory,'center',true);
+      text('→',1000,y,17,muted,'center');text(now,1055,y,17,jade,'center',true)
     }
+    text(rows[2],782,407,15,muted,'left',false,sans,0,322);
+    rule(c,780,428,324);
+    btn(779,442,156,38,'师门转职',()=>ui.open('lineage'),'normal',16);
+    btn(945,442,160,38,'自由配招',()=>ui.open('folio'),'normal',16);
+    text('六项被动对所有路线生效，每项上限十重。',780,500,15,muted);
+    text('重修只退还悟性，保留门派和修为。',780,522,15,muted);
+    const fee=30;
+    btn(779,540,326,36,'重修被动  ·  '+fee+' 铜钱',()=>{
+      if(spare===s.level)return;
+      if(s.gold<fee){toast('铜钱不足');return;}
+      confirmAction('花 30 铜钱返还全部悟性？门派、专精与武学修习保留。',()=>{
+        if(s.gold<fee){closeMenu();return}
+        s.gold-=fee;a.r.fill(0);ui.open('artsBase');
+        toast('悟性已全部返还，可重新修习',gold);
+      });
+    },spare===s.level?'off':'normal',16);
+    btn(779,582,326,33,'返回武学修习　C',()=>ui.open('arts'),'jade',16)
+  }
   // 结契页单独绘制小狐的水月夜景。
   function moon(c,a,t){
     c.save();c.beginPath();c.roundRect(162,190,426,434,8);c.clip();
@@ -431,13 +465,16 @@
   function panel(c,s,tab,ui) {
     const fox=tab==='fox';
     c.save();
-    ui.frame(fox?'灵狐':'修行根基',stats(s).title+'  ·  '+s.level+' 级');
+    ui.frame(fox?'灵狐':'被动加点　F5',stats(s).title+'  ·  '+s.level+' 级');
     ui.btn(160,136,124,39,'武学修习',()=>ui.open('arts'),'normal',17);
     ui.btn(293,136,124,39,'灵狐结契',()=>{if(!fox)ui.open('fox');},fox?'gold':'normal',17);
-    if(fox)ui.btn(430,136,161,39,'拾取与分解',()=>ui.open('haul'),'jade',17);
+    if(fox){
+      ui.btn(430,136,161,39,'拾取与分解',()=>ui.open('haul'),'jade',17);
+      ui.btn(604,136,230,39,'F5 被动加点 · 悟性 '+points(s),()=>ui.open('artsBase'),points(s)?'gold':'jade',17)
+    }
     ui.text('铜钱  '+s.gold,1103,156,19,gold,'right',true);
     if(fox)spirit(c,s,ui);else training(c,s,ui);
     c.restore();
   }
-  window.Arts={applyBase,init,stats,info,panel,icon,jobs,points,paths};
+  window.Arts={applyBase,passivePreview,init,stats,info,panel,icon,jobs,points,paths};
 })();

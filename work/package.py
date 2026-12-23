@@ -35,6 +35,8 @@ paths+=['update20.py','study20.md','guide20.md','hub20.jpg','dojo20.jpg','qa_hub
 for n in 'satchel20 sigil20 mastery20 farm20 realm20 costume20 looter20'.split():paths.extend([n+'.md',n+'.jpg','qa_'+n+'.py'])
 paths+=['qa_high21.py','qa_preview21.py','qa_cooldown21.py','bridge21.jpg','preview21.jpg','cooldown21.jpg','preview21.md','cooldown21.md']
 paths+=['installer/'+n for n in ('Game.wxs','README.md','payload.txt','build.ps1','verify.ps1')]
+paths+=['qa_motion22.py','eaves22.jpg','hut22.jpg','passivehud22.jpg']
+for n in 'cool22 forge22 glow22 passive22 ledge22'.split():paths.extend([n+'.md',n+'.jpg','qa_'+n+'.py'])
 archive=out/'开发资料.zip'
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=4) as z:
  for k in paths:

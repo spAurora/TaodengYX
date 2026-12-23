@@ -706,23 +706,23 @@ function wake(actor,base,channel,tipX,tipY,r,t){
  const chain=traces[channel],m=base.inverse().multiply(c.getTransform());
  const x=m.a*tipX+m.c*tipY+m.e, y=m.b*tipX+m.d*tipY+m.f;
  if(!Number.isFinite(x+y))return;
- const before=chain[chain.length-1],life=.052+.01*r;
+ const before=chain[chain.length-1],life=.05+.00195*r*r;
  if(before&&(before.rank!==r||before.dir!==actor.dir||t<before.t||before.job!==actor.job||hypot(before.x-x,before.y-y)>146))chain.length=0;
- while(chain.length&&(t-chain[0].t>life||chain.length>12))chain.shift();
+ while(chain.length&&(t-chain[0].t>life||chain.length>=20))chain.shift();
  if(!chain.length||t>before.t+.003)chain.push({x,y,t,dir:actor.dir,job:actor.job,rank:r});
  if(chain.length<2)return;
  local();c.setTransform(base);
  const opacity=c.globalAlpha;
  for(let i=1;i<chain.length;i++){
   const u=chain[i-1],v=chain[i],age=(t-u.t)/life;
-  const drift=hypot(v.x-u.x,v.y-u.y),f=(1-age)**1.4*min(1,drift/4)*(.4+.06*r);
+  const drift=hypot(v.x-u.x,v.y-u.y),f=(1-age)**1.16*min(1,drift/3)*(.4+.06*r);
   if(f<.045)continue;
   const shade=fire(r,t,1-age);
   const prev=i>=2?chain[i-2]:u;
   c.beginPath();c.moveTo((prev.x+u.x)/2,(prev.y+u.y)/2);
   c.quadraticCurveTo(u.x,u.y,(u.x+v.x)/2,(u.y+v.y)/2);
   if(i===chain.length-1)c.lineTo(v.x,v.y);
-  c.globalAlpha=opacity*.23*f;paint(null,null,shade,(6+.69*r)*(1-age));
+  c.globalAlpha=opacity*.23*f;paint(null,null,shade,(6+.1*r*r)*(1-age));
   c.globalAlpha=opacity*.82*f;paint(null,null,shade,(1.3+.2*r)*(1-age));
   c.globalAlpha=opacity*.78*f;paint(null,null,'#fff8db',.72)
  }
@@ -730,29 +730,137 @@ function wake(actor,base,channel,tipX,tipY,r,t){
 }
 // 从刃背、杖头、弓梢或指节散出的淬火星。运动由时钟决定，暂停时不会闪烁。
 function motes(kind,r,t,k,part=0){
- const n=[0,2,5,8,9,10,11,12,13,14,17][r],s=r*.1;
+ const n=[0,2,5,8,10,12,14,16,19,22,26][r],s=r*.1;
  if(!r)return;
  const count=kind===3?Math.ceil(n*(part?.33:.58)):n;
  for(let i=0;i<count;i++){
   const phase=cycle(t*(.66+.05*(i%5)+s*.18)+.21+i*.381966+part*.43);
   const a=sin(phase*PI),sig=i%2===0?-1:1;
   const u=cycle(.39+.619*i+part*.23+.25*phase);
-  const spread=phase*(4+10*s+3*k)*(1+.19*sin(i*3));
+  // Newly emitted sparks stay close to the metal. Outer sparks continue beyond the tip.
+  const spread=phase*(4+7*s+34*s*s+6*k*s)*(1+.19*sin(i*3));
   const sway=sin(t*2.8+i*7.8)*phase*3;
   let x,y;
   if(kind===0){
-   x=10+44*u+sway;y=sig*(3+spread)+sin(i)*2-2*phase
+   x=10+44*u+sway+spread*.68;y=sig*(3+spread*.71)+sin(i)*2-2*phase
   }else if(kind===1){
    const d=u*PI*2+phase*.74;
    x=33+cos(d)*(12+spread*.85)+sway;y=sin(d)*(9+spread*.87)
   }else if(kind===2){
-   x=5-17*u*u+spread*.92+sway;y=sig*(6+21*u+spread*.5)
+   x=5-17*u*u+spread*1.22+sway;y=sig*(6+21*u+spread*.58)
   }else{
    const d=(u-.5)*4.7;
-   x=2+cos(d)*(10+spread*.75);y=sin(d)*(8+spread*.6)
+   x=2+cos(d)*(10+spread*.85)+spread*.45;y=sin(d)*(8+spread*.66)
   }
   const rad=(r===1?4.7:i%3===0?3.55:2.22)*(.81+.37*s+.12*k)*(.73+.27*a);
-  ember(x,y,rad,fire(r,t,u),a**.7,(t+i)*.59,i%3===0)
+  const col=fire(r,t,u);
+  if(r>=5&&i%3===0){
+   const angle=kind===0?sig*.77:kind===1?u*PI*2+phase*.74:kind===2?sig*.54:(u-.5)*3.6;
+   const length=(r-3)*a*1.43;
+   bar(x,y,x-length*cos(angle),y-length*sin(angle),1.1,col+'a0')
+  }
+  ember(x,y,rad,col,a**.7,(t+i)*.59,i%4===0)
+ }
+ if(r>=5)crestFlare(kind,r,t,k,part)
+}
+// Curved wakes are bound to the sword edge, staff head, bow limbs or fists.
+// Each arc follows a distinct orbit. All motion uses the caller's paused clock.
+function streak(x,y,rx,ry,angle,arc,r,t,phase,dot=3){
+ const col=fire(r,t,phase),a=c.globalAlpha;
+ c.beginPath();c.ellipse(x,y,rx,ry,0,angle-arc,angle);
+ c.globalAlpha=a*.18;paint(null,null,col,3.5);
+ c.globalAlpha=a*.78;paint(null,null,col,1.18);
+ c.globalAlpha=a;
+ ember(x+rx*cos(angle),y+ry*sin(angle),dot,col,.95,angle,true)
+}
+function crestFlare(kind,r,t,k,part){
+ const d=.32*r*r*(1+.25*k);
+ const count=r<8||part?1:2;
+ for(let i=0;i<count;i++){
+  const a=t*2.6+i*PI+part;
+  const q=.77+.1*cos(a*.8);
+  if(kind===0){
+   // Updraft swept back from the sword tip, leaving its face readable.
+   local(47,0,-.26+.4*sin(a),1,i?-1:1);
+   streak(0,0,9+d*.61,5+d*q*.68,.05+.92*sin(a),1.39,r,t,.22+i*.45,2.3+r*.21);end()
+  }else if(kind===1)streak(35,0,9+d*q,10+d*.8,a,1.85,r,t,i*.36,3.7);
+  else if(kind===2){
+   for(let u of [-1,1]){
+    local(0,0,0,1,u);
+    streak(-7,0,10+d*q-i*5,23+d*.5-i*5,-.34+.77*sin(a),.85,r,t,.42+i*.41+u*.09,3.5);end()
+   }
+  }else streak(5,0,8+d*q*.83,7+d*.52,a,1.88,r,t,i*.39+part*.2,3.6)
+ }
+}
+// Three distinct layers behind the silhouette. Keep the face and damage numbers clear.
+function attireFX(robe,boots,jade,t,rush,air,y0){
+ if(robe>=3){
+  const reach=8+robe*robe*.55;
+  const n=2+Math.floor(robe*.9);
+  for(let i=0;i<n;i++){
+   const u=cycle(t*(.54+.04*(i%3))+.618*i);
+   const f=sin(PI*u),swing=sin(t*2.2+i);
+   const x=-14-reach*(.26+.83*u+.16*swing+.25*rush);
+   const y=y0+7-u*(reach*(.86+.19*cos(i*7))+8)+swing*4;
+   const col=fire(robe,t,u+i*.13);
+   if(robe>=5&&i%2===0){
+    const b=f*(robe-2);
+    c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+.18*b,y+b,x+b*1.3,y+b*1.42);
+    paint(null,null,col+'8f',1.7)
+   }
+   ember(x,y,1.5+robe*.24+1.4*(i%3===1),col,f**.66,u*.7,i%4===0)
+  }
+  if(robe>=6){
+   // Woven light flows up away from the hems.
+   for(let i=0;i<(robe>=9?2:1);i++){
+    const d=reach*(.74+.13*sin(t*2.35+i*PI)+.24*rush),h=d*(.6+i*.43);
+    const base=flow(robe,t,-12,y0,-d-17,y0-h);
+    c.beginPath();c.moveTo(-10,y0+8);
+    c.bezierCurveTo(-17-d*.75,y0+2,-21-d*.69,y0-h*.75,-18-d,y0-h);
+    local();c.globalAlpha*=.25;paint(null,null,base,4);end();
+    paint(null,null,base,1.24);
+    ember(-18-d,y0-h,4,fire(robe,t,i*.5),.92,.2,true)
+   }
+  }
+ }
+ if(jade>=3){
+  const d=14+jade*jade*.53;
+  const n=2+(jade>>1);
+  // Encircle the wearer with a string of jade beads, not a solid disc.
+  local(0,y0-10,.23*sin(t*1.5));
+  for(let i=0;i<n;i++){
+   const a=2*PI*i/n+t*1.12;
+   const x=d*cos(a),y=.66*d*sin(a);
+   const col=fire(jade,t,i/n);
+   if(jade>=6){
+    c.beginPath();c.ellipse(0,0,d,.66*d,0,a-.55,a);paint(null,null,col+'97',1.05)
+   }
+   const radius=1.1+jade*.3+.5*cos(t*3+i);
+   local(x,y,a*.45,radius*.19);
+   D('M0 -7L4 0L0 7L-4 0Z',col,'#fffbd4',1);end();
+   if(i%2===0)ember(x,y,radius*1.3,col,.92,0,true)
+  }
+  if(jade>=8)streak(0,0,d+8,d*.7,-t*1.87,1.8,jade,t,.61,5);
+  end()
+ }
+ if(boots>=3){
+  const reach=7+boots*boots*.43;
+  const n=2+Math.floor(boots*.71);
+  const long=reach*(1+rush*.96);
+  const h=air?-7:0;
+  for(let i=0;i<n;i++){
+   const f=cycle(.91*t+i*.618),side=i%3===2?1:-1;
+   const x=side*(9+f*(side<0?long:reach*.94))-rush*f*12;
+   const y=h+1-sin(PI*f)*(.17*reach+3+cos(i)*3);
+   const col=fire(boots,t,f+i*.17);
+   if(boots>=6)bar(x,y,x-side*boots*1.12,y+2*sin(t*2+i),1.25,col+'aa');
+   ember(x,y,1.7+boots*.26,col,sin(f*PI)**.69,.16,i%3===0)
+  }
+  if(boots>=6&&!air){
+   const x=-rush*reach*.37,w=15+reach*(.84+.28*rush);
+   streak(x,0,w,4+.05*reach,t*3.4,2.14,boots,t,.8,3.8);
+   if(boots>=8)streak(x,0,w,4+.05*reach,t*3.4+PI,1.93,boots,t,.3,3.8)
+  }
  }
 }
 // 带有细尖的焰纹。沿法线起伏，不改变金属本体。
@@ -844,7 +952,7 @@ function trimFX(r,t){
 }
 function bootFX(r,t,rush,front){
  if(!r)return;
- const u=cycle(.85*t+(front?.5:0)),length=6+(.4+.06*r)*(6+25*rush);
+ const u=cycle(.85*t+(front?.5:0)),length=6+(.4+.06*r)*(6+25*rush)+r*r*(.105+.26*rush);
  if(r>=2){
   const color=flow(r,t,-length,0,8,0);
   plasma('M-4 0Q1 1 9 0',color,r,t,0,.41);
@@ -1051,6 +1159,7 @@ window.drawHero=function(ctx,x,y,p={},time=0,scale=1){
  // 半像素对齐脚底锚点，避免贴地时细轮廓随小数滚动反复发虚。
  const snap=v=>Math.round(v*2)*.5;
  start(ctx,snap(x),snap(y),dir,scale);
+ if(robe>=3||boots>=3||jade>=3)attireFX(robe,boots,jade,t,rush,air,y0);
  local(k*(mage?1:bowman?-2:boxer?6:4)+3*kick,y0);
  if(back){
   local(0,0,tilt);backwear(back,t,rush,tilt);end()

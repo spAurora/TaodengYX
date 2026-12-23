@@ -1,6 +1,6 @@
 # 桃灯夜行 Windows 安装包
 
-从 GitHub Release 下载 `TaodengYX-2.1.0-windows-x64.msi`，退出正在运行的游戏，双击安装。默认仅为当前用户安装在 `%LOCALAPPDATA%\Programs\TaodengYX`，桌面和开始菜单均有启动入口。开始菜单也有离线手册。
+从 GitHub Release 下载 `TaodengYX-2.2.0-windows-x64.msi`，退出正在运行的游戏，双击安装。默认仅为当前用户安装在 `%LOCALAPPDATA%\Programs\TaodengYX`，桌面和开始菜单均有启动入口。开始菜单也有离线手册。
 
 - 请在升级前按 Esc 导出一份角色 JSON。Windows 独立窗口继续使用 `%LOCALAPPDATA%\TaodengYX\Player2`。便携版与安装版的页面路径不同，若原角色没有显示，可从角色列表导入备份。
 - 独立窗口依赖 Microsoft Edge WebView2 运行时。可通过 [Microsoft 官方下载页](https://developer.microsoft.com/microsoft-edge/webview2/) 获取。在浏览器中打开安装目录的「桃灯夜行.html」也可以离线游玩。浏览器与独立窗口分别保存进度。
@@ -11,8 +11,8 @@
 在 Windows x64 上使用 PowerShell 7。先从项目根目录完成游戏、独立窗口和手册构建，确保 `outputs` 下有 `payload.txt` 列出的十二个文件。持续集成也可以直接使用以下命令。
 
 ```powershell
-& ./work/installer/build.ps1 -Version '2.1.0'
-& ./work/installer/verify.ps1 -Version '2.1.0'
+& ./work/installer/build.ps1 -Version '2.2.0'
+& ./work/installer/verify.ps1 -Version '2.2.0'
 ```
 
 构建脚本使用 [WiX Toolset 3.14.1 的官方便携版](https://github.com/wixtoolset/wix3/releases/tag/wix3141rtm)。首次构建把压缩包缓存到临时目录，校验 SHA-256 后在独立临时目录解压运行。可用 `-WixZip` 指定同一份官方压缩包离线构建。无须全局安装 WiX。只对每用户安装场景不适用的 ICE91 警告作了过滤。

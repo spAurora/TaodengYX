@@ -48,14 +48,14 @@
   function rank(s) { return init(s).slots[0].rank; }
 
   // Strengthening belongs to the slot. Preview, equip and auto-equip always use its rank.
-  function attributes(i, r=i.rank) {
-    const l=i.level-1, k=[0.83,0.91,1,1.12,1.27][i.q]*(1+r*.075);
+  function attributes(i, r=i.rank, owner=null,history=owner?.vessels?.steps22?.[i.slot]) {
+    const l=i.level-1,{factor,flat}=Vessels.power(r,history),k=[0.83,0.91,1,1.12,1.27][i.q]*factor;
     let atk=0, hp=0, def=0, crit=0;
     switch(i.slot){
-      case 0: atk=Math.round((5+1.67*l)*k)+r; break;
-      case 1: hp=Math.round((26+5.8*l)*k)+6*r; def=Math.round((1+0.62*l)*k); break;
-      case 2: hp=Math.round((10+2.35*l)*k)+3*r; def=Math.round((1+0.39*l)*k)+r; break;
-      case 3: atk=Math.round((1+.22*l)*k); hp=Math.round(.96*l*k);
+      case 0: atk=Math.round((5+1.67*l)*k)+flat; break;
+      case 1: hp=Math.round((26+5.8*l)*k)+6*flat; def=Math.round((1+0.62*l)*k); break;
+      case 2: hp=Math.round((10+2.35*l)*k)+3*flat; def=Math.round((1+0.39*l)*k)+flat; break;
+      case 3: atk=Math.round((1+.22*l)*k); hp=Math.round(.96*l*k)+4*flat;
         crit=Math.round((1.2+l*.115)*k)+r; break;
     }
     const extra=primary(i,r);
@@ -70,13 +70,13 @@
     return {atk,hp,def,crit};
   }
   function primary(i,r=i.rank){
-    const l=i.level-1,b=(.75+i.q*.16)*(1+.075*r);
+    const l=i.level-1,b=(.75+i.q*.16)*Vessels.power(r).factor;
     return i.bonus===-1?0:Math.ceil([1+l*.065,9+l*.60,.6+l*.047,.7+l*.023][i.bonus]*b)
   }
   function stats(s,candidate=null) {
     const result={atk:0,hp:0,def:0,crit:0};
     for(const i of init(s).slots){
-      const a=attributes(candidate?.slot===i.slot?candidate:i,i.rank);
+      const a=attributes(candidate?.slot===i.slot?candidate:i,i.rank,s);
       result.atk+=a.atk; result.hp+=a.hp; result.def+=a.def; result.crit+=a.crit;
     }
     result.crit=Math.min(.4,result.crit/100);
@@ -93,8 +93,8 @@
     return result;
   }
   // 固定在部位上的属性同时计入左右预览，装备自身的评分与自动换装不受影响。
-  function preview(s,i,rank=i.rank){
-    const a=attributes(i,rank);
+  function preview(s,i,rank=i.rank,history){
+    const a=attributes(i,rank,s,history);
     if(s.temper&&window.Temper){
       const b=Temper.bonus(s,i.slot);
       a.atk+=b.atk;a.hp+=b.hp;a.def+=b.def;a.crit+=Math.round(b.crit*100);
@@ -106,7 +106,7 @@
     return a
   }
   function score(s,i) {
-    const a=attributes(i,s.gear.slots[i.slot].rank);
+    const a=attributes(i,s.gear.slots[i.slot].rank,s);
     return Math.round(a.atk*10 + a.def*9 + a.hp + a.crit*(1.4+.23*s.level));
   }
   const sale = i => Math.ceil((5+i.level*.65)*[1,1.5,2.2,3,5][i.q]);
@@ -313,7 +313,7 @@
     const label=(str,x,y,w=16,col=C.soft)=>text(str,x,y,w,col,'center');
     const ridge=(x,y,w)=>{ctx.fillStyle=C.line;ctx.fillRect(x,y,w,1);};
     const pane=(x,w)=>{box(x,195,w,428,C.bg,C.line,10);ridge(x+16,243,w-32);};
-    function pick(i) {v.select=i;if(shop)v.forgeSlot=i.slot;v.pending=null;}
+    function pick(i) {v.select=i;if(shop)v.forgeSlot=i.slot;v.pending=null;v.adjust=null;}
     function switchTo(p) {if(p==='shop'&&!shop)v.forgeSlot=v.select.slot;v.pending=null;if(p!==tab)open(p);}
     function badge(i,x,y,n){
       const hue=QUALITY[i.q];
@@ -365,7 +365,7 @@
       });
     }
     ctx.save();
-    frame(shop?'铁铺药坊':'随身行囊',shop?'每次强化用一件满器  ·  按 2 选购空器与护封符':'比较已计入强化  ·  按反斜杠查看装备图鉴');
+    frame(shop?'铁铺药坊':'随身行囊',shop?'点阶数可补炼　·　蓝小 / 绿中 / 金大　·　按 2 买空器与护封符':'比较已计入强化  ·  按反斜杠查看装备图鉴');
     btn(160,139,80,42,'行  囊',()=>switchTo('bag'),shop?'normal':'gold',18);
     btn(245,139,92,42,'铁铺药坊',()=>switchTo('shop'),shop?'gold':'normal',17);
     btn(342,139,96,42,'封印物  2',()=>switchTo('seal'),'normal',17);
@@ -410,20 +410,33 @@
     });
 
     function shopContent() {
-      const seals=Vessels.init(s),maxed=r>=MAX_RANK;
-      if(v.mat===undefined||!seals.full[v.mat]){
-        const first=seals.full.findIndex(n=>n>0);v.mat=first>=0?first:0;
+      const seals=Vessels.init(s),history=Vessels.track(s,t);
+      const available=history.findLastIndex(i=>i<2);
+      const step=v.adjust!=null&&v.adjust<r&&history[v.adjust]<2?v.adjust:r<MAX_RANK?r:available;
+      const maxed=step<0,refine=!maxed&&step<r,needed=refine?history[step]+1:0;
+      function chooseMat(j){v.mat=j;v.pending=null}
+      if(v.mat==null||v.mat<needed){
+        const first=seals.full.findIndex((n,i)=>n>0&&i>=needed);chooseMat(first<0?needed:first)
       }
-      const mat=v.mat,q=Vessels.quote(s,t,mat);
-      text(SLOT[t]+'强化',479,219,19,C.gold,'left',true);
+      const mat=v.mat,q=Vessels.quote(s,t,mat,step);
+      const next=maxed?history:q.next,shade=['#99cfff','#79f5ce','#ffcb65'];
+      const now=Vessels.power(r,history),then=Vessels.power(next.length,next);
+      const target=step+1;
+      text(SLOT[t],477,219,17,C.gold,'left',true);
       for(let j=0;j<MAX_RANK;j++){
-        ctx.save();ctx.globalAlpha=j<r?1:.21;
-        icon(ctx,583+j*22,218,20,'star');ctx.restore();
+        const x=520+j*28,on=j===step,owned=j<r;
+        const hover=(owned||j===r)&&hit(x,203,26,32,()=>{
+          if(history[j]===2){toast('第 '+(j+1)+' 阶已用大金壶，效果已满');return}
+          v.adjust=owned?j:null;chooseMat(null);
+        });
+        const col=owned?shade[history[j]]:j===r?C.light:C.line;
+        box(x,203,26,32,on?'#664438':hover?'#26525a':C.raised,on?'#ffe9b5':col,5);
+        label(j+1,x+13,219,15,col);
       }
-      badge(worn,504,272,41);
-      text(nameOf(s,worn),539,271,17,QUALITY[worn.q],'left',true);
-      text(maxed?'已满阶':('+'+r+' → +'+(r+1)),790,271,18,C.gold,'right',true);
-      const before=preview(s,worn),after=preview(s,worn,Math.min(r+1,MAX_RANK));
+      badge(worn,501,271,39);
+      text(nameOf(s,worn),530,271,16,QUALITY[worn.q],'left',true,undefined,0,136);
+      text(maxed?'已满阶':refine?'补炼第 '+target+' 阶':'+'+r+' → +'+target,790,271,17,C.gold,'right',true);
+      const before=preview(s,worn),after=preview(s,worn,next.length,next);
       ['atk','hp','def','crit'].forEach((k,j)=>{
         const x=478+j%2*158,y=312+Math.floor(j/2)*31,pct=j===3?'%':'';
         const a=before[k]+pct,b=after[k]+pct;
@@ -433,26 +446,26 @@
       });
       if(maxed){
         icon(ctx,635,423,77,'star');
-        label('炉火纯青，'+SLOT[t]+'已至 +10',635,495,18,C.gold);
-        label('更换同部位的装备会保留强化',635,533,16,C.soft);
+        label('炉火纯青　·　十阶均已用大金壶',635,495,17,C.gold);
+        label('基础 +'+now.percent+'%　·　同部位换装自动传承',635,533,15,C.soft);
         btn(481,562,308,46,'查看封印物',()=>switchTo('seal'),'jade',17);
       }else{
-        text('选择满器',480,376,16,C.gold,'left',true);
-        text(q.miss===2?'两次失败，本次必成':'成功率 '+q.chance+'%',790,376,16,q.chance===100?C.green:C.gold,'right',true);
+        text('基础 +'+now.percent+'% → +'+then.percent+'%',479,376,14,C.green,'left',true);
+        text(refine?'补炼必成':q.miss===2?'保底必成':'成功率 '+q.chance+'%',792,376,15,q.chance===100?C.green:C.gold,'right',true);
         for(let j=0;j<3;j++){
-          const x=477+j*107,n=seals.full[j],hover=hit(x,392,102,44,()=>{
-            v.pending=null;
-            if(!n){toast('还没有满的'+Vessels.names[j]+'，按 2 查看封印物');return;}
-            v.mat=j;
+          const x=477+j*107,n=seals.full[j],blocked=j<needed,hover=hit(x,392,102,44,()=>{
+            if(blocked){toast('补炼只能换用更大的满器');return}
+            chooseMat(j);
           });
-          box(x,392,102,44,hover?'#245160':n&&mat===j?'#453656':C.raised,
-            n&&mat===j?'#ebc3ff':hover?C.soft:C.line,6);
-          Vessels.vessel(ctx,x+23,414,j,40,n?1:0);
-          text(['小','中','大'][j]+' ×'+n,x+44,414,15,n?C.light:C.soft,'left',n>0);
+          box(x,392,102,44,hover&&!blocked?'#245160':mat===j?'#453656':C.raised,
+            mat===j?'#ebc3ff':hover?C.soft:C.line,6);
+          Vessels.vessel(ctx,x+20,414,j,36,n?1:0);
+          text(['小','中','大'][j]+' ×'+n,x+39,405,14,n&&!blocked?C.light:C.soft,'left',n>0,undefined,0,58);
+          text(history[step]===j?'原用料':blocked?'不可用':Vessels.strength[j]+'%',x+39,424,13,blocked?C.soft:shade[j]);
         }
         price(492,457,q.gold,'gold');price(588,457,q.ore,'ore');
         text('消耗 '+q.material+' ×1',789,457,15,seals.full[mat]?'#e7baff':C.pink,'right');
-        const hasSeals=seals.full.some(n=>n>0);
+        const hasSeals=seals.full[mat]>0;
         const canGuard=q.chance<100;
         const guardLabel=!seals.wards?'购买护封符':(seals.protect?'已选':'未选')+' 护封符 ×'+seals.wards;
         btn(478,481,154,36,guardLabel,()=>{
@@ -462,19 +475,25 @@
         },canGuard?(q.guard?'jade':'normal'):'off',15);
         text(q.chance===100?'必成，不耗符':q.guard?'失败仅扣符和钱':'失败消耗全部材料',790,499,15,
           q.chance===100||q.guard?C.green:C.pink,'right');
-        label('失败不降阶，连续失败两次后必成',635,538,15,C.soft);
-        const confirmation='forge-'+t+'-'+r+'-'+mat;
-        btn(481,562,308,46,!hasSeals?'查看封印物  ·  需先集满紫魂':v.pending===confirmation?'确认无保护强化':'强化'+SLOT[t]+'   +'+(r+1),()=>{
+        if(refine&&r<MAX_RANK){
+          text('补炼换料，不改变阶数',478,539,14,C.soft);
+          btn(665,523,126,31,'继续升 +'+(r+1),()=>{v.adjust=null;chooseMat(null)},'jade',15)
+        }else label(refine?'补炼仅替换本阶用料，强化等级不变':'点已升的阶数可补炼　·　失败两次后必成',635,538,14,C.soft);
+        const confirmation=['forge',t,r,mat,step,history[step],q.guard].join('-');
+        const action=refine?'补炼第 '+target+' 阶　·　'+q.material:'强化'+SLOT[t]+'   +'+target;
+        btn(481,562,308,46,!hasSeals?'查看封印物  ·  需满'+q.material:v.pending===confirmation?(refine?'确认补炼，原满器不退':'确认无保护强化'):action,()=>{
           if(!hasSeals){switchTo('seal');return;}
-          if(worn.rank!==r||slots[t]!==worn)return;
+          if(worn.rank!==r||slots[t]!==worn||v.mat!==mat||history[step]!==Vessels.track(s,t)[step])return;
           const perform=()=>{
-            const result=Vessels.upgrade(s,t,mat);
+            const result=Vessels.upgrade(s,t,mat,step);
             toast(result.message,result.success?C.gold:C.pink);
             if(result.ok){
               v.flash={at:performance.now(),slot:t,won:result.success};
+              if(result.success){v.adjust=null;v.pending=null}
               if(window.SFX)SFX.play(result.success?'forge':'forgeFail');
             }
           };
+          if(refine){ask(confirmation,'补炼将消耗本次材料，原满器不退',perform);return}
           if(canGuard&&!q.guard&&s.gold>=q.gold&&s.ore>=q.ore){
             ask(confirmation,'无保护，失败仍扣满器、铜钱和锻石',perform);
           }else perform();

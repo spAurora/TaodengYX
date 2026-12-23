@@ -104,7 +104,8 @@ window.Folio=(()=>{
      widthText(values[j][1],xx+130,yy+17,75,16,j===0?sky:amber,'right',true)
    }
    const cd=Spell.cool(pick);
-   if(cd>.05)center('冷却剩余 '+cd.toFixed(1)+' 秒',x+160,y+310,15,amber);
+   if(cd>0)center('冷却剩余 '+(Math.ceil(cd*10-1e-6)/10).toFixed(1)+' 秒',x+160,y+310,15,amber);
+   else if(Spell.shared()&&!locked)center('招间等待 '+(Math.ceil(Spell.shared()*10-1e-6)/10).toFixed(1)+' 秒',x+160,y+310,15,amber);
    else if(!locked&&s.mp<a.mp)center('内力不足　当前 '+Math.floor(s.mp)+' / 需要 '+a.mp,x+160,y+310,15,'#ffac90');
    else if(locked)widthText(need(pick,a),x+160,y+310,282,15,'#ffa481','center');
    else if(a.effect==='freeze')center('可冻住精英，首领只会减速',x+160,y+310,15,col);
@@ -250,7 +251,7 @@ window.Folio=(()=>{
    if(schoolMode)schoolPanel(list,bar);
    else{
      txt('①  选择招式',85,123,18,amber,'left',true);
-     txt('长按攻击可连放　·　冷却间隙自动普攻　·　心法点按',858,123,15,faded,'right');
+     txt('主动间隔 0.5 秒　·　同按 J 穿插普攻　·　心法点按',858,123,15,faded,'right');
      for(let id=1;id<=24;id++)card(list[id],id,bar)
    }
    if(list[pick])detail(list[pick],bar);else preview(pick);
@@ -442,7 +443,10 @@ window.Folio=(()=>{
    Deck.rim(365,588,550,125);
    tabStrip(375,596,65,25);
    txt(flip()+' 切卷',590,609,14,amber,'left',true);
-   txt('冷却时补普攻',650,609,14,faded);
+   const shared=Spell.shared();
+   txt('同按 J 补普攻',650,608,14,faded);
+   rect(650,619,105,3,'#0b1b2f');
+   rect(650,619,105*(1-clamp(shared/Spell.gap,0,1)),3,shared?amber:jade);
    btn(780,596,124,25,"'  自由配招",()=>openPanel('folio'),'jade',14);
    let tip=null;
    for(let j=0;j<11;j++){

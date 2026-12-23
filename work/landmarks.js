@@ -957,7 +957,7 @@ function ink(image,w,painter){
  if(!image){
   image=document.createElement('canvas');image.width=w;image.height=576
  }
- c=image.getContext('2d');c.clearRect(0,0,w,576);at(w*.5,0);c.lineJoin=c.lineCap='round';
+ c=image.getContext('2d',{willReadFrequently:true});c.clearRect(0,0,w,576);at(w*.5,0);c.lineJoin=c.lineCap='round';
  painter();
  c.globalCompositeOperation='source-atop';
  for(let j=0;j<w*2;j++){
@@ -969,12 +969,12 @@ function ink(image,w,painter){
  rect(-w/2,0,w,576,grad(0,576,'#ffffff00','#ffffff','#ffffff','#ffffff','#ffffff','#ffffff','#ffffff','#ffffffc1','#ffffff55','#ffffff00'));
  const fade=c.createLinearGradient(-w/2,0,w/2,0);
  for(let t of [0,.12,.5,.88,1])fade.addColorStop(t,t===0||t===1?'#ffffff00':'#ffffff');
- rect(-w/2,0,w,576,fade);pop();return image
+ rect(-w/2,0,w,576,fade);pop();Raster21.mark(image);return image
 }
 function draw(ctx,room,time){
  if(!room||room.room>3||room.room<0||room.zone<0||room.zone>=12||room.lift>1030)return;
  const code=room.branch?3+room.branch:room.room,id=room.zone*6+code;
- if(id!==key){
+ if(id!==key||!Raster21.intact(bankPlate)){
   z=room.zone;r=code;key=id;seed=191+id*711;
   [N,M,A]=palettes[z];
   spots=[];bankPlate=ink(bankPlate,452,bank)
@@ -996,7 +996,7 @@ function draw(ctx,room,time){
   const x=(boss?800:635+j*1618+sin(j*3.43+id)*42)-travel;
   if(x< -658||x>1938)continue;
   const frame=frames[j];
-  if(frame.id!==id){
+  if(frame.id!==id||!Raster21.intact(frame.image)){
    seed=191+id*711+j*3869;spots=[];
    const scene=j===0?(r>=4?alleyEntrance:scenes[z*4+r]):j===1?(r>=4?caseScene:overlook):departure;
    frame.image=ink(frame.image,944,scene);frame.spots=spots;frame.id=id;c=ctx
