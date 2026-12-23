@@ -33,15 +33,15 @@ with sync_playwright() as pw:
  assert summary['moves']==[25]*4 and summary['school']==[16]*4 and summary['distinct']==164
  assert summary['artwork']==11 and not summary['sources']
  assert '观器' in page.locator('#icon18').inner_text()
- assert '并肩守灯版 2.5' in page.locator('header em').inner_text()
+ assert '四海同行版 2.6' in page.locator('header em').inner_text()
  assert '30 招' in page.locator('#start').inner_text()
  current=page.locator('section').all()[:12]
  assert [ch.get_attribute('id') for ch in current]==['start','start20','satchel20','sigil20','mastery20','farm20','looter20','realm20','costume20','studyGear20','studyDrop20','studyPath20']
  assert '不读取或导入 1.x 角色' in current[0].inner_text()
  assert page.locator('.archive20').count()==62
  assert not any('](' in ch.inner_text() or '![' in ch.inner_text() for ch in current)
- assert sum(ch.locator('img').count() for ch in current)==33
- for section, term in [('start20','12 位房间码'),('start20','Ctrl + W'),('mastery20','受击'),('satchel20','青玉'),('realm20','红月赴宴'),('mastery20','三颗雷珠'),('mastery20','技能树'),('mastery20','刻痕'),('farm20','行路图'),('start20','大跳'),('start','稳帧模式'),('start20','1.2 秒'),('satchel20','补炼'),('mastery20','灵犀诀'),('farm20','春风茶楼'),('costume20','光迹')]:
+ assert sum(ch.locator('img').count() for ch in current)==37
+ for section, term in [('start20','F10'),('start20','90 秒'),('start20','托管'),('start20','12 位房间码'),('start20','Ctrl + W'),('mastery20','受击'),('satchel20','青玉'),('realm20','红月赴宴'),('mastery20','三颗雷珠'),('mastery20','技能树'),('mastery20','刻痕'),('farm20','行路图'),('start20','大跳'),('start','稳帧模式'),('start20','1.2 秒'),('satchel20','补炼'),('mastery20','灵犀诀'),('farm20','春风茶楼'),('costume20','光迹')]:
   assert term in page.locator('#'+section).inner_text(),term
  for ch in current[:9]:
   for im in ch.locator('img').all():

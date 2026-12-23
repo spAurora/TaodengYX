@@ -121,7 +121,15 @@ const Climb=(()=>{
   const k=id(sc.zone,sc.room);
   if(a.bit){
    if(state().marks[k]&a.bit)return;
-   return {label:a.label,fn:()=>{
+   return {label:a.label,fn:()=>light(a)}
+  }
+  return {label:s.clear<a.need?'前路未开':a.label,fn:()=>{
+   if(s.clear<a.need){toast(a.need===48?'点亮十二盏引魂灯后首尾相通':a.need%4?'先通第一段正街或第一条背街':'先完成前一章的引魂灯');return}
+   World.goto(...a.to)
+  }}
+ }
+ function light(a){
+    const k=id(sc.zone,sc.room);
     if(state().marks[k]&a.bit)return;
     state().marks[k]|=a.bit;
     const done=count(state().marks[k])===3;
@@ -129,12 +137,6 @@ const Climb=(()=>{
     if(done)Temper.grant(s,1,k%4,1+Math.floor(sc.zone/4));
     burst(a.x,a.y-65,'#ffdc77',36,218);sound(done?'win':'lamp');
     toast(done?'三灯齐明　·　宝石一枚，洗炼砂 +5':'山灯初明　·　洗炼砂 +2',gold);save()
-   }}
-  }
-  return {label:s.clear<a.need?'前路未开':a.label,fn:()=>{
-   if(s.clear<a.need){toast(a.need===48?'点亮十二盏引魂灯后首尾相通':a.need%4?'先通第一段正街或第一条背街':'先完成前一章的引魂灯');return}
-   World.goto(...a.to)
-  }}
  }
  function goal(){return '山灯 '+count(state().marks[id(sc.zone,sc.room)])+'/3　·　上层过境　中峰入戏'}
 
@@ -207,5 +209,5 @@ const Climb=(()=>{
   btn(647,586,222,44,'[  玉工坊',()=>openPanel('temper'));
   btn(886,586,222,44,']  寻珍簿',()=>openPanel('hunt'))
  }
- return {hidden,title,valid,setup,saveHere,follow,near,draw,hud,panel,goal,reset:()=>page=sc.zone}
+ return {hidden,title,valid,setup,saveHere,follow,near,draw,hud,panel,goal,light,reset:()=>page=sc.zone}
 })();

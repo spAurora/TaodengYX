@@ -49,6 +49,9 @@ for n in 'keys25 bag25 strike25 team25'.split():
  paths.extend([n+'.md',n+'.jpg','qa_'+n+'.py'])
 paths+=['audio25.wav','qa_audio25.py','audio25.md','lobby25.jpg','duo25.jpg','coop25.md','qa_coop25.py','raid25.md','qa_raid25.cjs','peerlib25.LICENSE','peer25.md','qa_peer25.py']
 paths.extend(str(k.relative_to(P).as_posix()) for k in sorted((P/'relay25').rglob('*')) if k.is_file() and '__pycache__' not in k.parts and k.suffix not in ('.log','.tmp'))
+for n in 'net26 avatars26 swarm26 loot26 strike26 trade26 crew26 route26 online26'.split():
+ paths.extend([n+'.md','qa_'+n+'.py'])
+paths.extend([n+'26.jpg' for n in 'crew crewhud crewroom exchange gather party'.split()])
 archive=out/'开发资料.zip'
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=4) as z:
  for k in paths:

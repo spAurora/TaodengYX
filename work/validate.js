@@ -20,7 +20,7 @@
   }
   function validHero(d){
     try {
-      if(!obj(d)||d.v!==2||!shallow(d))return false;
+      if(!obj(d)||d.v!==2||!shallow(d)||!optional(d.uid26,x=>typeof x==='string'&&/^[a-f0-9]{24}$/.test(x))||!Trade26.valid(d))return false;
       if(!integer(d.job,3)||!integer(d.tier,2)||!integer(d.level,60,1)||
          !integer(d.clear,48)||!integer(d.tower,100))return false;
       // 恢复、吸血和内力回复都保留小数。资源、经验与击杀数必须是整数。

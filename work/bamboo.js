@@ -135,24 +135,24 @@
     burst(p.x,p.y,'#ace9b1',13);sound('land')
   }
  }
- function useBell(b,i){
+ function useBell(b,i,remote=false){
   if(!west(sc.elapsed,i)){toast('等竹叶朝左飘、铃发光时再按 F。');return}
   if(b.lock>0){toast('风铃还在回响。');return}
-  b.lock=6;book().paw|=1<<i;
+  b.lock=6;if(!remote)book().paw|=1<<i;
   if(b.mode===2){
     for(const m of sc.mobs){m.stun=max(3.2,m.stun);m.attack=0}
     toast('铃声镇妖　·　定身 3.2 秒',aqua)
   }else{b.wind=5;toast('借风疾行　·　持续 5 秒',aqua)}
   sound('chest');burst(bells[i],TOP-68,aqua,20);save();
  }
- function tick(dt){
+ function tick(dt,guest=false){
   const b=sc.bamboo;if(!b||sc.done||menu||s.hp<=0)return;
   b.wind=max(0,b.wind-dt);b.lock=max(0,b.lock-dt);
-  if(b.mode===2){raid(b,dt);if(sc.done)return}
-  else {
+  if(!guest&&b.mode===2){raid(b,dt);if(sc.done)return}
+  else if(!guest){
     recordRoad(b);
     if(b.mode===1){
-      if(b.depart===null&&p.x>=282)b.depart=sc.elapsed;
+      if(b.depart===null&&(p.x>=282||window.Route26?.near(5000,G,4719,700)))b.depart=sc.elapsed;
       if(elapsed(b)>=LIMIT){finish(b,false);return}
     }
   }
@@ -409,5 +409,5 @@
   if(hint&&!menu)banner(hint,start+640,101,col,16);
   ctx.restore()
  }
- window.Bamboo={panel,setup,tick,draw,goal,near,valid,title};
+ window.Bamboo={panel,setup,tick,draw,goal,near,valid,title,start,finish,bells,useBell};
 })();

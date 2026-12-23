@@ -180,7 +180,7 @@ window.Raid=(()=>{
  }
  function puzzle(a,z,dt){
   if(z===4){
-   if(dot(a.points[0],152))a.heat=Math.min(6,a.heat+dt);
+   if(dot(a.points[0],152)||window.Route26?.near(mid,G,152,62))a.heat=Math.min(6,a.heat+dt);
    return a.heat>=6&&a.guards===0
   }
   if(z===5)return a.tones.every((v,j)=>v===j);
@@ -190,7 +190,7 @@ window.Raid=(()=>{
     a.flagTime=Math.min(35,a.flagTime+5);
     toast('军旗已归位，再碰一面起计时 '+a.flagTime+' 秒。')
    }
-   for(let i=0;i<4;i++)if(!a.points[i].done&&dot(a.points[i],70)){a.deadline||=a.sec+a.flagTime;light(a,i)}
+   for(let i=0;i<4;i++)if(!a.points[i].done&&touched(a.points[i],70)){a.deadline||=a.sec+a.flagTime;light(a,i)}
    return a.n===4
   }
   if(z===7){
@@ -198,17 +198,17 @@ window.Raid=(()=>{
    if(a.guardWave<2&&x>=460+a.guardWave*598){
     a.guardWave++;spawn(a,x+240,G,1);spawn(a,x+371,G,0)
    }
-   if(!a.guards&&Math.abs(p.x-x)<340)a.fire+=dt*133;
+   if(!a.guards&&(Math.abs(p.x-x)<340||window.Route26?.near(x,G,340,700)))a.fire+=dt*133;
    return a.fire>=1660
   }
   if(z===3&&a.sec>a.next&&!a.cast){
    warn(a,1,p.x,1.16);a.next=a.sec+5.8
   }
   if(z===8&&a.sec>a.next&&!a.cast){
-   const anvil=a.points.find(o=>!o.done&&dot(o,104));
+   const anvil=a.points.find(o=>!o.done&&touched(o,104));
    if(anvil){warn(a,0,anvil.x,1.36);a.next=a.sec+2.25}
   }
-  if(z===9){if(a.n<5&&dot(a.points[a.n],72))light(a,a.n);return a.n>=5}
+  if(z===9){if(a.n<5&&touched(a.points[a.n],72))light(a,a.n);return a.n>=5}
   if(z===11)return a.mask===7;
   return a.n>=(z===2||z===8?2:3)
  }
@@ -221,7 +221,7 @@ window.Raid=(()=>{
   if(a.phase===0){if(a.guards===0)beginPuzzle(a,z);return}
   if(a.phase===1){if(puzzle(a,z,dt))summonBoss(a,z);return}
   if(a.phase===2){
-   const m=a.boss;
+   const m=a.boss;if(!m)return;
    if(!m.phase2&&m.hp<m.max*.5){
     m.phase2=true;
     if(a.night){
@@ -242,7 +242,7 @@ window.Raid=(()=>{
   const a=sc.raid,z=sc.zone;
   if(!a||sc.done)return '副本已破';
   if(a.phase===0)return '击退守卫　还剩 '+a.guards+' 名';
-  if(a.phase===2)return '击败'+bosses[z]+(a.boss.phase2?'　·　狂怒':'');
+  if(a.phase===2)return '击败'+bosses[z]+(a.boss?.phase2?'　·　狂怒':'');
   return ['喜封 '+a.n+'/3 · 从左到右','铜钟 '+a.n+'/3 · 钟亮时鸣响','粮仓 '+a.n+'/2 · '+(a.bag?'送到右下':'登台背粮'),'割缆 '+a.n+'/3 · 当心涨潮','矿灯 '+a.heat.toFixed(1)+'/6 秒 · 余敌 '+a.guards,'调成 潮 · 月 · 珠','旗帜 '+a.n+'/4　'+(a.deadline?Math.max(0,a.deadline-a.sec).toFixed(1)+' 秒':''),'火盆 '+Math.min(100,Math.round((a.fire-240)/14.2))+'% · 余敌 '+a.guards,'雷击裂砧 '+a.n+'/2','穿云环 '+a.n+'/5','找「'+(face[wants[a.n]]||'笑')+'」脸 '+a.n+'/3','点亮三灯 '+[0,1,2].filter(i=>medal(a,i)).length+'/3'][z]
  }
  function glyph(a,z,i){
@@ -401,5 +401,6 @@ window.Raid=(()=>{
   },ok?'gold':'off',20);
   btn(848,557,264,58,sc.room===14?'退出副本':'返回游戏',()=>sc.room===14?confirmAction('本次机关会重置，回镇吗？',()=>village(sc.zone)):back,'normal',17)
  }
- return {setup,tick,draw,panel,valid,title,goal,near,kill}
+ function touched(o,h){return dot(o,h)||window.Route26?.near(o.x,o.y,h,62)}
+ return {setup,tick,draw,panel,valid,title,goal,near,kill,act,init,name:z=>places[z].title}
 })();

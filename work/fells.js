@@ -126,7 +126,7 @@ const Fells=(()=>{
     }
    }
   }
-  if(G-p.y<f.base+100)return;
+  if(window.Route26?.guest()||G-p.y<f.base+100&&!window.Route26?.above(G-f.base-100))return;
   if(!f.awakened)awaken(f);
   if(!f.keeper&&full(row(f.key)))keeper(f,f.focus??1)
  }
@@ -143,7 +143,7 @@ const Fells=(()=>{
    sound('win');toast('三层巡猎完成　·　织纹 +'+n+'　锻石 +3',gold)
   }else if(b.tally[j]<4){
     b.tally[j]++;
-    if(full(b)){keeper(f,m.site);toast('守猎精英现身　·　'+side[m.site]+'峰天台正中',gold)}
+    if(full(b)&&!window.Route26?.guest()){keeper(f,m.site);toast('守猎精英现身　·　'+side[m.site]+'峰天台正中',gold)}
     else if(b.tally[j]===4)toast(tiers[j]+'已清　·　沿两端金牌登高',mint)
   }
  }

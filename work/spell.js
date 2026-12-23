@@ -155,7 +155,7 @@ const Spell=(()=>{
   }
   if(e.rune)base*=Scroll18.rune(e,m);
   if(e.element==='thunder'&&m.chill>0){base*=1.32;m.chill=0;if(!m.boss)m.stun=0;burst(m.x,m.y-39,'#b2efff',9,170);float(m.x,m.y-125,'碎冰',mint,18)}
-  const ok=hit(m,base,e.effect,m.x>=e.x?1:-1,false,e.id,bonus?e:null);
+  const ok=hit(m,base,e.effect,m.x>=e.x?1:-1,false,e.id,bonus?e:null,e);
   if(ok&&e.rune)Scroll18.benefit(e);
   return !!ok
  }

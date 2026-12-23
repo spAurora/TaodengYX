@@ -1,6 +1,6 @@
 # 桃灯夜行
 
-一款原创的国风横版动作 RPG，支持离线冒险和双人合作。从桃花津的灯市出发，跳上城檐与山道，追查十二地的怪谈。四职业、十六条二转分支，可组合三页快捷栏，支持灵狐拾取、装备强化与异界试炼。
+一款原创的国风横版动作 RPG，支持单机角色四人联机、离线冒险和独立双人挑战。从桃花津的灯市出发，跳上城檐与山道，追查十二地的怪谈。四职业、十六条二转分支，可组合三页快捷栏，支持灵狐拾取、装备强化与异界试炼。
 
 **[下载最新版本](https://github.com/spAurora/TaodengYX/releases/latest)** · [版本记录](CHANGELOG.md) · [安装与升级](work/installer/README.md)
 
@@ -8,18 +8,28 @@
 
 - 安装版请在 Releases 里下载名称以 `windows-x64.msi` 结尾的文件。安装在当前账户，默认提供桌面和开始菜单入口。安装包尚未签名。
 - 便携版请下载 `windows-x64.zip`，完整解压后运行「桃灯夜行.exe」。需要 Microsoft Edge WebView2 运行时。也可以直接打开同目录的「桃灯夜行.html」。游戏可离线运行。
-- 2.5 支持 2.0 至 2.4 存档。升级、移动文件或更换浏览器前请按 Esc 导出 JSON。角色没有自动出现时，在标题页选择「角色存档」并向空栏导入备份。1.x 存档请保留在原版。
+- 2.6 支持 2.0 至 2.5 存档。升级、移动文件或更换浏览器前请按 Esc 导出 JSON。角色没有自动出现时，在标题页选择「角色存档」并向空栏导入备份。1.x 存档请保留在原版。
 - 在浏览器里，Ctrl + W 可能会关闭页面。推荐使用独立窗口，或用 Ctrl + ↑ 大跳、Z 吸魂。
 
-## 2.5 并肩守灯
+## 2.6 四海同行
 
-**双人合作**　在标题页点击「双人合作」或按 F9。房主选职业和地图，点击创建房间，把 12 位房间码私发给队友。队友选好职业并加入，点准备后由房主开战。合作副本使用独立角色，含三张地图、三位首领、四职业共 36 招。U 留下刻印供队友引爆，I 使用支援技，靠近同伴按住 F 可救援。最快用时只保存在本机。
+读入自己的角色后按 **F10**。一人创建房间，将 12 位房间码私发给最多三位朋友，其他人输入房间码加入。可以各自跑图，也可以点「跟队」会合。同图共同杀怪、打首领和完成机关，装备、经验和任务按个人结算。关闭队伍面板即可正常操作。章节、秘境发现与楼层门槛仍按各自角色判断。
+
+![四职业在桃花津会合](work/gather26.jpg)
+
+在同一地图点队友旁的「交易」，可一换一或单向赠送。双方锁定并分别确认。掉线自动重连，座位保留 90 秒。已托管的交易需要原双方重回同一队伍核对，长期离线时无法单方面收回。队长退出即解散。请只和可信任的朋友玩，软件无法阻止对方修改本地存档。不要同时运行同一角色的多份副本。
+
+[组队指南](work/online26.md) · [地图和机关](work/route26.md) · [击杀和掉落](work/loot26.md) · [交易规则](work/trade26.md) · [网络和重连](work/net26.md)
+
+## F9 并肩守灯
+
+**双人合作**　在标题页点击「双人挑战」或按 F9。房主选职业和地图，点击创建房间，把 12 位房间码私发给队友。队友选好职业并加入，点准备后由房主开战。合作副本使用独立角色，含三张地图、三位首领、四职业共 36 招。U 留下刻印供队友引爆，I 使用支援技，靠近同伴按住 F 可救援。最快用时只保存在本机。
 
 [联机步骤与连接限制](work/coop25.md) · [副本打法](work/raid25.md) · [自建中继](work/relay25/README.md) · [第三方许可](work/peerlib25.LICENSE)
 
 ![双人合作](work/team25.jpg)
 
-单机模式可离线游玩。创建或加入房间时才发起网络连接。房间码使用 PeerJS 公共信令、STUN 和 TURN 服务。直连可能让对方获知网络地址，请只邀请信任的好友。网络受限时可以手动交换邀请和回信，或使用自建中继。
+单机模式可离线游玩。创建或加入房间时才发起网络连接。房间码使用 PeerJS 公共信令、STUN 和 TURN 服务。直连可能让对方获知网络地址，请只邀请信任的好友。F9 双人挑战还可以手动交换邀请和回信，或使用自建中继。
 
 **单机战斗**　四职业加入接触音、受击回弹与分级命中特效。关闭震屏时也会停用短暂停顿。按 B 查看分开的身上装备和随身行囊，鼠标悬停可比较同部位词条。
 
@@ -72,16 +82,22 @@ python -X utf8 work/build.py
 python -X utf8 work/manual.py
 ./work/compile.ps1
 python -X utf8 work/package.py
-./work/installer/build.ps1 -Version 2.5.0
-./work/installer/verify.ps1 -Version 2.5.0
+./work/installer/build.ps1 -Version 2.6.0
+./work/installer/verify.ps1 -Version 2.6.0
 ```
 
 Windows 版需要 x64 的 .NET Framework 编译器。安装包脚本在临时目录缓存并校验 WiX 工具。输出在 `outputs`。WebView2 SDK 的许可和声明见 [work/wv2](work/wv2)。
+
+四人联测默认走本机消息通道。显式运行 `python -X utf8 work/qa_online26.py --cloud --interrupt` 会连接公网信令并模拟交易回执中断、重连、点灯和首领结算。
 
 离线回归测试需要 Python Playwright 与 Edge。测试使用隔离角色，不读取玩家存档。
 
 ```powershell
 node work/audit23.cjs
+python -X utf8 work/qa_online26.py --interrupt
+python -X utf8 work/qa_trade26.py
+python -X utf8 work/qa_route26.py
+python -X utf8 work/qa_swarm26.py
 node work/qa_raid25.cjs
 node work/relay25/test.js
 python -X utf8 work/qa_coop25.py

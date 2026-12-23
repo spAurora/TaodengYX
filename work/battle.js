@@ -26,7 +26,7 @@ function enter(z,r,b=0,land=''){
  Climb.setup(land);Fells.setup(land);Footholds.setup();if(r===14)Raid.setup();else if(r===11)Mine.setup();else if(r===10)Bamboo.setup();else if(r>=6&&r<10)setupPatrol(z,r);Wish18.setup();Ledge22.setup();
  if(r===4){s.hp=st.hp;s.mp=st.mp}else if(typeof land!=='number'){s.hp=Math.min(st.hp,s.hp+st.hp*.12);s.mp=Math.min(st.mp,s.mp+st.mp*.25)}
  if(r===15)Realm20.setup();if(r===16)Dojo20.setup();
- s.pos=[z,r>=6?4:r];fog=1;shake=0;hurtTint=0;stopTime=0;save()
+ s.pos=[z,r>=6?4:r];fog=1;shake=0;hurtTint=0;stopTime=0;save();Online26.entered()
 }
 function addMob(x,y,idx=0,elite=false,boss=false,w=0,summon=false){
  let zone=sc.zone,kind=boss?zone:mobTypes[zone][idx],lv=sc.lv;
@@ -43,6 +43,7 @@ function burst(x,y,color,n=8,v=160){
 }
 function shakeIt(n){if(screenShake)shake=Math.max(n,shake)}
 function loot(m){
+ if(!Loot26.begin(m))return;
  let z=sc.zone,r=sc.room,lv=m.lv;
  let id=m.zone*4+(m.boss?3:m.idx);
  s.seen[id]=(s.seen[id]||0)+1;s.kills++;
@@ -59,7 +60,7 @@ function loot(m){
   if(!m.elite&&!m.guard)sc.returns.push({at:sc.elapsed+(m.ridge!=null?rand(11,15):rand(18,24)),ridge:m.ridge,site:m.site,x:m.home,y:m.gy,idx:m.idx,w:Math.max(0,2*m.limit+40)});
   if(m.ridge==null)sc.wildKills++;
   if(m.bounty){amount+=180+12*lv;ore+=6;toast('悬赏已结　·　额外锻石 +6','#ffd97e')}
-  if(sc.wildKills>=sc.untilNext&&p.y>=G-90){sc.untilNext+=24;let a=addMob(clamp(p.x+(p.x>sc.width/2?-290:290),90,sc.width-120),G,(m.idx+2)%3,true);a.hp*=2;a.max=a.hp;a.bounty=true;a.name='悬赏·'+BOOK[z].mobs[a.idx];toast('附近有悬赏精英出没！','#ffb756')}
+  if(!Loot26.replaying()&&sc.wildKills>=sc.untilNext&&p.y>=G-90){sc.untilNext+=24;let a=addMob(clamp(p.x+(p.x>sc.width/2?-290:290),90,sc.width-120),G,(m.idx+2)%3,true);a.hp*=2;a.max=a.hp;a.bounty=true;a.name='悬赏·'+BOOK[z].mobs[a.idx];toast('附近有悬赏精英出没！','#ffb756')}
  }
  const pots=Math.random()<.048||m.boss?(m.boss?3:1):0;
  let quality=-1;
@@ -125,7 +126,7 @@ function approach(){
 }
 function interact(){
  if(sc.result&&!(sc.room===3&&World.approachHere())){Victory.show();return}
- let o=approach();if(o)o.fn();else if(sc.room===4&&p.y>G-90)openPanel('map');else if(sc.room<4)toast(goalText())
+ let o=approach();if(o){if(!Route26.interact(o))o.fn()}else if(sc.room===4&&p.y>G-90)openPanel('map');else if(sc.room<4)toast(goalText())
 }
 function goalText(){
  if(sc.room===15)return Realm20.goal();if(sc.room===16)return '按 F8 查看战报';
@@ -197,27 +198,45 @@ function resolveCast(e){
   if(e.type==='nova'?Math.hypot(dx,dy*.84)<=e.range+r:dx>=-r-14&&dx<=e.range+r&&dy>-(e.type==='rain'?420:92)&&dy<(e.type==='rain'?155:m.boss?158:91))hit(m,e.damage,e.effect,e.dir,false,e.i)
  }
 }
-function hit(m,base,effect,dir,dot=false,source=-1,bonus=null){
- if(m.hp<=0||Feast.block(m,dot))return;
+// Followers predict their own recovery and contact, but only the map leader owns monster HP.
+function hit(m,base,effect,dir,dot=false,source=-1,bonus=null,cast=null){
+ if(m.hp<=0)return;
+ const net=window.Strike26?.begin(m,dot);
+ if(net===false||(!net?.guest&&Feast.block(m,dot)))return;
  const reward=bonus?.tech23.gain;
  if(reward==='power')base*=1.15;
  base=Sigil20.before(m,base,effect,dir,dot);
  const roll=dot?1:Math.random(),crit=!dot&&roll<st.crit+(reward==='crit'?.15:0),superCrit=crit&&roll<st.crit*(Spell.has('edge')?.45:.16);
  const v=Math.max(1,Math.round(base*(m.fracture>0?1.18:1)*(superCrit?2.85:crit?1.78:1)*rand(.93,1.07)));
- m.hp-=v;m.aggro=true;m.hurtTm=.105;
+ if(!net?.guest)m.hp-=v;
+ contact26(m,base,effect,dir,dot);
+ if(effect==='drain')s.hp=Math.min(st.hp,s.hp+v*.12);
+ if(!dot){
+  p.chainTm=1.65;p.chain++;s.hp=Math.min(st.hp,s.hp+v*st.leech);
+ }
+ impact26(m,v,effect,dir,dot,source,s.job,crit,superCrit,false);
+ if(bonus)Tech23.grant(bonus,m);
+ Sigil20.after(m,v,crit,superCrit,dot);
+ if(m.dummy){Dojo20.note(m,v,crit,superCrit,dot,source);return true}
+ if(net)Strike26.record(net,m,v,effect,dir,dot,source,crit,superCrit,cast);
+ if(!net?.guest)finishStrike26(m);
+ return true
+}
+function contact26(m,base,effect,dir,dot){
+ m.aggro=true;m.hurtTm=.105;
  if(effect==='burn'){m.burn=1.6;m.burnCd=.4;m.fire=base*.2}
  if(effect==='freeze'){m.chill=m.slow=2;if(!m.boss){m.stun=2;m.attack=0;m.knock=0}}
  if(effect==='bind'){m.slow=2;if(!m.boss){m.stun=1.25;m.attack=0}}
  if(effect==='slow')m.slow=2;
  if(effect==='shatter')m.fracture=4;
- if(effect==='drain')s.hp=Math.min(st.hp,s.hp+v*.12);
  if(effect==='stun'&&!m.boss){m.stun=1;m.attack=0}
+ if(!dot&&!m.boss&&!m.elite&&!(m.chill>0))m.knock=dir*160
+}
+function impact26(m,v,effect,dir,dot,source,job,crit,superCrit,remote){
  if(!dot){
-  if(!m.boss&&!m.elite&&!(m.chill>0))m.knock=dir*160;
-  p.chainTm=1.65;p.chain++;s.hp=Math.min(st.hp,s.hp+v*st.leech);
   m.hurt=true;
-  Strike25.hit(m,s.job,source,effect,crit,superCrit,dir);
-  if(enabled)Resonance.hit25(s.job,source,effect,crit,superCrit,dir);
+  Strike25.hit(m,job,source,effect,crit,superCrit,dir,remote);
+  if(enabled&&(!remote||Math.abs(m.x-p.x)<820))Resonance.hit25(job,source,effect,crit,superCrit,dir);
  }
  if(crit)Impact.mark(m,v,superCrit);
  else{
@@ -230,10 +249,9 @@ function hit(m,base,effect,dir,dot=false,source=-1,bonus=null){
    sc.floats.push(m.lastFloat)
   }
  }
- if(bonus)Tech23.grant(bonus,m);
- Sigil20.after(m,v,crit,superCrit,dot);if(m.dummy){Dojo20.note(m,v,crit,superCrit,dot,source);return true}
+}
+function finishStrike26(m){
  if(m.hp<=0){burst(m.x,m.y-46,m.boss?'#ffca4a':'#abffdc',m.boss?42:16,244);if(!m.boss)sound(m.elite?'elite':'mob');loot(m)}
- return true
 }
 function injure(dmg,dir){
  if(menu||p.ifr>0||p.dashTm>0||sc.done&&sc.room>=3||s.hp<=0)return;
@@ -247,10 +265,10 @@ function injure(dmg,dir){
 
 // 每位守灯人的起手顺序不同。红圈、扇形弹道、冲刺、唤妖、震地。
 const patterns=[[0,2,1,0],[2,4,0,2],[1,3,2,1],[4,0,1,4],[3,1,0,3],[2,1,2,4],[0,0,2,3],[1,2,1,0],[4,0,4,2],[1,4,3,1],[3,0,1,4],[2,1,0,4,3,0]];
-function startWind(m){
- if(m.boss&&(sc.room===3||sc.room===5))return Boss23.start(m);
+function startWind(m,aim=p){
+ if(m.boss&&(sc.room===3||sc.room===5))return Boss23.start(m,aim);
  m.mode=m.boss?patterns[m.zone][m.seq%patterns[m.zone].length]:m.elite&&m.seq%2===1?2:m.idx===2?1:5;
- m.seq++;m.attack=.001;m.wind=(m.boss?1.16:.94)*(m.rage?.79:1);m.target=clamp(p.x,36,sc.width-36);m.ty=p.y;m.pre=m.x;m.run=false;
+ m.seq++;m.attack=.001;m.wind=(m.boss?1.16:.94)*(m.rage?.79:1);m.target=clamp(aim.x,36,sc.width-36);m.ty=aim.y;m.pre=m.x;m.run=false;
  if(m.mode===0){
   for(let i=-1;i<=1;i++)if(!i||m.rage||m.zone>4)sc.marks.push({x:m.target+i*218,y:m.ty,r:88,age:0,dur:m.wind*.66,dmg:power(m)*1.16})
  }
@@ -276,7 +294,8 @@ function ai(m,dt){
  m.hurtTm-=dt;m.hurt=m.hurtTm>0;m.stun-=dt;m.slow-=dt;if(m.chill>0)m.chill-=dt;if(m.fracture>0)m.fracture-=dt;m.cd-=dt;
  if(m.burn>0){m.burn-=dt;m.burnCd-=dt;if(m.burnCd<=0){m.burnCd=.47;hit(m,m.fire,'none',0,true);if(m.hp<=0)return}}
  if(m.dummy)return;
- let dx=p.x-m.x,dy=p.y-m.y,dist=Math.abs(dx),face=dx>=0?1:-1;
+ const aim=window.Strike26?.target(m)??p;
+ let dx=aim.x-m.x,dy=aim.y-m.y,dist=Math.abs(dx),face=dx>=0?1:-1;
  if(m.boss&&m.hp<m.max*.5&&!m.rage){m.rage=true;burst(m.x,m.y-68,'#ff4532',28,270);toast(m.name+' 进入狂怒！','#ff9b75')}
  if(!m.boss&&(dist>880||Math.abs(dy)>580)){m.aggro=false;m.attack=0;return}
  if(m.knock){m.x+=m.knock*dt;m.knock*=Math.exp(-dt*13)}
@@ -299,7 +318,7 @@ function ai(m,dt){
   let reach=m.boss?630:m.idx===2?330:68;
   m.run=dist>reach*.71;
   if(m.run)m.x+=face*(m.boss?158:m.elite?116:85)*slow*dt;
-  if(m.cd<=0&&dist<reach&&(m.boss||m.idx===2||Math.abs(dy)<74))startWind(m)
+  if(m.cd<=0&&dist<reach&&(m.boss||m.idx===2||Math.abs(dy)<74))startWind(m,aim)
  }else{
   let want=m.home+Math.sin(live*1.05+m.phase)*Math.min(m.limit>0?m.limit:102,102);
   m.dir=want>m.x?1:-1;m.run=Math.abs(want-m.x)>1.5;if(m.run)m.x+=44*m.dir*dt
@@ -358,7 +377,7 @@ function projectiles(dt){
  }
  for(let b of sc.shots){
   if(menu==='dead'||s.hp<=0)return;
-  if(b.life<=0)continue;
+  if(b.remote26||b.life<=0)continue;
   b.life-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
   if(b.job===5){
    if(Math.abs(b.x-p.x)<22+b.r&&Math.abs(b.y-p.y+42)<38+b.r){injure(b.damage,Math.sign(b.vx));b.life=0}
@@ -373,28 +392,33 @@ function projectiles(dt){
   }
  }
  for(let a of sc.marks){
+  if(a.remote26)continue;
   a.age+=dt;if(a.age>a.dur&&!a.hit){a.hit=true;burst(a.x,a.y-35,'#ff563c',26,250);shakeIt(5);if(Math.abs(p.x-a.x)<a.r&&Math.abs(p.y-a.y)<110)injure(a.dmg,p.x>a.x?1:-1)}
  }
  sc.shots=sc.shots.filter(b=>b.life>0);sc.marks=sc.marks.filter(a=>a.age<a.dur+.29);
  sc.fx=sc.fx.filter(a=>a.t<1)
 }
 function tick(dt){
- if(!s||screen!=='game'||menu)return;
+ if(!s||screen!=='game'||menu||Online26.stall())return;
  if(stopTime>0){stopTime-=dt;return}
  live+=dt;s.play+=dt;sc.elapsed+=dt;statsAge+=dt;
  if(statsAge>1)stats();
  shake=Math.max(0,shake-dt*28);hurtTint=Math.max(0,hurtTint-dt);
  s.mp=Math.min(st.mp,s.mp+dt*(Spell.has('spring')?18:6));if(sc.room===4)s.hp=Math.min(st.hp,s.hp+dt*st.hp*.25);
  if(sc.delay>0){sc.delay-=dt;if(sc.delay<=0){recap();return}}
+ const following=Online26.follower();
  move(dt);Fells.tick();World.tickPost();
+ if(following){Swarm26.tick(dt);Route26.tick(dt)}else
  for(let m of sc.mobs){if(sc.room===7||sc.room===8)runGuard(m,dt);else ai(m,dt);if(m.limit>0&&m.gy<G)m.x=clamp(m.x,m.home-m.limit,m.home+m.limit)}
  if(menu)return;
  projectiles(dt);if(menu)return;Souls.tick(sc,p,s,st,dt,absorbing());sc.mobs=sc.mobs.filter(m=>m.hp>0);
+ if(!following){
  if(sc.patrol&&!menu&&!sc.done)updatePatrol(dt);if(sc.room===10&&!menu)Bamboo.tick(dt);if(sc.room===14&&!menu)Raid.tick(dt);if(!menu){if(sc.room===15)Realm20.tick(dt);if(sc.room===16)Dojo20.tick(dt);Farm20.tick(dt)}
+ }else if(sc.room===16&&!menu)Dojo20.tick(dt);
  if(sc.room<3||Climb.hidden(sc.room)){
    if(sc.room<3&&!sc.road&&sc.elapsed>5.4&&p.x>860&&!sc.spoke){sc.spoke=true;sc.words=4.6}
    sc.words=Math.max(0,(sc.words||0)-dt);
-   for(let i=sc.returns.length-1;i>=0;i--){let v=sc.returns[i];if(v.at>sc.elapsed)continue;
+   if(!following)for(let i=sc.returns.length-1;i>=0;i--){let v=sc.returns[i];if(v.at>sc.elapsed)continue;
     let a=addMob(v.x,v.y,v.idx,false,false,v.w);a.ridge=v.ridge;a.site=v.site;a.cd=1.75;sc.returns.splice(i,1);if(Math.abs(p.x-v.x)<700)burst(v.x,v.y-30,'#9af6ee',10)
    }
  }

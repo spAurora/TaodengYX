@@ -128,6 +128,7 @@ function drawWorld23(){
  }
  Haul.draw();Jump23.draw();
  Craft.carried();
+ if(Online26.active())Avatars26.draw();
  if(!p.air)shadow(p.x,p.y,31);
  c.save();if(p.ifr>0&&p.ifr<.68&&Math.floor(t*16)%2)c.globalAlpha=.65;
  if(Spell.active().length)Flourish.aura(c,p,live,Spell.active());Strike25.followThrough(c);Render23.character();c.restore();

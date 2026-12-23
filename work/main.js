@@ -47,7 +47,7 @@ function begin(j){
  s={v:2,look,hard,alias:readAlias(),job:j,level:1,hp:9999,mp:9999,xp:0,gold:150,ore:4,pots:8,tier:0,soul:0,soulType:0,eyeUntil:0,clues:{},clear:0,pos:[0,4],side:Array(12).fill(0),chests:{},seen:{},kills:0,play:0,tower:0,lit:{},record:{},intros:{},deaths:0};
  clearInput();Gear.init(s);Arts.init(s);Looter20.init(s);Farm20.init(s);Realm20.init(s);Costume20.init(s);Mastery20.init(s);Dojo20.init(s);screen='game';menu='';stats();enter(0,4);intro(0)
 }
-function goTitle(){clicks=[];save();s=null;p=null;sc=null;menu='';screen='title';notices=[];keys={};refresh()}
+function goTitle(){clicks=[];Online26.leave(false);save();s=null;p=null;sc=null;menu='';screen='title';notices=[];keys={};refresh()}
 function back(){clicks=[];menu='';keys={};if(s){stats();save()}}
 function openPanel(m){if(m==='scroll')Scroll18.current();clicks=[];if(m===menu){back();return}menu=m;keys={};if(s){Haul.flush(s);if(m==='bag')Satchel20.enter(s);if(m==='wardrobe')Wardrobe.reset();if(m==='climb')Climb.reset();if(m==='fells')Fells.reset();if(m==='haul')Haul.reset();stats();save();let z=Math.min(sc.zone,maxStage()>>2);if(m==='map')atlas=z;if(m==='journal'){journal=z;recall=-1}if(m==='book')bookPage=z;if(m==='patrol')patrolZ=z}}
 function travel(id){id=clamp(id,0,maxStage());let z=Math.floor(id/4);enter(z,id%4);if(!s.intros[z])intro(z,true);else if(id%4===2)clue(z)}
@@ -70,7 +70,7 @@ function equipBest(){Haul.flush(s);const count=Gear.auto(s);stats();save();toast
 function pause(){if(screen==='game'&&!menu)openPanel('pause')}
 function exportSave(){
  save();const u=URL.createObjectURL(new Blob([JSON.stringify({game:'桃灯夜行',edition:2,hero:s})],{type:'application/json'})),a=document.createElement('a');
- a.href=u;a.download='桃灯夜行2.5-'+jobs[s.job]+'-'+s.level+'级-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)
+ a.href=u;a.download='桃灯夜行2.6-'+jobs[s.job]+'-'+s.level+'级-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)
 }
 const file=document.querySelector('#restore');
 file.onchange=async()=>{
@@ -91,6 +91,7 @@ canvas.addEventListener('pointerdown',e=>{
 });
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 function closeMenu(){
+ if(menu==='trade26')return Trade26.close();
  if(menu==='preview21')return Preview21.close();
  if(menu==='confirm'){menu=ask.prev;return}
  if(screen!=='game'){screen='title';menu='';return}
@@ -125,7 +126,7 @@ function toggleSoul(){
 // Handle shortcuts at capture time, including auto-repeat and keys held across a menu transition.
 // Only gameplay keys are claimed, never text editing in the character name field.
 window.addEventListener('keydown',e=>{
- if(Coop25.key(e))return;
+ if(Online26.key(e)||Coop25.key(e))return;
  if(screen==='title'&&slotData.length!==4)return;
  const k=e.code;
  if(e.isComposing&&screen!=='game')return;
@@ -177,7 +178,7 @@ window.addEventListener('beforeunload',e=>{
 });
 window.addEventListener('blur',()=>{Coop25.resetInput();keys={};Wind.update(0,4,false);pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();save()}});
-window.addEventListener('pagehide',()=>{save();Coop25.dispose()});
+window.addEventListener('pagehide',()=>{save();Online26.leave(false);Coop25.dispose()});
 setInterval(save,5000);
 
 

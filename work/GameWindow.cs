@@ -9,9 +9,9 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-[assembly: AssemblyTitle("桃灯夜行 2.5 · 并肩守灯")]
+[assembly: AssemblyTitle("桃灯夜行 2.6 · 四海同行")]
 [assembly: AssemblyProduct("桃灯夜行")]
-[assembly: AssemblyVersion("2.5.0.0")]
+[assembly: AssemblyVersion("2.6.0.0")]
 internal static class Launcher {
     internal static readonly string Root = AppDomain.CurrentDomain.BaseDirectory;
     internal static readonly string Lib = Path.Combine(Root, "游戏组件");
@@ -54,7 +54,7 @@ internal sealed partial class GameWindow : Form {
     FormWindowState previous;
     Rectangle prevBounds;
     public GameWindow() {
-        Text="桃灯夜行 2.5 · 并肩守灯";
+        Text="桃灯夜行 2.6 · 四海同行";
         BackColor=Color.FromArgb(5,21,28);
         StartPosition=FormStartPosition.CenterScreen;
         var area=Screen.PrimaryScreen.WorkingArea;

@@ -17,14 +17,14 @@ const arts=[
  [['血刃拔刀','跳过刀锋'],['将令追斩','避开两次交叉斩击'],['红月赴宴','进阵，出阵，再跳过满月斩']]
 ];
 const hues=['#ff95b0','#c7fc72','#ffe290','#ff97d8','#e699ff','#74edff','#ffbf54','#adfaff','#ff942c','#c6fff6','#68ffc1','#ff6866'];
-function start(m){
+function start(m,aim=p){
  const z=m.zone,r=m.rage;
  // 半血时完成当前读条，下一回合固定使出绝技。
  const n=r?(m.fury23||0):m.seq,k=r?[2,0,1][n%3]:n%2;
  if(r)m.fury23=n+1;
- const x=clamp(p.x,32,sc.width-32),o=m.x,d=m.dir;
+ const x=clamp(aim.x,32,sc.width-32),o=m.x,d=m.dir;
  const a=m.art23={k,z,r,t:0,events:[],gaps:[],moves:[],end:0,hit:false,dmg:power(m)*(k===2?1.14:.96)};
- m.seq++;m.target=x;m.ty=p.y;m.pre=o;m.run=false;m.attack=.001;m.mode=6;
+ m.seq++;m.target=x;m.ty=aim.y;m.pre=o;m.run=false;m.attack=.001;m.mode=6;
  const edge=(v,pad=48)=>clamp(v,pad,sc.width-pad);
  // 命中矩形中心横坐标由 u 平移到 v，下沿高度由 lo 平移到 last。
  const cast=(u,v,w,lo,hi,at=1,dur=.16,last=lo)=>{

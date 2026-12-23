@@ -80,7 +80,7 @@ function runGuard(m,dt){
 function updatePatrol(dt){
  let r=sc.room,z=sc.zone;sc.next-=dt;sc.trap-=dt;
  if(r===6){
-  for(let a of sc.pages)if(!a.got&&Math.abs(a.x-p.x)<51&&Math.abs(a.y-p.y+42)<67){
+  for(let a of sc.pages)if(!a.got&&(Math.abs(a.x-p.x)<51&&Math.abs(a.y-p.y+42)<67||window.Route26?.near(a.x,a.y+42,51,67))){
    a.got=true;sc.down++;burst(a.x,a.y,'#ffdd71',16);sound('chest');float(a.x,a.y-45,sc.down+'/12',gold)
   }
   if(sc.down>=12){patrolResult(true);return}
@@ -101,7 +101,7 @@ function updatePatrol(dt){
   }
  }else if(r===7){
   if(sc.protect<=0){patrolResult(false,'豆儿吓得躲了起来，陪他再走一回吧。');return}
-  if(Math.abs(p.x-sc.kidX)<440&&!sc.mobs.some(a=>Math.abs(a.x-sc.kidX)<77))sc.kidX+=114*dt;
+  if((Math.abs(p.x-sc.kidX)<440||window.Route26?.near(sc.kidX,G,440,700))&&!sc.mobs.some(a=>Math.abs(a.x-sc.kidX)<77))sc.kidX+=114*dt;
   if(sc.kidX>=sc.gate){patrolResult(true);return}
   if(sc.kidX>=140+sc.group*647&&sc.group<6){
    for(let i=0;i<3;i++)addMob(clamp(sc.kidX+(i===2&&sc.group%2?-320:362+i*103),70,sc.width-50),G,(sc.group+i)%3,i===1&&sc.group%3===2);
@@ -121,7 +121,7 @@ function updatePatrol(dt){
 }
 function patrolResult(win,reason){
  if(sc.done)return;
- sc.done=true;const z=sc.zone,k=sc.room-6,id=z*4+k,sec=Math.ceil(sc.elapsed);
+ sc.done=true;sc.patrolWon=win;const z=sc.zone,k=sc.room-6,id=z*4+k,sec=Math.ceil(sc.elapsed);
  if(win){
   let first=!(s.lit[z]&(1<<k));s.lit[z]=(s.lit[z]||0)|(1<<k);
   s.record[id]=Math.min(s.record[id]||Infinity,sec);

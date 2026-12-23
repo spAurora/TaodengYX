@@ -83,7 +83,9 @@ window.Realm20=(()=>{
   const b=a.towers.find(v=>!v.open&&Math.abs(v.x-p.x)<101&&Math.abs(v.y-p.y)<17);
   if(!b)return null;
   const msg=b.i!==a.route[a.n]?'先去'+pos[a.route[a.n]]+'台':b.alive?'先退尽'+pos[b.i]+'台守印妖':'揭开'+pos[b.i]+'印';
-  return {label:msg,fn:()=>{
+  return {label:msg,fn:()=>unseal(a,b,msg)}
+ }
+ function unseal(a,b,msg){
    if(sc.realm20!==a||b.open||sc.done)return;
    if(b.i!==a.route[a.n]||b.alive)return toast(msg);
    a.n++;b.open=true;burst(b.x,b.y-67,hues[a.z],25,185);sound('lamp');
@@ -96,8 +98,7 @@ window.Realm20=(()=>{
    m.cd=1.7;sc.quote=2;
    s.hp=Math.min(st.hp,s.hp+st.hp*.30);
    sound('boss');toast('地面出现镜身　·　按 S + 空格下落',gold)
-  }}
- }
+  }
  function kill(m){
   const a=sc.realm20;if(!a||sc.done||m.summon||m.counted20)return;
   m.counted20=true;
@@ -291,5 +292,5 @@ window.Realm20=(()=>{
    }
   }
  }
- return {init,valid,setup,tick,kill,near,title,goal,panel,draw,hud}
+ return {init,valid,setup,tick,kill,near,title,goal,panel,draw,hud,unseal,name:(z,d)=>modes[d]+'·'+names[z]}
 })();

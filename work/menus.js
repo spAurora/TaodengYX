@@ -21,14 +21,14 @@ function title(){
  c.restore();
  let ruby='#a02d28';box(552,224,32,67,ruby,'#ffc791',5);box(555,227,26,61,null,'#ffc791',3);
  brush('双',568,244,22,'#ffe5b2');brush('侠',568,271,22,'#ffe5b2');
- rule(138,344,82,'#d6b475');rule(397,344,82,'#d6b475');brush('并 肩 守 灯',309,344,32,'#ffdf9c');center('2.5　·　可沿用 2.x 角色',309,387,16,'#ffedc9');
+ rule(138,344,82,'#d6b475');rule(397,344,82,'#d6b475');brush('四 海 同 行',309,344,32,'#ffdf9c');center('2.6　·　进入角色后按 F10 组队',309,387,16,'#ffedc9');
  let idx=loadRecent();
  btn(171,418,274,60,idx>=0?'继续冒险':'踏入江湖',startDefault,'gold',25);
  btn(171,493,132,44,'角色存档',()=>{slot=Math.max(0,idx);screen='slots'},'normal',17);
  btn(313,493,132,44,'操作指南',()=>openPanel('guide'),'normal',17);
  if(idx>=0){let q=slotData[idx];center(jobs[q.job]+'  ·  '+q.level+' 级    '+BOOK[q.pos[0]].name,308,570,17,cream,false,3)}
  else center('按 Enter 开始',308,570,16,cream,false,3);
- btn(171,596,274,45,'F9　双人合作',Coop25.open,'jade',20);
+ btn(171,596,274,45,'F9　双人挑战',Coop25.open,'jade',20);
  btn(24,659,104,39,enabled?'音效　开':'音效　关',toggleSound,'normal',16);
  btn(380,659,126,39,'画面设置',()=>openPanel('display18'),'normal',16);btn(138,659,82,39,'全屏',full,'normal',16);btn(231,659,139,39,'桃灯原声集',()=>openPanel('score'),'jade',16)
 }
@@ -78,7 +78,8 @@ function pausePanel(){
  let items=[['继续游戏',back],['操作指南',()=>openPanel('guide')],['导出存档',exportSave],['返回城镇',()=>village(sc.room===5?maxStage()>>2:sc.zone)],['音效  '+(enabled?'开':'关'),toggleSound],['震屏  '+(screenShake?'开':'关'),()=>{screenShake=!screenShake;putLocal(slotKey+'shake',screenShake?'1':'0')}],['画面设置',()=>openPanel('display18')],['保存并回标题',goTitle]];
  for(let i=0;i<items.length;i++)btn(444+i%2*203,205+Math.floor(i/2)*65,190,54,...items[i],i===0?'gold':'normal');
  for(let j=0;j<4;j++)btn(444+j*100,472,93,45,['F2 万象','F4 连猎','F6 异界','F8 演武'][j],()=>openPanel(['hub20','farm20','realm20','dojo20'][j]),'jade',16);
- btn(444,526,392,38,'F9　双人合作　·　并肩守灯',Coop25.open,'jade',17);
+ btn(444,526,190,38,'F9　双人挑战',()=>Online26.active()?toast('请先按 F10 退出队伍'):Coop25.open(),'jade',17);
+ btn(647,526,190,38,'F10　主线组队',Online26.open,'gold',17);
  if(badSave)center('自动保存受限，请导出存档',640,189,14,'#ff865f');
  btn(444,579,392,42,(s.hard?'险路 · 强敌':'寻常 · 轻松')+'　切换难度并回镇',()=>{s.hard=!s.hard;village(Math.min(maxStage()>>2,sc.zone))},s.hard?'red':'jade',16)
 }
@@ -154,7 +155,9 @@ function bestiary(){
 function menus(){
  if(!menu)return;
  clicks=[];shade(menu==='talk'?.25:.57);
- if(menu==='display18')Display18.panel();
+ if(menu==='crew26')Crew26.draw();
+ else if(menu==='trade26')Trade26.draw();
+ else if(menu==='display18')Display18.panel();
  else if(menu==='scroll')Scroll18.panel();
  else if(menu==='wish18')Wish18.panel();
  else if(menu==='forage')Forage.panel();
@@ -217,7 +220,7 @@ function paintScene22(){
  c.fillStyle='#071621';c.fillRect(0,0,canvas.width,canvas.height);
  clicks=[];c.lineCap='round';c.save();if(Display18.scale()!==1)c.scale(Display18.scale(),Display18.scale());
  if(Coop25.active())Coop25.draw();
- else if(screen==='game'){Victory.backdrop();if(!menu)hud()}
+ else if(screen==='game'){Victory.backdrop();if(!menu){hud();if(Online26.active())Avatars26.arrows();Crew26.hud()}}
  else{titleBG();if(screen==='title')title();else if(screen==='job')charSelect();else drawSlots()}
  if(!Coop25.active()){menus();Hub20.nav()}
  notices=notices.filter(a=>a.end>t);
@@ -229,6 +232,7 @@ let last=0;
 function loop(now){
  if(Frame22.blocked()){last=now;requestAnimationFrame(loop);return}
  let dt=last?Math.min(.085,(now-last)/1000):.016;last=now;t+=dt;fog=Math.max(0,fog-dt*2.6);
+ if(!Coop25.active())Online26.frame();
  if(Coop25.active())Coop25.update(dt);
  else for(let n=0;n<dt;n+=1/90)tick(Math.min(dt-n,1/90));
  LocalMusic.update();Extras.update();Wind.update(sc?.zone||0,sc?.room??4,!!s&&!menu&&enabled&&!document.hidden);render();requestAnimationFrame(loop)

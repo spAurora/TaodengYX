@@ -90,6 +90,9 @@ const Dojo20=(()=>{
   center('入场会离开当前场景。每种设置各存一份完整战报，重开时读取上一轮作比较。',640,559,15,muted);
   for(let j=0;j<5;j++)btn(163+193*j,585,179,42,['B 调整配装','C 修习武学','自由配招',sc.room===16?'回到镇上':'留在原地',sc.room===16?'继续练习':'返回'][j],()=>j<3?openPanel(['bag','arts','folio'][j]):j===3&&sc.room===16?village(sc.zone):back(),j===4?'jade':'normal',17)
  }
- return {init,valid,setup,note,tick,draw,hud,panel}
+ function start(z,k){
+  sync();mode=k%3;free=!!(Math.floor(k/3)%2);low=k>=6;enter(z,16)
+ }
+ return {init,valid,setup,note,tick,draw,hud,panel,start}
 })();
 
