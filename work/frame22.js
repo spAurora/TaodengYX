@@ -52,6 +52,8 @@ const Frame22=(()=>{
  }
  function paint(fn){
   if(blocked())return;
+  const startedAt=typeof performance==='undefined'?0:performance.now();
+  Render23.prepare();
   const oldHot=clicks;
   try{
    if(invalid||back.isContextLost?.()||stage.width!==canvas.width||stage.height!==canvas.height){
@@ -61,7 +63,7 @@ const Frame22=(()=>{
    if(!healthy()){
     invalid=true;clicks=oldHot;kept++;return
    }
-   front.drawImage(stage,0,0);started=true;errors=0
+   front.drawImage(stage,0,0);started=true;errors=0;Render23.finish(startedAt)
   }catch(e){
    clicks=oldHot;invalid=true;kept++;
    if(!['InvalidStateError','OperationError','AbortError'].includes(e?.name))throw e;

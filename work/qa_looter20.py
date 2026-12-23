@@ -1,12 +1,13 @@
 """Offline fox training, safe inventory filters and escrow. --preview runs local sources. --photo saves work/looter20.jpg."""
 from pathlib import Path
+from base64 import b64encode
 import argparse
 from playwright.sync_api import sync_playwright
 
 P=Path(__file__).resolve().parent
 def start(pg,preview):
  if preview:
-  shell=(P/'shell.html').read_text('utf8').replace('/*ATLAS*/',','.join('"'+(P/f'art{i}.png').as_uri()+'"' for i in range(10)))
+  shell=(P/'shell.html').read_text('utf8').replace('/*ATLAS*/',','.join('"data:image/png;base64,'+b64encode((P/f'art{i}.png').read_bytes()).decode()+'"' for i in range(10)))
   names=(P/'build.py').read_text('utf8').split("names='")[1].split("'")[0].split()
   def module(n):
    return '<script>\n'+(P/(n+'.js')).read_text('utf-8-sig')+'\n</script>'
@@ -39,7 +40,7 @@ TEST="""()=>{
  ok(menu==='haul','comma');s.ore=200;s.gold=10000;
  for(let j=0;j<5;j++)click(297,542);
  ok(l.petRank===5&&s.gold===6840&&s.ore===171,'training costs');
- ok(Looter20.radius(l)===164&&Looter20.speed(l,s)>=1480,'upgrade');
+ ok(Looter20.radius(l)===164&&Looter20.speed(l,s)===450+4*s.arts.bond,'trained pickup pace');
  click(216,436);ok(l.priority===0,'priority');
  click(272,390);ok(!h.pet,'pet off');
  click(272,390);ok(h.pet,'pet on');
@@ -77,7 +78,7 @@ TEST="""()=>{
  ok(sc.drops.length>0,'pet disabled');
  h.pet=true;
  const qty=h.picked;
- for(let j=0;j<120;j++){Haul.hunt(.01);Haul.tick(.01)}
+ for(let j=0;j<265;j++){Haul.hunt(.01);Haul.tick(.01)}
  ok(!sc.drops.length&&qty<h.picked,'pet pickup');
  h.auto=-1;
  let f=weak(),c=high();

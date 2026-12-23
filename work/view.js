@@ -52,7 +52,17 @@ function panorama(zone,x,y,w,h,pos=.5,dark=false){
 function banner(label,x,y,color=cream,sz=15){
  c.font='bold '+sz+'px '+sans;let w=Math.ceil(c.measureText(label).width)+28;box(x-w/2,y-13,w,26,'#071e2bcc','#ebd3958c',9);center(label,x,y,sz,color,true)
 }
-function world(){
+function world(){Render23.scenePass(drawWorld23)}
+function targetSeal23(m){
+ const remaining=m.brand23-s.play;
+ if(!(remaining>0))return;
+ const x=m.x+(m.boss?67:39),y=m.y-(m.boss?94:49);
+ c.save();c.translate(x,y);ellipse(0,0,13,13,'#2c1421ed');
+ c.strokeStyle='#ffda68';c.lineWidth=2;c.beginPath();
+ c.arc(0,0,11,-Math.PI/2,-Math.PI/2+Math.min(1,remaining/4)*2*Math.PI);c.stroke();
+ jewel(0,0,10,'#b72936');center('痕',0,0,12,'#fff1ba',true);c.restore()
+}
+function drawWorld23(){
  let z=sc.zone,r=sc.room,d=BOOK[z],cam=sc.cam;
  let pos=r===4?.10+.80*cam/(sc.width-W):r===6||r===7||r===10||r===11?.15+.68*cam/(sc.width-W):r>=3?.54:.03+.16*r+.58*cam/(sc.width-W);
  c.save();if(shake)c.translate(rand(-shake,shake),rand(-shake,shake));
@@ -66,6 +76,7 @@ function world(){
  c.restore();c.save();c.translate(0,sc.lift);if(sc.lift<712)drawTerrain(c,sc,live,p.x);c.restore();
  c.save();c.translate(-cam,sc.lift);Ledge22.draw(c);Footholds.draw(c,sc,live);
  if(sc.climb){Perch.draw(c,sc,live);Climb.draw();Fells.draw()}
+ if(r===3||r===5)Boss23.draw(c);
  if(r===14)Raid.draw(c,sc,live);if(r===15)Realm20.draw(c);if(r===16)Dojo20.draw(c);Farm20.draw(c);
  if(sc.patrol)patrolObjects();
  if(r===4){After.draw(c,sc,live);Bowl.draw(c,sc,live)}
@@ -82,19 +93,20 @@ function world(){
   else{ellipse(a.x,a.y-4,a.r,15,'#ff362e91');ellipse(a.x,a.y-4,k*a.r,12,'#fede7388');center('！',a.x,a.y-122,26,'#fff097',true,5)}
  }
  // Keep hostile silhouettes visible when the fox and an enemy coincide.
- shadow(p.fx,p.fy,19);drawFox(c,p.fx,p.fy,p.scent?p.foxDir||1:p.dir,live,1);
+ shadow(p.fx,p.fy,19);Render23.fox();
  for(let m of sc.mobs){
   if(m.y+sc.lift<-60||m.y+sc.lift>H+240||m.x<cam-130||m.x>cam+1410||m.hp<=0)continue;
   let x=m.x,y=m.y,h=m.boss?165:m.elite?105:81;
   shadow(x,y,m.boss?73:m.elite?43:31);
-  if(m.attack>0&&m.attack<.66){
+  if(!m.art23&&m.attack>0&&m.attack<.66){
    if(m.mode===2){const w=m.boss?390:180;rect(x-(m.dir<0?w:0),y-8,w,9,'#ff3b2bcc')}
    if(m.mode===5)ellipse(x+m.dir*45,y-4,52,8,'#ff593d91');
    center(['落雷','飞火','突进','唤妖','震地','!'][m.mode],x,y-h-38,18,'#ffcb68',true,4)
   }
   if(m.keeper&&!m.attack)Fells.crest(m);
   if(m.elite)ellipse(x,y-38,43,44,'#ffad4429');
-  if(r===14&&m.boss)Overlord.draw(c,x,y,m,live,m.elite?1.32:1);else drawMob(c,x,y,m,live,m.elite?1.32:1);if(m.chill>0)Impact.frozen(m);
+  if(r===14&&m.boss)Overlord.draw(c,x,y,m,live,m.elite?1.32:1);else Render23.creature(m);if(m.chill>0)Impact.frozen(m);
+  targetSeal23(m);
   if(m.slow>0)ellipse(x,y-33,34,36,'#50ebff4f');
   if(m.stun>0&&!m.ritual)center('✦ ✦',x,y-h-33,18,'#ffe248',true,3);
   if(!m.boss){
@@ -111,11 +123,11 @@ function world(){
     if(m.hp<m.max||m.elite)bar(nx-34,y-h+4,68,8,m.hp/m.max,'#ffc66d','#cc2823')
   }else if(r!==14&&r!==16&&sc.elapsed<2.85){banner(BOOK[m.zone].quote,x,y-201,gold,16)}
  }
- Haul.draw();
+ Haul.draw();Jump23.draw();
  Craft.carried();
  if(!p.air)shadow(p.x,p.y,31);
  c.save();if(p.ifr>0&&p.ifr<.68&&Math.floor(t*16)%2)c.globalAlpha=.65;
- if(Spell.active().length)Flourish.aura(c,p,live,Spell.active());drawHero(c,p.x,p.y,p,live,1.09);c.restore();
+ if(Spell.active().length)Flourish.aura(c,p,live,Spell.active());Render23.character();c.restore();
  for(let e of sc.fx)if(e.tech)Spell.draw(e);else FX.cast(c,e);
  for(let b of sc.shots)FX.bolt(c,b,live);
  Souls.draw(c,sc,p,s,live,absorbing());Scroll18.draw();
@@ -130,8 +142,10 @@ function world(){
 function hud(){
  let z=sc.zone,r=sc.room,d=BOOK[z],title=r===16?'听雨演武场':r===15?Realm20.title():r===14?Raid.title():Climb.hidden(r)?Climb.title():r===11?Mine.title():r===10?Bamboo.title():sc.road?sc.road.name:sc.patrol?circuits[r-6]:r===4?d.name:r===5?'百鬼楼  ·  '+sc.floor+' 层':d.maps[r];
  Deck.rim(20,18,328,100);
+ Render23.portrait(()=>{
  c.save();c.beginPath();c.arc(69,67,39,0,Math.PI*2);c.fillStyle=grad(0,30,108,'#b56a47','#533037');c.fill();c.clip();drawHero(c,62,141,{...p,dir:1,attack:0,run:false,hurt:false,dash:false,air:false},0,1.38);c.restore();
  c.beginPath();c.arc(69,67,40,0,Math.PI*2);c.lineWidth=2;c.strokeStyle='#f1cd87';c.stroke();
+ });
  txt(st.title+'  ·  '+s.level+' 级',120,39,18,gold,'left',true,sans,0,124);Gear.icon(c,258,38,20,'gold');txt(s.gold,330,39,15,gold,'right');
  bar(119,55,214,18,s.hp/st.hp,'#fa8964','#aa1e39');bar(119,77,214,16,s.mp/st.mp,'#72deff','#2166cb');
  center(Math.ceil(s.hp)+' / '+st.hp,226,64,13,'white',true,2);center(Math.floor(s.mp)+' / '+st.mp,226,85,13,'white',true,2);
@@ -163,6 +177,6 @@ function hud(){
  }
  if(r===4&&!Bowl.night(s,z)&&!s.bowl?.step)btn(28,190,147,28,'灵狐拾取 · 逗号',()=>openPanel('haul'),'normal',14);
  rect(0,591,W,129,grad(0,591,720,'#11152900','#0a1121f7'));
- Deck.shortcuts();Hub20.quickPassive();
- Folio.hud();Spell.hud();Scroll18.hud();Victory.hud()
+ Render23.shortcuts();Hub20.quickPassive();
+ Folio.hud();Spell.hud();Scroll18.hud();Victory.hud();Render23.meter()
 }

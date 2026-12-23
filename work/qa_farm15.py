@@ -33,7 +33,7 @@ def regression(page):
 
     def click(x, y):
         xy = run("""([x,y])=>{
-            menus();const b=clicks.find(v=>v.x===x&&v.y===y);
+            render();const b=clicks.find(v=>v.x===x&&v.y===y);
             ensure(b,'missing button '+[x,y]);return [x+b.w/2,y+b.h/2]
         }""", [x, y])
         page.mouse.click(*xy)
@@ -52,8 +52,8 @@ def regression(page):
     run("begin(0);back();travel(0);verify()")
     assert run("!s.hunt")
     press(",")
-    click(192, 465)  # disable fox pickup
-    click(858, 140)
+    click(180, 377)  # disable fox pickup
+    click(878, 134)
     assert run("menu==='hunt' && !s.haul.pet")
     click(935, 137)
     assert run("menu==='temper'")
@@ -88,7 +88,7 @@ def regression(page):
       ensure(s.hunt.count[0]===38&&s.haul.queue.length===1,'summoned enemy');
       p.x=914;Haul.tick(.35);ensure(!s.haul.queue.length,'manual pickup');
       s.haul.pet=true;strike(addMob(1580,G,2),0);
-      for(let n=0;n<310;n++){Haul.hunt(.01);Haul.tick(.01)}
+      for(let n=0;n<540;n++){Haul.hunt(.01);Haul.tick(.01)}
       ensure(s.hunt.keep[2]===1&&s.temper.stock[1]===1&&!sc.drops.length,'fox gold pickup');
       s.clear=48;s.intros=Object.fromEntries(BOOK.map((_,z)=>[z,1]));
       for(let z=0;z<12;z++){

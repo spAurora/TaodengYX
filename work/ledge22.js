@@ -81,7 +81,7 @@ const Ledge22=(()=>{
    q.ledge22='hut';q.style22=(n++ + id)%3;deck.push(q);last=q.x+q.w
   }
  }
- function draw(c){
+ function draw(){
   if(!sc.ledges22||sc.lift>525)return;
   const [shade,leaf,tip,tile,light,window]=tones[sc.zone],lift=sc.lift||0;
   function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
@@ -153,8 +153,10 @@ const Ledge22=(()=>{
   for(const a of sc.ledges22){
    if(a.x>sc.cam+1310||a.x+a.w<sc.cam-30||a.y+lift>734)continue;
    c.save();c.translate(Math.round(a.x-sc.cam)+sc.cam,Math.round(a.y+lift)-lift);
-   if(a.ledge22==='branch')bough(a);
-   if(a.ledge22==='hut')hut(a);
+   if(a.ledge22==='branch'||a.ledge22==='hut'){
+    const branch=a.ledge22==='branch';
+    Render23.tile(['ledge',sc.zone,a.ledge22,a.style22,a.w,a.y,a.dir,branch?a.seed:0].join('/'),-22,-24,a.w+44,branch?82:Math.max(116,G-a.y+32),()=>branch?bough(a):hut(a))
+   }
    const w=a.w,touch=!p.air&&p.y===a.y&&p.x>a.x-6&&p.x<a.x+w+6;
    rect(0,-1,w,5,ink);rect(1,0,w-2,2.4,touch?'#ffeda9':a.ledge22==='branch'?tip:light);
    for(let x of [6,w-6]){

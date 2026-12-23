@@ -4,7 +4,7 @@ using System.IO;
 using Microsoft.Web.WebView2.Core;
 internal sealed partial class GameWindow {
     async Task Key(CoreWebView2 core,string code,int vk,bool down,int modifiers){
-        string data="{\"type\":\""+(down?"rawKeyDown":"keyUp")+"\",\"code\":\""+code+"\",\"key\":\""+(vk==17?"Control":code.StartsWith("F")?code:code.Substring(3).ToLowerInvariant())+"\",\"modifiers\":"+modifiers+",\"windowsVirtualKeyCode\":"+vk+",\"nativeVirtualKeyCode\":"+vk+"}";
+        string data="{\"type\":\""+(down?"rawKeyDown":"keyUp")+"\",\"code\":\""+code+"\",\"key\":\""+(vk==17?"Control":code.StartsWith("F")||code.StartsWith("Arrow")?code:code.Substring(3).ToLowerInvariant())+"\",\"modifiers\":"+modifiers+",\"windowsVirtualKeyCode\":"+vk+",\"nativeVirtualKeyCode\":"+vk+"}";
         await core.CallDevToolsProtocolMethodAsync("Input.dispatchKeyEvent",data);
     }
     // Hidden WebView2 windows can throttle animation frames. Observe each input in game time.
@@ -40,6 +40,9 @@ internal sealed partial class GameWindow {
         await Observe(core,"moves.includes(0)&&s.soul>0");
         await Key(core,"KeyK",75,true,2);
         await Observe(core,"moves.includes(1)");
+        await Key(core,"ArrowUp",38,true,2);
+        await Observe(core,"p.air&&!!p.jump23&&p.jumps===1");
+        await Key(core,"ArrowUp",38,false,2);
         await Key(core,"KeyW",87,true,2);
         await Observe(core,"p.air===true");
         string result=await core.ExecuteScriptAsync("JSON.stringify([s.soul,moves,p.air,!!keys.ControlLeft,!!keys.KeyJ,!!keys.KeyK,screen,menu])");
@@ -54,7 +57,7 @@ internal sealed partial class GameWindow {
             await Observe(core,"menu===Hub20.keys['F"+n+"']");
             await core.ExecuteScriptAsync("render();back()");
         }
-        File.WriteAllText(Path.Combine(Launcher.Root,"check.txt"),"PASS F2,F3,F4,F5,F6,F7,F8 / resize "+resized+" / native 1080p / "+init+" / "+result+" / key-up + valid save "+released);
+        File.WriteAllText(Path.Combine(Launcher.Root,"check.txt"),"PASS Ctrl+Up / F2,F3,F4,F5,F6,F7,F8 / resize "+resized+" / native 1080p / "+init+" / "+result+" / key-up + valid save "+released);
         Close();
     }
 }

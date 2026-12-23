@@ -48,9 +48,9 @@ const Deck=(()=>{
   }
   c.restore()
  }
- function shortcuts(){
+ function shortcuts(start=0,end=8){
   const items=[['行囊','B','bag'],['武学','C','arts'],['灵狐','V','fox'],['铁铺','U','shop'],['委托','Q','journal'],['图鉴','N','book'],['舆图','M','map'],['菜单','Esc','pause']];
-  for(let j=0;j<8;j++){
+  for(let j=start;j<end;j++){
    const x=(j<4?14:925)+(j%4)*86,y=621, [label,key,panel]=items[j],selected=hot(x,y,82,81,()=>openPanel(panel));
    box(x,y,82,81,grad(0,y,y+81,selected?'#a66a28':'#43546d','#162137'),selected?'#fff499':'#a9afbd',4);
    box(x+3,y+3,76,50,grad(0,y+3,y+50,'#0e1729',selected?'#7c4833':'#283346'),'#071629',3);
@@ -72,6 +72,7 @@ const Deck=(()=>{
    }
  }
  function radar(){
+   btn(1183,25,65,23,'行路图',Atlas23.show,'jade',13);
    const a=966,y=76,w=281;
    box(a,y,w,54,'#071622','#4d6274',2);
    const span=Math.min(3300,sc.width),l=clamp(p.x-span*.5,0,sc.width-span);
@@ -82,12 +83,7 @@ const Deck=(()=>{
    for(let v of (sc.ground22||sc.platforms)){if(v.x+v.w<l||v.x>l+span)continue;line(X(v.x),Y(v.y),X(v.x+v.w),Y(v.y),v.ledge22?v.ledge22==='branch'?'#a2f99b':'#ffb375':v.terrace?['#9ae6c2','#91d8ff','#ffda83'][v.row]||'#ab9287':v.highway?'#78d8cc':'#a4b0b2',2)}
    if(!top)line(a,121,a+w,121,'#9b8568',2);
    for(let v of sc.mobs)if(v.hp>0)ellipse(X(v.x),Y(v.y)-3,v.elite?3:1.7,v.elite?3:1.7,v.elite?'#ff5948':'#de9771');
-   for(let v of sc.citizens)jewel(X(v.x),115,4,'#ffdf91');
-   if(!top)for(let v of sc.ports){line(X(v.x),110,X(v.x),119,World.ready(v)?mint:'#856c73',3);jewel(X(v.x),106,4,v.tag==='岔'?'#d182ff':mint)}
-   for(let v of sc.climb?.points||[])jewel(X(v.x),Y(v.y)-2,4,v.bit?gold:v.need>s.clear?muted:mint);
-   for(let v of sc.lamps)if(!v.open)jewel(X(v.x),Y(v.y)-5,4,'#ffab3e');
-   if(sc.chest&&!sc.chest.open)jewel(X(sc.chest.x),Y(sc.chest.y)-5,4,gold);
-   if(sc.shrine)jewel(X(sc.shrine.x),Y(sc.shrine.y)-5,4,'#8dcfff');
+   const marks=Atlas23.mini(X,Y);
    // Highlight the precise landing surface the collision code is using.
    const foot=!p.air&&(sc.ground22||sc.platforms).find(v=>v.y===p.y&&p.x>v.x-6&&p.x<v.x+v.w+6);
    if(foot){
@@ -97,8 +93,8 @@ const Deck=(()=>{
    }
    const px=X(p.x),py=Math.max(y+7,Y(p.y)-6);
    ellipse(px,py,5,5,'#112332');ellipse(px,py,4,4,'#fff');ellipse(px,py,2,2,'#59efbb');
-   c.restore();c.save();c.translate(-9,47);Journey.radar();c.restore();
-   if(hot(954,74,304,79,()=>openPanel('map')))banner('白点是自己 · 金线是脚下踏板 · M 舆图',1088,181,mint,14)
+   c.restore();Atlas23.track(marks);
+   if(hot(954,74,304,79,Atlas23.show))banner(Atlas23.hint(marks,X,Y),1082,181,mint,14)
  }
  function sign(title,sub){
    const x=503,y=13;

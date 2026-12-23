@@ -37,6 +37,10 @@ paths+=['qa_high21.py','qa_preview21.py','qa_cooldown21.py','bridge21.jpg','prev
 paths+=['installer/'+n for n in ('Game.wxs','README.md','payload.txt','build.ps1','verify.ps1')]
 paths+=['qa_motion22.py','eaves22.jpg','hut22.jpg','passivehud22.jpg']
 for n in 'cool22 forge22 glow22 passive22 ledge22'.split():paths.extend([n+'.md',n+'.jpg','qa_'+n+'.py'])
+paths+=['audit23.cjs','qa_render23.py','qa_layers23.py','architecture23.md','martial23.md','mystic23.md','display23.jpg','preview23.jpg','preview23.md']
+for n in 'jump23 atlas23 tech23 boss23 sigil23'.split():
+ paths.extend([n+'.md','qa_'+n+'.py'])
+ if n!='tech23':paths.append(n+'.jpg')
 archive=out/'开发资料.zip'
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=4) as z:
  for k in paths:

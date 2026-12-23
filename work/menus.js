@@ -21,7 +21,7 @@ function title(){
  c.restore();
  let ruby='#a02d28';box(552,224,32,67,ruby,'#ffc791',5);box(555,227,26,61,null,'#ffc791',3);
  brush('单',568,244,22,'#ffe5b2');brush('机',568,271,22,'#ffe5b2');
- rule(138,344,82,'#d6b475');rule(397,344,82,'#d6b475');brush('踏 枝 淬 灵',309,344,32,'#ffdf9c');center('2.2　·　可沿用 2.x 角色',309,387,16,'#ffedc9');
+ rule(138,344,82,'#d6b475');rule(397,344,82,'#d6b475');brush('凌 云 百 式',309,344,32,'#ffdf9c');center('2.3　·　可沿用 2.x 角色',309,387,16,'#ffedc9');
  let idx=loadRecent();
  btn(171,418,274,60,idx>=0?'继续冒险':'踏入江湖',startDefault,'gold',25);
  btn(171,493,132,44,'角色存档',()=>{slot=Math.max(0,idx);screen='slots'},'normal',17);
@@ -82,7 +82,7 @@ function pausePanel(){
 }
 function guide(){
  frame('操作指南','F2 万象录　·　五类菜单均可直接点选');
- let rows=[['A D  /  ← →','左右移动'],['空格  /  W  /  ↑','二段跳，↑ 在光门正中可过门'],['S + 空格','从平台落下'],['Shift / 双击方向','轻功闪身，短暂免疫伤害'],['J','按住自动连击，回复内力'],['K  L  I  6～0','绝招与心法，按 E 切换三卷'],['H  /  1','金疮药，回复气血与内力'],['F  /  回车','互动或查看战果，Esc 留场'],['B  /  R','打开行囊 / 一键换装'],['C  /  V','武学与转职 / 灵狐培养'],['Q  /  N','寻物委托 / 妖怪图鉴'],['M  /  T','沿途驿站 / 回桃花津'],['Z 或 Ctrl  /  O','按住吸魂 / 满魂后放魂术'],['Esc  /  P','暂停、导出存档、回标题']];
+ let rows=[['A D  /  ← →','左右移动'],['空格  /  W  /  ↑','二段跳 · Ctrl + ↑ 大跳'],['S + 空格','从平台落下'],['Shift / 双击方向','轻功闪身，短暂免疫伤害'],['J','按住自动连击，回复内力'],['K  L  I  6～0','绝招与心法，按 E 切换三卷'],['H  /  1','金疮药，回复气血与内力'],['F  /  回车','互动或查看战果，Esc 留场'],['B  /  R','打开行囊 / 一键换装'],['C  /  V','武学与转职 / 灵狐培养'],['Q  /  N','寻物委托 / 妖怪图鉴'],['M  /  T','驿站 / 回城 · 点小地图放大'],['Z 或 Ctrl  /  O','按住吸魂 / 满魂后放魂术'],['Esc  /  P','暂停、导出存档、回标题']];
  for(let i=0;i<rows.length;i++){
   let x=i<7?169:650,y=163+i%7*48;
   box(x,y-18,152,36,'#0a222d','#476871',6);center(rows[i][0],x+76,y,16,gold,true);txt(rows[i][1],x+166,y,17,cream)
@@ -191,6 +191,7 @@ function menus(){
  else if(menu==='pause')pausePanel();
  else if(menu==='talk')talk();
  else if(menu==='dead')dead();
+ else if(menu==='atlas23')Atlas23.panel();
  else if(menu==='map')mapPanel();
  else if(menu==='journal')journalPanel();
  else if(menu==='book')bestiary();

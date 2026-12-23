@@ -39,7 +39,7 @@ const Spell=(()=>{
     if(a.id===29){const extra=Math.max(0,Scroll18.rank(s)-1);a.mult*=1+.08*extra;a.mp=Math.max(1,a.mp-2*extra)}
    }
    for(const a of book){
-    a.cd=duration(a);Arts.applyBase(s,a);Mastery20.modify(s,a);
+    a.cd=duration(a);Arts.applyBase(s,a);Mastery20.modify(s,a);Tech23.decorate(a,s.job);
     if(a.type==='buff')a.desc=buffTips[a.effect]+' · '+a.span+' 秒'
    }
   }
@@ -112,17 +112,19 @@ const Spell=(()=>{
   const id=a.id,dir=p.dir,x=p.x,y=p.y,range=a.range;
   const e={...a,x,y,dir,job:s.job,t:0,i:id,tech:true,dur:a.type==='buff'?.70:a.span,damage:st.atk*a.mult,targets:[],next:0,
    cx:clamp(x+range*.60*dir,35,sc.width-35),cy:y,radius:range*.46};
+  if(!e.tech23)Tech23.decorate(e,s.job);
+  Tech23.begin(e);
   if(a.type==='buff'){
     state().until[id-21]=s.play+a.span;
     stats();float(x,y-130,a.name+'  '+a.span+'秒',a.color,20);save()
-  }else if(a.type==='arc'){
+  }else if(e.tech23.shape==='chain'){
     let from={x,y};const ring=[];
-    for(let k=0;k<a.count;k++){
+    for(let k=0;k<e.tech23.times.length;k++){
       let pick=null,dist=Infinity;
       for(const m of sc.mobs){
        if(m.hp<=0||Math.abs(m.x-x)>range*1.55||Math.abs(m.y-y)>330)continue;
        const d=Math.hypot(m.x-from.x,(m.y-from.y)*1.07);
-       if(d>(k?Math.min(380,range):range))continue;
+       if(d>(k?Math.min(255+e.tech23.width,range):range))continue;
        const score=d+(ring.includes(m)?1800:0)+(from===m?1500:0)+(!k&&(m.x-x)*dir<0?140:0);
        if(score<dist){dist=score;pick=m}
       }
@@ -131,7 +133,7 @@ const Spell=(()=>{
     }
     e.count=Math.max(1,e.targets.length)
   }else{
-   for(const m of sc.mobs)if(m.hp>0&&inside(e,m))e.targets.push({x:m.x,y:m.y,m,stage:0});
+   for(const m of sc.mobs)if(m.hp>0&&e.tech23.times.some((_,k)=>Tech23.inside(e,m,k)))e.targets.push({x:m.x,y:m.y,m,stage:0});
    e.targets.sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x));
    if(a.type==='lunge'){
     p.dashTm=.157;p.dashV=Math.min(246,range*.69)/p.dashTm;p.ifr=Math.max(.24,p.ifr);
@@ -142,46 +144,31 @@ const Spell=(()=>{
   }
   sc.fx.push(e);if(enabled)Resonance.cast(e);if(e.id>=25)Scroll18.attach(e)
  }
- function inside(e,m){
-  const dx=(m.x-e.x)*e.dir,dy=m.y-e.y,r=m.boss?50:24,l=e.range;
-  switch(e.type){
-   case 'frost':return Math.abs(dx)<=l+r&&Math.abs(dy)<132+(m.boss?50:0);
-   case 'nova':return Math.hypot(dx,dy*.88)<l+r;
-   case 'fan':return dx>=-42&&dx<=l+r&&Math.abs(dy)<101+Math.max(dx,0)*.35;
-   case 'sky':return dx>=-55&&dx<=l+r&&dy>-380&&dy<173;
-   case 'trap':case 'vortex':return Math.hypot(m.x-e.cx,(m.y-e.cy)*.84)<e.radius+r;
-   case 'line':return dx>=-38&&dx<=l+r&&Math.abs(dy)<95+r;
-   default:return dx>=-55&&dx<=l+r&&Math.abs(dy)<135+r
-  }
- }
  function strike(e,m,base){
   if(!m||m.hp<=0)return;
-  if(e.type==='vortex'&&!m.boss&&!m.elite){
+  const bonus=Tech23.eligible(e,m);
+  if(e.tech23.shape==='pull'&&!m.boss&&!m.elite&&!m.dummy){
    const reach=m.limit>0?m.limit:sc.width;
    m.x=clamp(m.x+(e.cx-m.x)*.47,Math.max(38,m.home-reach),Math.min(sc.width-38,m.home+reach))
   }
   if(e.rune)base*=Scroll18.rune(e,m);
   if(e.element==='thunder'&&m.chill>0){base*=1.32;m.chill=0;if(!m.boss)m.stun=0;burst(m.x,m.y-39,'#b2efff',9,170);float(m.x,m.y-125,'碎冰',mint,18)}
-  const before=m.hp;hit(m,base,e.effect,m.x>=e.x?1:-1,false,e.id);if(e.rune&&m.hp<before)Scroll18.benefit(e);
+  if(hit(m,base,e.effect,m.x>=e.x?1:-1,false,e.id,bonus?e:null)&&e.rune)Scroll18.benefit(e)
  }
  function pulse(e){
   if(e.type==='buff')return;
-  if(e.type==='frost'){
-   for(const v of e.targets){
-    const entry=.18+.47*Math.min(1,Math.abs(v.x-e.x)/e.range);
-    while(v.stage<e.count&&e.t>=entry+v.stage*.23/e.count){
-     strike(e,v.m,e.damage/e.count);v.stage++
-    }
-   }
-  }
-  while(e.next<e.count&&e.t>=.18+.47*e.next/Math.max(1,e.count-1)){
+  const {times,shape}=e.tech23;
+  while(e.next<times.length&&e.t>=times[e.next]){
    const k=e.next++;if(enabled)Resonance.impact(e,k);
-   if(e.type==='arc'){
+   if(shape==='chain'){
     const target=e.targets[k];if(!target)continue;
     const first=!e.targets.slice(0,k).some(o=>o.m===target.m);
-    strike(e,target.m,e.damage/e.count*(first?1.6:1))
-   }else if(e.type!=='frost'){
-    for(const m of sc.mobs.slice())if(m.hp>0&&inside(e,m))strike(e,m,e.damage/e.count)
+    strike(e,target.m,e.damage/times.length*(first?1.6:1))
+   }else{
+    for(const m of sc.mobs.slice())if(m.hp>0&&Tech23.inside(e,m,k)){
+     const share=Tech23.share(e,m,k);
+     if(share>0)strike(e,m,e.damage*share)
+    }
    }
   }
  }
@@ -198,7 +185,7 @@ const Spell=(()=>{
    i++
   }
  }
- return {clearSchool,ready,need:id=>Scroll18.need(id),tip:a=>Scroll18.tip(a),keys,codes,flipKey:'E',page,bar,valid,list,set,switchTo,resetBar,active,has,amend,duration,cool,gap,shared,commit,input,key,cast,start,pulse,draw,hud}
+ return {clearSchool,ready,need:id=>Scroll18.need(id),tip:a=>Scroll18.tip(a),keys,codes,flipKey:'E',page,bar,valid,list,set,switchTo,resetBar,active,has,amend,duration,cool,gap,shared,commit,input,key,cast,start,strike,pulse,draw,hud}
 })();
 function keysDown(){return keys}
 

@@ -147,12 +147,14 @@
    }
    const d=s,m=d.mastery20,{k,n,next,souls,teeth,blocked}=requirements(s,a),r=m.path[k],ok=Spell.ready(id);
    const upgrade=apply({...a.before20},Math.min(5,next),r),styles=paths(a);
-   Folio.icon(c,841,170,72,id);
+   Folio.icon(c,841,166,65,id);
    brush(a.name,895,154,29,a.color,'left');
    txt((a.school||jobs[s.job])+'  ·  '+a.unlock+' 级',895,190,16,pale);
    txt(n===5?'五重圆满':n+' / 5 重',1212,154,17,gold,'right',true);
    txt(lookup(a)?'卷 '+(Spell.page()+1)+'　'+lookup(a):'未装入本卷',1212,190,15,foggy,'right');
-   val(807,226,a.desc,407,16,cream);
+   const art=Preview21.describe(a);
+   val(807,216,art.title+'　'+a.tech23.desc,407,16,cream,true);
+   val(807,237,art.why+(a.type==='buff'?'　'+a.desc:''),407,15,jade);
    rule(809,249,404,'#5a7478');
    statsRow(a,0,271);statsRow(a,1,297);statsRow(upgrade,2,324);
    val(807,354,n>=3?'三重变式 · 可随时切换':'三重后可二选一',270,16,gold,true);

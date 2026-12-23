@@ -172,32 +172,37 @@ function fire(i){
  if(i>3){Spell.start(a);if(sc.room!==16)Lineage.cast(s,i);return true}
  if(a.effect==='heal'){s.hp=Math.min(st.hp,s.hp+st.hp*.15);burst(p.x,p.y-46,'#92ffaa')}
  let e={...a,x:p.x,y:p.y,dir:p.dir,i,combo:p.combo,job:s.job,t:0,dur:a.type==='rain'?.85:a.type==='nova'?.64:a.type==='dash'?.24:p.anim,hit:false,damage:st.atk*a.mult*(i===0&&p.combo===2?1.35:1)};
- sc.fx.push(e);if(i){if(enabled)Resonance.cast({...e,id:i})}else sound('swing',s.job);if(sc.room!==16)Lineage.cast(s,i);
+ Tech23.begin(e);sc.fx.push(e);if(i){if(enabled)Resonance.cast({...e,id:i})}else sound('swing',s.job);if(sc.room!==16)Lineage.cast(s,i);
  if(a.type==='dash'){
   p.dashLedge=(sc.climb||sc.room===15)&&!p.air&&!keys.KeyA&&!keys.KeyD&&!keys.ArrowLeft&&!keys.ArrowRight?
    (sc.ground22||sc.platforms).find(q=>q.y===p.y&&p.x>=q.x-6&&p.x<=q.x+q.w+6):null;
   p.dashTm=.195;p.dashV=a.range/.195;p.ifr=Math.max(.3,p.ifr)}
  return true
 }
-function bolt(x,y,vx,vy,r,color,damage,job,i,effect,life){
- sc.shots.push({x,y,vx,vy,r,color,damage,job,i,effect,life,used:new Set()})
+function bolt(x,y,vx,vy,r,color,damage,job,i,effect,life,cast23=null){
+ sc.shots.push({x,y,vx,vy,r,color,damage,job,i,effect,life,cast23,used:new Set()})
 }
 function resolveCast(e){
  if(e.type==='shot'){
   let y=e.y-44,m=nearest(e.x,y,e.range+35,e.dir),angle=m?Math.atan2(m.y-(m.boss?68:34)-y,Math.abs(m.x-e.x)+1):0;
   angle=clamp(angle,-.56,.56);
-  for(let k=0;k<e.count;k++){let a=angle+(k-(e.count-1)/2)*.089;bolt(e.x+e.dir*22,y,e.dir*Math.cos(a)*900,Math.sin(a)*900,e.i?13:8,e.color,e.damage,e.job,e.i,e.effect,e.range/900)}
+  for(let k=0;k<e.count;k++){let a=angle+(k-(e.count-1)/2)*.089;bolt(e.x+e.dir*22,y,e.dir*Math.cos(a)*900,Math.sin(a)*900,e.i?13:8,e.color,e.damage,e.job,e.i,e.effect,e.range/900,e.tech23?e:null)}
   return
  }
- for(let m of sc.mobs){
+ for(const m of sc.mobs.slice()){
   if(m.hp<=0)continue;
-  let dx=(m.x-e.x)*e.dir,dy=m.y-e.y,r=m.boss?62:31;
+  if(e.tech23){if(Tech23.inside(e,m,0))Spell.strike(e,m,e.damage);continue}
+  // Automatic lineage follow-ups have their own damage and do not count as casts.
+  const dx=(m.x-e.x)*e.dir,dy=m.y-e.y,r=m.boss?62:31;
   if(e.type==='nova'?Math.hypot(dx,dy*.84)<=e.range+r:dx>=-r-14&&dx<=e.range+r&&dy>-(e.type==='rain'?420:92)&&dy<(e.type==='rain'?155:m.boss?158:91))hit(m,e.damage,e.effect,e.dir,false,e.i)
  }
 }
-function hit(m,base,effect,dir,dot=false,source=-1){
+function hit(m,base,effect,dir,dot=false,source=-1,bonus=null){
  if(m.hp<=0||Feast.block(m,dot))return;
- base=Sigil20.before(m,base,effect,dir,dot);const roll=dot?1:Math.random(),crit=!dot&&roll<st.crit,superCrit=crit&&roll<st.crit*(Spell.has('edge')?.45:.16);
+ const reward=bonus?.tech23.gain;
+ if(reward==='power')base*=1.15;
+ base=Sigil20.before(m,base,effect,dir,dot);
+ const roll=dot?1:Math.random(),crit=!dot&&roll<st.crit+(reward==='crit'?.15:0),superCrit=crit&&roll<st.crit*(Spell.has('edge')?.45:.16);
  const v=Math.max(1,Math.round(base*(m.fracture>0?1.18:1)*(superCrit?2.85:crit?1.78:1)*rand(.93,1.07)));
  m.hp-=v;m.aggro=true;m.hurtTm=.105;
  if(effect==='burn'){m.burn=1.6;m.burnCd=.4;m.fire=base*.2}
@@ -223,8 +228,10 @@ function hit(m,base,effect,dir,dot=false,source=-1){
    sc.floats.push(m.lastFloat)
   }
  }
- Sigil20.after(m,v,crit,superCrit,dot);if(m.dummy){Dojo20.note(m,v,crit,superCrit,dot,source);return}
+ if(bonus)Tech23.grant(bonus,m);
+ Sigil20.after(m,v,crit,superCrit,dot);if(m.dummy){Dojo20.note(m,v,crit,superCrit,dot,source);return true}
  if(m.hp<=0){burst(m.x,m.y-46,m.boss?'#ffca4a':'#abffdc',m.boss?42:16,244);if(!m.boss)sound(m.elite?'elite':'mob');loot(m)}
+ return true
 }
 function injure(dmg,dir){
  if(menu||p.ifr>0||p.dashTm>0||sc.done&&sc.room>=3||s.hp<=0)return;
@@ -239,6 +246,7 @@ function injure(dmg,dir){
 // 每位守灯人的起手顺序不同。红圈、扇形弹道、冲刺、唤妖、震地。
 const patterns=[[0,2,1,0],[2,4,0,2],[1,3,2,1],[4,0,1,4],[3,1,0,3],[2,1,2,4],[0,0,2,3],[1,2,1,0],[4,0,4,2],[1,4,3,1],[3,0,1,4],[2,1,0,4,3,0]];
 function startWind(m){
+ if(m.boss&&(sc.room===3||sc.room===5))return Boss23.start(m);
  m.mode=m.boss?patterns[m.zone][m.seq%patterns[m.zone].length]:m.elite&&m.seq%2===1?2:m.idx===2?1:5;
  m.seq++;m.attack=.001;m.wind=(m.boss?1.16:.94)*(m.rage?.79:1);m.target=clamp(p.x,36,sc.width-36);m.ty=p.y;m.pre=m.x;m.run=false;
  if(m.mode===0){
@@ -271,6 +279,7 @@ function ai(m,dt){
  if(!m.boss&&(dist>880||Math.abs(dy)>580)){m.aggro=false;m.attack=0;return}
  if(m.knock){m.x+=m.knock*dt;m.knock*=Math.exp(-dt*13)}
  if(m.stun>0){m.run=false;return}
+ if(m.art23)return Boss23.step(m,dt);
  const slow=m.slow>0?.52:1;
  if(m.attack){
   let was=m.attack;m.attack+=dt/m.wind;
@@ -308,9 +317,7 @@ function move(dt){
   if((keys.KeyS||keys.ArrowDown)&&p.y<G-1&&!p.air){
    p.drop=.17;p.y+=4;p.jumpBuffer=0;p.air=true;p.hang=0
   }else if(p.hang>0||p.jumps<2){
-   if(p.hang<=0&&p.jumps===0)p.jumps=1;
-   p.vy=p.jumps===0?-830:-758;p.jumps++;p.jumpBuffer=0;p.hang=0;p.air=true;
-   sound('jump');burst(p.x,p.y,'#c2feff',8,95)
+   Jump23.launch()
   }
  }
  if(p.dash){
@@ -335,17 +342,17 @@ function move(dt){
  if(sc.delay<=0){
   Spell.input()
  }
- Haul.hunt(dt);if(!p.scent){p.fx+=(p.x-p.dir*69-p.fx)*(1-Math.exp(-dt*6));p.fy+=(p.y-p.fy)*(1-Math.exp(-dt*8))}
+ Haul.hunt(dt);
  if(p.petCd<0&&sc.room!==4){
   let m=nearest(p.fx,p.fy-36,345);
   if(m){let a=Math.atan2(m.y-(m.boss?75:33)-p.fy+36,m.x-p.fx);bolt(p.fx,p.fy-36,Math.cos(a)*588,Math.sin(a)*588,10,'#ffbf66',st.atk*st.pet,4,1,'none',.92);p.petCd=1.42}
  }
- sc.cam+= (clamp(p.x-(sc.room===4?640:526),0,sc.width-1280)-sc.cam)*(1-Math.exp(-dt*9));Climb.follow(dt)
+ sc.cam+= (clamp(p.x-(sc.room===4?640:526),0,sc.width-1280)-sc.cam)*(1-Math.exp(-dt*9));Climb.follow(dt);Jump23.advance(dt)
 }
 function projectiles(dt){
  for(let e of sc.fx){
   e.t+=dt/e.dur;if(e.tech){Spell.pulse(e);continue}
-  if(!e.hit&&e.t>=(e.type==='rain'?.43:e.type==='dash'?.16:.26)){e.hit=true;resolveCast(e)}
+  if(!e.hit&&e.t>=(e.tech23?.times[0]??(e.type==='rain'?.43:.26))){e.hit=true;resolveCast(e)}
  }
  for(let b of sc.shots){
   if(menu==='dead'||s.hp<=0)return;
@@ -355,7 +362,10 @@ function projectiles(dt){
   }else for(let m of sc.mobs){
    if(m.hp<=0||b.used.has(m))continue;
    if(Math.abs(m.x-b.x)<(m.boss?58:29)+b.r&&Math.abs(m.y-b.y-(m.boss?72:34))<(m.boss?67:35)+b.r){
-    b.used.add(m);hit(m,b.damage,b.effect,Math.sign(b.vx),false,b.job<4?b.i:-1);if(b.job<4)sc.fx.push(FX.contact(b,m));if(b.effect!=='pierce'){b.life=0;break}
+    b.used.add(m);
+    if(b.cast23)Spell.strike(b.cast23,m,b.damage);
+    else hit(m,b.damage,b.effect,Math.sign(b.vx),false,b.job<4?b.i:-1);
+    if(b.job<4)sc.fx.push(FX.contact(b,m));if(b.effect!=='pierce'){b.life=0;break}
    }
   }
  }

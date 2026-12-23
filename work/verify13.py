@@ -11,6 +11,7 @@ with TemporaryDirectory(dir=P) as tmp:
  D=Path(tmp)
  with ZipFile(O/'开发资料.zip') as z:
   z.extractall(D)
+ subprocess.run(['node','work/audit23.cjs'],cwd=D,check=True)
  for script in ('build.py','manual.py'):
   subprocess.run([sys.executable,'-X','utf8','work/'+script],cwd=D,check=True)
  for file in (D/'outputs').glob('*'):

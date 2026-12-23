@@ -88,7 +88,9 @@ window.Folio=(()=>{
    widthText(type+'  ·  '+a.unlock+' 级'+(locked?(pick===29?'秘卷':'解锁'):'已学'),x+128,y+69,178,16,locked?'#ffba91':col);
    widthText(key<0?'本卷未配置':'已配置到 '+keys()[key]+' 键',x+128,y+96,177,15,key<0?faded:jade);
    rule(x+20,y+125,w-40,'#597283');
-   wrap(a.desc,x+21,y+147,w-42,16,paper,2);
+   const art=Preview21.describe(a);
+   widthText(art.title+'　'+a.tech23.desc,x+18,y+143,w-36,16,paper,'left',true);
+   widthText(art.why,x+18,y+166,w-36,15,jade);
    const status=effects[a.effect];
    const tags=[(elements[a.element]||'灵')+'系',status||'直接伤害',a.cd?'冷却 '+short(a.cd)+' 秒':'无冷却'];
    for(let j=0;j<3;j++){
@@ -108,6 +110,7 @@ window.Folio=(()=>{
    else if(Spell.shared()&&!locked)center('招间等待 '+(Math.ceil(Spell.shared()*10-1e-6)/10).toFixed(1)+' 秒',x+160,y+310,15,amber);
    else if(!locked&&s.mp<a.mp)center('内力不足　当前 '+Math.floor(s.mp)+' / 需要 '+a.mp,x+160,y+310,15,'#ffac90');
    else if(locked)widthText(need(pick,a),x+160,y+310,282,15,'#ffa481','center');
+   else if(a.type==='buff')widthText(a.desc,x+160,y+310,282,15,col,'center');
    else if(a.effect==='freeze')center('可冻住精英，首领只会减速',x+160,y+310,15,col);
    else if(a.count>1)center('每次施放 '+a.count+' 段',x+160,y+310,15,col);
    else center('当前内力 '+Math.floor(s.mp)+'　·　消耗 '+a.mp,x+160,y+310,15,muted);
@@ -141,7 +144,7 @@ window.Folio=(()=>{
  }
  function sealed(x,y,color){
    c.save();c.translate(x,y);
-   const roll=grad(0,-27,29,'#a9987b','#f9e5b0'); 
+   const roll=grad(0,-27,29,'#a9987b','#f9e5b0');
    box(-24,-26,48,52,roll,'#221c32',3);
    for(let k=-1;k<=1;k++)for(let j=0;j<4;j++)
      rect(-14+k*12+13,-21+j*10,4+(k+j+4)%3,7,'#83604077');
@@ -239,7 +242,7 @@ window.Folio=(()=>{
  function panel(){
    const list=Spell.list(),bar=Spell.bar(),active=Spell.page();
    init(list);c.save();
-   plate(52,30,1176,660);
+   plate(52,30,1176,635);
    brush('自由配招',84,70,36,amber,'left');
    const n=list.slice(1,25).filter(a=>ready(a.id)).length;
    btn(254,52,129,36,'基础招式',()=>select(basePick),schoolMode?'normal':'gold',17);
@@ -277,11 +280,11 @@ window.Folio=(()=>{
      }
    }
    const hint=notice&&t<until?notice:'本卷内重复配置会交换位置　·　J 键固定普攻　·　战斗中按 '+flip()+' 切卷';
-   widthText(hint,86,652,752,16,notice&&t<until?jade:faded);
-   btn(854,634,152,37,'重置本卷',()=>confirmAction('恢复本卷的八招初始配置？另外两卷会保留。',()=>{
+   widthText(hint,86,642,752,16,notice&&t<until?jade:faded);
+   btn(854,627,152,32,'重置本卷',()=>confirmAction('恢复本卷的八招初始配置？另外两卷会保留。',()=>{
      Spell.resetBar();menu='folio';note('本卷已恢复初始配置')
    }),'normal',16);
-   btn(1017,634,178,37,'完成配招',closeMenu,'gold',17);
+   btn(1017,627,178,32,'完成配招',closeMenu,'gold',17);
    c.restore()
  }
  // Draw at 2x resolution once per class and tint. Scale down again in the
@@ -457,7 +460,7 @@ window.Folio=(()=>{
      const cd=a?Spell.cool(id):j===9?p.potCd:j===10?p.dashCd:0;
      const hover=hot(x-24,626,48,79,()=>a?Spell.cast(id):j===9?potion():j===10?dash():openPanel('folio'));
      box(x-23,632,46,47,'#0a1929',hover?paper:locked?'#475a6b':j>8?'#cea564':'#526477',5);
-     if(a)paint(c,x,y,44,a,id);
+     if(a)Render23.tile(['skill',s.job,id,a.name,a.rune,a.color].join('/'),x-24,y-24,48,48,()=>paint(c,x,y,44,a,id));
      else if(j===9){
        Gear.icon(c,x,y,35,'pot');txt(s.pots,x+19,y+14,14,cream,'right',true,sans,3)
      }else if(j===10){
@@ -488,7 +491,7 @@ window.Folio=(()=>{
      if(j>0)line(x-24,687,x-24,700,'#506481');
      widthText(name,x,694,43,13,hover?amber:locked?faded:noMP?sky:paper,'center',false);
      if(hover&&!menu){
-       let desc=a?a.desc:j===9?'回复气血 45% 和内力 25%':'向前冲刺，短时免伤';
+       let desc=a?a.tech23.desc+'　'+Tech23.describe(a):j===9?'回复气血 45% 和内力 25%':'向前冲刺，短时免伤';
        if(a?.school)desc+=' · '+Spell.tip(a);
        let info=locked?need(id,a):a?(noMP?'内力不足　':'')+'内力 '+a.mp+(a.span?(a.type==='buff'?'　持续 ':'　动作 ')+short(a.span)+' 秒':''):'';
        if(a&&id>0&&!locked)info+=a.cd?'　冷却 '+short(a.cd)+' 秒':'　无冷却';

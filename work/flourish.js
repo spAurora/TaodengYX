@@ -188,11 +188,11 @@ function sigil(x,y,s,q,k,core=true){
  pop()
 }
 // 不按渲染帧数积累粒子。图鉴可从任意时刻直接重绘，多段命中也沿用战斗时间轴。
-const when=i=>.18+.47*i/max(1,count-1);
+const when=i=>cast.tech23?.times?.[i]??(.18+.47*i/max(1,count-1));
 function pulseClock(){
- const n=count===1?0:floor(clip((t-.18)/.47)*(count-1)+.00001);
+ let n=0;while(n+1<count&&t>=when(n+1))n++;
  hitNum=n;age=t-when(n);
- beat=clip((t-.18)/.47);
+ beat=clip((t-when(0))/max(.16,when(count-1)-when(0)));
  const distance=min(abs(age),n<count-1?abs(t-when(n+1)):1);
  peak=1-smooth(distance/.086);
  heat=rise(t,0,.17)*(1-rise(t,count===1?.29:.67,.96));
@@ -395,12 +395,14 @@ function point(o){
 }
 function sky(){
  const anchors=cast.targets||[];
- const n=min(8,max(3,count,anchors.length));
+ const n=cast.tech23?count:min(8,max(3,count,anchors.length));
  for(let i=0;i<n;i++){
-  const u=i/max(n-1,1),q=t-(.18+.47*u);
+  const u=i/max(n-1,1),q=t-(cast.tech23?when(i):.18+.47*u);
   if(q<-.18||q>.348)continue;
   let x=48+(r-87)*u,y=0;
-  if(i<anchors.length&&Number.isFinite(anchors[i]?.x)&&Number.isFinite(anchors[i]?.y))[x,y]=point(anchors[i]);
+  if(cast.tech23){
+   const area=Tech23.area(cast,i);x=(area.x-cast.x)*cast.dir;y=area.y-cast.y+cast.tech23.lift
+  }else if(i<anchors.length&&Number.isFinite(anchors[i]?.x)&&Number.isFinite(anchors[i]?.y))[x,y]=point(anchors[i]);
   const h=min(380,230+.16*r+41*rnd(i));
   const f=rise(q,-.179,.008),k=rise(q,-.178,-.1)*(1-rise(q,.041,.31));
   if(k<=.01)continue;
@@ -612,7 +614,7 @@ function draw(ctx,e){
  if(!e||!Object.hasOwn(shapes,e.type))return;
  t=clip(e.t||0);if(t<=0||t>=1)return;
  cast=e;setTheme(e,e.job);
- count=max(1,min(12,e.count|0));pulseClock();
+ count=max(1,min(12,e.tech23?.times?.length||e.count|0));pulseClock();
  g=ctx;at(e.x,e.y,0,e.dir<0?-1:1,1);g.lineJoin=g.lineCap='round';
  alpha(min(1,19*t,(1-t)*6.1));
  r=max(1,Number(e.range)||168);
@@ -625,7 +627,8 @@ function draw(ctx,e){
  shapes[e.type]();
  if(local)pop();
  if(e.type!=='buff')impacts();
- pop();cast=null
+ pop();cast=null;
+ window.Art23?.draw(ctx,e)
 }
 function aura(ctx,p,live,active){
  if(!active||!active.length)return;

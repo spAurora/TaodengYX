@@ -720,7 +720,7 @@ function cast(ctx,e){
   case 'shot':shot(t,e,col);break;
   case 'contact':touch(t,e,col);break
  }
- end()
+ end();if(e.tech23)window.Art23?.draw(ctx,e)
 }
 function bolt(ctx,b,time){
  const r=min(25,max(4,b.r||8)),col=b.color||'#ff8968',j=b.job,t=time*10+b.x*.006;

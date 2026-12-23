@@ -211,8 +211,9 @@ function fracture(x0,x1,n,fade){
  at();alpha(fade);paint(null,ink,5.1);paint(null,tint,2.6);paint(null,white,1.1);pop()
 }
 function frost(e,t,range,targets,seed){
- const spread=u(t,.18,.65),reach=range*spread;
- const bands=max(2,min(8,e.count|0||round(range/151))),spacing=range/bands;
+ const ticks=e.tech23?.times,columns=e.tech23?.shape==='pillar';
+ const spread=u(t,ticks?.[0]??.18,ticks?.at(-1)??.65),reach=range*spread;
+ const bands=ticks?.length||max(2,min(8,e.count|0||round(range/151))),spacing=range/bands;
  at(0,-3);alpha(inOut(t,.1,.19,.57,.95));
  halo(0,0,reach+19,19,body,.49);
  if(reach>0){
@@ -221,14 +222,16 @@ function frost(e,t,range,targets,seed){
  }
  pop();
  for(let side of [-1,1]){
+  if(ticks&&side!==e.dir)continue;
   at(0,-2,0,side,1);
   const id=seed+(side+1)*173;
   for(let i=0;i<bands;i++){
    const d=max(0,min(spacing*(i+.48),range-72)),k=id+323*i;
-   const w=inOut(t,.085+.47*i/bands,.18+.47*i/bands,.55+.2*i/bands,.83+.14*i/bands);
+   const slot=columns?min(2*i,2*(bands-i)-1):i;
+   const delay=ticks?.[slot]??(.18+.47*d/range);
+   const w=inOut(t,delay-.10,delay,delay+.18,delay+.43);
    if(w>.002)fracture(spacing*i,spacing*(i+1),k,w);
    // 每丛避开施法者脚下；冰面上的人物只让薄雾和碎冰掠过。
-   const delay=.18+.47*d/range;
    const q=(t-delay)/.46;
    if(q<-.23||q>=1)continue;
    const h=(.91+.24*hash(k+311))*(i%2===0?146:168)*(i===0?.74:1);
@@ -256,7 +259,7 @@ function frost(e,t,range,targets,seed){
    }
    pop()
   }
-  if(spread>0&&t<.77){
+  if(!columns&&spread>0&&t<.77){
    at(reach,-5);alpha(1-soft(u(t,.65,.77)));
    if(element==='ice'){
     const a=u(t,.18,.31);
@@ -293,7 +296,7 @@ function frostLayer(e,t,range,targets,seed){
  }
  if(atlas&&range<=734){
   g=atlas;
-  const w=min(768,Math.ceil(range*sat((t-.03)/.47)+120));
+  const w=min(768,Math.ceil(range*(e.tech23?1:sat((t-.03)/.47))+120));
   g.clearRect(768-w,0,w*2,322);
   at(768,277);frost(e,t,range,targets,seed);
   g.globalCompositeOperation='destination-out';
@@ -311,13 +314,21 @@ function frostLayer(e,t,range,targets,seed){
  // 命中霜花独立定位，兼容有高度差的踏板。
  let i=0;
  for(let a of targets){
-  const dx=max(-range+3,min(range-3,a.x-e.x)),dy=a.y-e.y,hit=.18+.47*min(1,abs(a.x-e.x)/range);
+  const dx=max(-range+3,min(range-3,a.x-e.x)),dy=a.y-e.y;
+  let hit=.18+.47*min(1,abs(a.x-e.x)/range);
+  if(e.tech23){
+   hit=-1;
+   for(let k=0;k<e.tech23.times.length;k++){
+    const at=e.tech23.times[k];if(at>t)break;
+    if(Tech23.inside(e,a,k))hit=at
+   }
+  }
   const q=u(t,hit,hit+.26);if(t<hit||q>=1)continue;
   at(dx,dy-7);alpha(.83*(1-q));
   halo(0,0,48,22,tint,.62);star(0,-6,23*(1-q),.73);
   oval(0,0,8+38*fast(q),3+7*q,null,white,1.6);
   const beat=(t-hit)*max(1,e.count|0)/.23;
-  if(beat>=1&&beat<e.count)star(12*cos(2*floor(beat)),-15-13*(floor(beat)%2),10*(1-beat%1),.57);
+  if(!e.tech23&&beat>=1&&beat<e.count)star(12*cos(2*floor(beat)),-15-13*(floor(beat)%2),10*(1-beat%1),.57);
   if(element==='ice')rosette(0,-7-23*fast(q),7+16*fast(q),q*1.3,6);
   streaks(5,seed*218+i++,q,90);pop()
  }
@@ -425,8 +436,8 @@ function arc(e,t,range,targets,seed){
  let ax=0,ay=-40;
  const step=.47/max(1,n-1);
  for(let k=0;k<n;k++){
-  const a=targets[k],x=a.x-e.x,y=a.y-e.y-40,hit=.18+step*k;
-  const window=k===0?.109:min(step,.132);
+  const a=targets[k],x=a.x-e.x,y=a.y-e.y-40,hit=e.tech23?.times?.[k]??(.18+step*k);
+  const window=k===0?.109:min(hit-(e.tech23?.times?.[k-1]??(hit-step)),.132);
   const next=t-hit,advance=u(next,-window,0);
   const key=seed+111*k,power=1+.04*sin(28*t+k*2);
   const overlap=hypot(ax-x,ay-y)<25;
@@ -486,10 +497,10 @@ function draw(c,e){
  sign(t,dir,isArc);
  if(isArc)arc(e,t,range,targets,seed);
  else{
-  g.beginPath();g.rect(-range,-2048,range*2,4096);g.clip();
+  g.beginPath();g.rect(e.tech23&&dir>0?0:-range,-2048,e.tech23?range:range*2,4096);g.clip();
   frostLayer(e,t,range,targets,seed)
  }
- pop()
+ pop();window.Art23?.draw(c,e)
 }
 window.Sorcery={draw};
 })();

@@ -1594,4 +1594,5 @@ window.drawMob=function(ctx,x,y,m,time=0,scale=1){
   }
   g.restore();
 };
+window.drawMob.gait=j=>motion[j%12][0];
 })();

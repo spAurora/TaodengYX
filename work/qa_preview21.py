@@ -36,7 +36,16 @@ with sync_playwright() as pw:
  key('c');click(1140,96)
  assert ev("menu==='preview21'"),errors
  ev("t+=.655;render()")
- shot("preview21.jpg")
+
+ click(872,67)
+ assert ev("menu==='preview21'")
+ click(756,530)
+ assert ev("menu==='preview21'")
+ click(1203,634)
+ pg.mouse.move(10,10)
+ ev('t+=.71;render()')
+ shot("preview23.jpg")
+ click(872,67)
  key('Escape')
  assert ev("menu==='arts'"),errors
  key('Quote')
@@ -55,6 +64,8 @@ with sync_playwright() as pw:
  click(127,540)
  ev("t+=.27;render()")
  assert frame()!=still,'continue'
+ click(766,545)
+ assert ev('menu')=='preview21'
  click(322,466)
  still=frame();ev("t+=.06;render()")
  assert frame()==still,'seek'
@@ -70,8 +81,14 @@ with sync_playwright() as pw:
   for(let j=0;j<4;j++){
     slot=j;begin(j);back();travel(0);back();openPanel('arts');render();
     const k=state();
+    for(const a of Spell.list()){
+      const info=Preview21.describe(a);
+      if(!a.tech23||!info.title||!info.why||info.why.includes('undefined'))throw Error('no tech '+a.name)
+    }
     for(let id=0;id<30;id++){
       Preview21.open(id);
+      step(.01);
+      clicks.find(a=>a.x===827&&a.y===48).fn();
       const n=id<25?1:id<27?2:4;
       for(let f=0;f<n;f++){
        if(f)clicks.find(a=>a.x===938&&a.y===512).fn();

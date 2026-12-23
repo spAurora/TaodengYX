@@ -70,7 +70,7 @@ function equipBest(){Haul.flush(s);const count=Gear.auto(s);stats();save();toast
 function pause(){if(screen==='game'&&!menu)openPanel('pause')}
 function exportSave(){
  save();const u=URL.createObjectURL(new Blob([JSON.stringify({game:'桃灯夜行',edition:2,hero:s})],{type:'application/json'})),a=document.createElement('a');
- a.href=u;a.download='桃灯夜行2.2-'+jobs[s.job]+'-'+s.level+'级-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)
+ a.href=u;a.download='桃灯夜行2.3-'+jobs[s.job]+'-'+s.level+'级-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)
 }
 const file=document.querySelector('#restore');
 file.onchange=async()=>{
@@ -161,8 +161,7 @@ window.addEventListener('keydown',e=>{
  if(k==='KeyR'){equipBest();return}
  if(k==='KeyO'||k==='Backquote'){Souls.cast(sc,p,s,st);stats();return}
  keys[k]=true;
- if(k==='ArrowUp'&&sc.ports.some(a=>Math.abs(p.x-a.x)<24)&&p.y>G-90){interact();return}
- if(['Space','KeyW','ArrowUp'].includes(k))p.jumpBuffer=.14;
+ if(controlKeys.has(k)||k==='Space'||k==='ArrowUp'||k==='KeyW'){Jump23.press(k,e.ctrlKey);return}
  if(k==='ShiftLeft'||k==='ShiftRight')dash();
  if(['KeyA','KeyD','ArrowLeft','ArrowRight'].includes(k)){if(p.lastTap===k&&live-p.tapAt<.232){dash();p.lastTap=''}else{p.lastTap=k;p.tapAt=live}}
  if(k==='KeyH'||k==='Digit1')potion();

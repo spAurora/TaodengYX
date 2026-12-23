@@ -94,7 +94,7 @@
   btn(180,377,279,36,h.pet?'自动拾取　开':'自动拾取　关',()=>h.pet=!h.pet,h.pet?'jade':'normal',17);
   ['就近','珍品','先落'].forEach((name,i)=>option(180+i*95,421,89,name,l.priority===i,()=>l.priority=i,32));
   txt('拾取半径 '+radius(l)+'　·　速度 '+speed(l,s),186,478,16,mint);
-  txt(r<5?'下阶　半径 +20　速度 +100':'拾取训练已满阶',186,505,16,cream);
+  txt(r<5?'下阶　半径 +20　速度 +22':'拾取训练已满阶',186,505,16,cream);
   const ready=r<5&&s.gold>=cost[r]&&s.ore>=rock[r];
   btn(180,526,279,40,r<5?'训练　'+cost[r]+' 钱　'+rock[r]+' 锻石':'训练已完成',()=>train(s),ready?'gold':'off',16);
   center(s.gold+' 钱　·　'+s.ore+' 锻石',318,588,15,muted);
@@ -172,7 +172,7 @@
   else if(v.tab===3||v.tab===4)ledger(v,h,l,v.tab===4);
   else Haul.history(v,h)
  }
- const speed=(l,d)=>980+l.petRank*100+32*(d.arts?.bond||0),radius=l=>64+l.petRank*20;
+ const speed=(l,d)=>340+l.petRank*22+4*(d.arts?.bond||0),radius=l=>64+l.petRank*20;
  const reset=d=>{if(d)memo.delete(d)};
  window.Looter20={init,valid,deposit,danger,reason,melt,panel,speed,radius,reset}
 })();

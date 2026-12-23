@@ -58,17 +58,25 @@ const Haul=(()=>{
   sc.drops.push({a,x:m.x,y:m.y-25,base:m.y,age:0})
  }
  function hunt(dt){
-  p.scent=false;if(!sc.drops.length||!s.haul.pet)return;
-  const l= Looter20.init(s),pri=l.priority;
-  let a=sc.drops[0],best=Infinity;
-  if(pri!==2)for(const b of sc.drops){
+  const l=Looter20.init(s),pri=l.priority;
+  let a=null,best=Infinity;
+  // Let drops rise first. Stop pursuing old loot when the owner has sprinted away.
+  if(s.haul.pet)for(const b of sc.drops){
+   if(b.age<.16||Math.hypot(p.x-b.x,p.y-b.base)>1120)continue;
+   if(pri===2){a=b;break}
    const i=b.a.item,bonus=pri===1?(b.a.hunt||i?.sigil20?7:i?1+i.q:0):0;
    const w=Math.hypot(b.x-p.fx,b.base-p.fy)-bonus*4096;
    if(w<best){best=w;a=b}
   }
-  const dx=a.x-p.fx,dy=a.base-p.fy,dist=Math.hypot(dx,dy);
-  const q=Math.min(1,dt*Looter20.speed(l,s)/Math.max(1,dist));
-  p.fx+=dx*q;p.fy+=dy*q;p.scent=true;if(Math.abs(dx)>3)p.foxDir=Math.sign(dx)
+  const dx=(a?a.x:p.x-p.dir*69)-p.fx,dy=(a?a.base:p.y)-p.fy,dist=Math.hypot(dx,dy);
+  // The leash speeds up only on the way back, never while running for loot.
+  const pace=Looter20.speed(l,s),cap=a?pace:Math.min(900,pace+Math.max(0,dist-68)*2.05);
+  const turn=Math.abs(dx)>3&&p.foxDir&&Math.sign(dx)!==p.foxDir;
+  const goal=Math.min(cap,dist*(a?9:6.5)),speed=turn?0:p.foxSpeed23||0;
+  p.foxSpeed23=Math.min(cap,speed+clamp(goal-speed,-dt*2400,dt*(a?1550:2250)));
+  const q=Math.min(1,dt*p.foxSpeed23/Math.max(.001,dist));
+  p.fx+=dx*q;p.fy+=dy*q;p.scent=!!a||dist>36;
+  if(Math.abs(dx)>3)p.foxDir=Math.sign(dx)
  }
  function tick(dt){
   if(!sc.drops.length)return;
@@ -78,7 +86,9 @@ const Haul=(()=>{
    a.y=a.base-18-50*Math.abs(Math.sin(Math.min(1,a.age/.51)*Math.PI))+.9*Math.sin(5*a.age);
    if(a.age<.27-l.petRank*.02)continue;
    const catchMe=Math.abs(p.x-a.x)<60&&Math.abs(p.y-a.base)<84;
-   const fox=h.pet&&(Math.hypot(a.x-p.fx,a.base-p.fy)<Looter20.radius(l)||a.age>2.8-.26*l.petRank);
+   // Preserve the full toss animation. A remote pickup still settles a stranded drop.
+   const fox=h.pet&&a.age>=.52&&(Math.hypot(a.x-p.fx,a.base-p.fy)<Looter20.radius(l)||
+     a.age>6.5-.25*l.petRank||a.age>3.2&&Math.hypot(p.x-a.x,p.y-a.base)>1120);
    if(!catchMe&&!fox)continue;
    const msg=credit(s,a.a);
    a.got=true;
