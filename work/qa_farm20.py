@@ -19,7 +19,7 @@ TEST=r"""()=>{
  kill(sc.mobs[0]);ok(!sc.farm20,'off');
  choose(1);field();kill(addMob(p.x+90,p.y,1,false,false,0,true));ok(!sc.farm20,'summon');
  // Play a new character without modifying monster health or damage values.
- field();keys.KeyJ=keys.Digit6=true;
+ field();keys.KeyJ=keys.KeyL=true;
  let sec=0;
  for(;sec<9000&&!menu&&s.farm20.records[0].head===0;sec++){
   let m=sc.mobs.filter(q=>q.hp>0&&Math.abs(q.y-p.y)<85&&(!sc.farm20||q.farm20))

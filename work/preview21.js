@@ -9,7 +9,7 @@ const Preview21=(()=>{
  function open(id){
   if(!s||!Number.isInteger(id)||id<0||id>29)return;
   const route=s.tier?2*(s.tier-1)+(s.lineage?.path===2?1:0):0;
-  v={from:menu==='folio'?'folio':'arts',rate:1,paused:false,loop:true,route,schools:[0,1,2,3].map(school)};
+  v={from:menu==='folio'?'folio':'arts',rate:1,paused:false,loop:true,route,order:[0,...Tree24.rows().flat(),25,26,27,28,29],schools:[0,1,2,3].map(school)};
   select(id);if(menu!=='preview21')openPanel('preview21')
  }
  function close(){const dest=v?.from||'arts';v=null;openPanel(dest)}
@@ -17,7 +17,7 @@ const Preview21=(()=>{
  const trajectories={line:'直击',arc:'扇击',ring:'环身',wave:'推进',rain:'逆落',pillar:'柱阵',pull:'聚拢',return:'回旋',rise:'上挑',chain:'连锁',shot:'飞射',aura:'心法'};
  function describe(a){
    const entry=a.tech23?a:Tech23.decorate({...a},s.job);
-   return {title:trajectories[entry.tech23.shape]||shapes[a.type]||'招式',why:Tech23.describe(entry)}
+   return {title:entry.special24?.title||trajectories[entry.tech23.shape]||shapes[a.type]||'招式',why:Tech23.describe(entry)}
  }
  function select(id){
   const k=v.route,sec=2*s.job+(k>>1),branch=sec*2+k%2;
@@ -28,14 +28,14 @@ const Preview21=(()=>{
   const {shape,times}=a.tech23;
   const type=a.type,r=a.range,buff=type==='buff',tech=id>3,shot=type==='shot',circle=shape==='ring'||shape==='aura'||type==='nova'||type==='frost';
   const anim=tech?(buff?.32:clamp(a.span*.65,.30,.54)):id?.36:Math.min(.31,a.cd);
-  const dur=tech?(buff?.7:a.span):type==='rain'?.85:type==='nova'?.64:type==='dash'?.24:anim;
+  const dur=a.special24?.dur??(tech?(buff?.7:a.span):type==='rain'?.85:type==='nova'?.64:type==='dash'?.24:anim);
   const rush=type==='lunge'?.157:type==='dash'?.195:0;
   const e={...a,sect:sec,branch,x:0,y:0,cx:r*.6,cy:0,radius:r*.46,t:0,dir:1,job:s.job,i:id,combo:0,dur,targets:[]};
   const width=2*Math.max(230,circle?r+68:buff?220:r*.5+130);
   const scale=Math.min(1.39,810/width,type==='rain'||type==='sky'?.93:1.39);
   const centerAt=circle||buff?0:r*.5;
   const mobs=[],bolts=[];
-  const positions=buff?[]:shape==='ring'?(r<300?[-.73,.73]:[-.76,-.34,.34,.76]):
+  const positions=buff?[]:a.special24?(circle?[-.52,.43,.84]:[.25,.54,.83]):shape==='ring'?(r<300?[-.73,.73]:[-.76,-.34,.34,.76]):
    shot&&a.effect!=='pierce'?[.76]:shape==='chain'?[.31,.60,.92]:r<190?[.8]:r<345?[.45,.87]:[.29,.58,.87];
   for(const [j,dx] of positions.entries()){
    const m={x:dx*r,y:0,home:dx*r,dir:-Math.sign(dx),phase:j*.91,kind:[0,1,3,5][j],zone:0,attack:0,hp:10,max:10,beats:[]};
@@ -43,7 +43,8 @@ const Preview21=(()=>{
    if(shape!=='chain')e.targets.push({x:m.x,y:0,m})
   }
   const launch=times[0]*dur;
-  if(shot){
+  if(a.special24)Moves24.demo(e,mobs);
+  else if(shot){
    const angle=Math.atan2(10,mobs[0].x+1);
    for(let j=0;j<a.count;j++){
     const th=angle+(j-(a.count-1)/2)*.089,vx=Math.cos(th)*900,vy=Math.sin(th)*900;
@@ -84,7 +85,7 @@ const Preview21=(()=>{
    }
   }
   const intro=.28,total=intro+Math.max(dur,shot?launch+r/900:0)+ (buff?1.6:a.effect==='freeze'?1.14:.88);
-  const hits=shot?mobs.flatMap(m=>m.beats):times.map(z=>z*dur);
+  const hits=a.special24||shot?mobs.flatMap(m=>m.beats):times.map(z=>z*dur);
   const marks=[...new Set(hits.map(z=>intro+z+.001))].sort((a,b)=>a-b).filter((z,i,a)=>!i||z-a[i-1]>.005);
   if(!marks.length)marks.push(intro+dur*.45);
   Object.assign(v,{id,a,own,tech,e,anim,dur,scale,centerAt,rush,mobs,bolts,intro,total,launch,marks});
@@ -102,7 +103,7 @@ const Preview21=(()=>{
   for(const [j,m] of mobs.entries()){
    const past=m.beats.filter(b=>b<=age);
    const elapsed=age-(past.at(-1)??-99);
-   m.x=a.tech23.shape==='pull'?e.cx+(m.home-e.cx)*Math.pow(.53,past.length):m.home;
+   if(!a.special24)m.x=a.tech23.shape==='pull'?e.cx+(m.home-e.cx)*Math.pow(.53,past.length):m.home;
    m.hurtTm=Math.max(0,.105-elapsed);m.hurt=m.hurtTm>0;
    m.chill=a.effect==='freeze'&&elapsed<2?2-elapsed:0;
    const lift=elapsed<.2?Math.sin(Math.PI*elapsed/.2)*5:0;
@@ -121,7 +122,7 @@ const Preview21=(()=>{
   if(a.tech23.shape==='pull')e.targets.forEach(o=>o.x=o.m.x)
  }
  function showBand(z){
-  if(!v.band)return;
+  if(!v.band||v.a.special24)return;
   const {a,e,dur}=v;
   const shape=a.tech23.shape;
   const k=Math.max(0,a.tech23.times.filter(q=>z+.001>=dur*q).length-1);
@@ -161,11 +162,12 @@ const Preview21=(()=>{
   rect(57,427,832,5,'#938062');line(57,427,889,427,'#ffe7ad');
   for(let j=0;j<17;j++)jewel(87+50*j,446,3,'#8f8365');
   c.save();c.translate(473-centerAt*scale,428);c.scale(scale,scale);
+  const actor=a.special24?Moves24.preview(e,v.mobs,z):null;
   showBand(z);targets(z);shadow(h.x,0,32);
   if(a.type==='buff'&&z>.15)Flourish.aura(c,h,age,[a]);
   drawHero(c,h.x,h.y,h,age,1.09);
   e.t=progress;
-  if(progress>0&&progress<1){if(tech)Spell.draw(e);else FX.cast(c,e)}
+  if(progress>0&&progress<1){if(actor)Moves24.paint(c,actor,!!v.band);else if(tech)Spell.draw(e);else FX.cast(c,e)}
   for(const b of bolts){
    const u=z-v.launch;
    if(u>=0&&u<b.life)FX.bolt(c,{...b,x:22+b.vx*u,y:-44+b.vy*u},age);
@@ -208,32 +210,40 @@ const Preview21=(()=>{
    }
    txt(line,x,y,sz,col,'left',false,sans,0,w)
  }
+ function neighbour(delta){
+  const i=v.order.indexOf(v.id);
+  select(v.order[(i+delta+v.order.length)%v.order.length])
+ }
  function pickBar(){
-  const book=Spell.list(),{id,route}=v;
+  const book=Spell.list(),{id,route,order}=v,bar=Spell.bar();
+  const hue=['#b6d6ef','#ffb28b','#94daff','#ded0ff','#8af4d3','#f7d678','#e7beff'];
+  const cuts=[0,1,6,11,16,21,25,30];
   let hovered;
-  for(let j=0;j<30;j++){
-   const x=55+j*39,y=600,active=id===j,h=hot(x,y,37,65,()=>select(j));
-   const item=j>=25?v.schools[route][j-25]:book[j];
-   const accent=j>=25?'#c2a2fc':j>=21?mint:'#91cce6';
-   box(x,y,37,65,active?'#815128':h?'#35716c':j>=25?'#322648':j>=21?'#143e3f':'#112333',active?gold:h?mint:'#4b606f',5);
-
-   center(j===0?'J':String(j),x+18.5,y+49,14,active?cream:accent,true);
-   if(h)hovered=item
+  for(let g=0;g<7;g++){
+   const lo=cuts[g],hi=cuts[g+1],accent=hue[g];
+   const x0=55+lo*39,w=(hi-lo)*39-3;
+   rect(x0,599,w,2,accent);
+   if(g)center(g===6?'师门传承':Tree24.branch(order[lo]),x0+w*.5,675,13,accent,true);
+   for(let j=lo;j<hi;j++){
+    const n=order[j],x=55+j*39,y=603,active=id===n,h=hot(x,y,37,57,()=>select(n));
+    const item=n>=25?v.schools[route][n-25]:book[n];
+    const own=n<25||item.name===book[n]?.name,ready=own&&Spell.ready(n);
+    box(x,y,37,57,active?'#815128':h?'#35716c':ready?'#12374a':'#112333',active?gold:h?mint:ready?accent:'#405469',5);
+    const key=n?Spell.keys[bar.indexOf(n)]:'J';
+    center(ready&&key?key:item.unlock+'级',x+18.5,y+46,13,active?cream:ready?accent:'#9fb0c2',true);
+    if(h)hovered=item
+   }
   }
-  Render23.tile('watch-icons/'+s.job+'/'+route,55,601,1169,38,()=>{
-    for(let j=0;j<30;j++){
-     const item=j>=25?v.schools[route][j-25]:book[j];
-     Folio.paint(c,73.5+j*39,620,32,item,j)
+  Render23.tile('watch-tree/'+s.job+'/'+route,55,604,1169,35,()=>{
+    for(let j=0;j<order.length;j++){
+     const n=order[j],item=n>=25?v.schools[route][n-25]:book[n];
+     Folio.paint(c,73.5+j*39,621,31,item,n)
     }
   });
   if(hovered){
    const a=hovered;
-   txt(a.name+'　·　'+(a.school||jobs[s.job])+'　·　'+a.unlock+' 级',1221,584,16,gold,'right',true)
-  }else{
-   txt('J 普攻     1–20 本门招式',505,584,15,'#aedff3');
-   txt('21–24 心法',746,584,15,mint);
-   txt('25–29 师门绝招　·　右侧可换看流派',1221,584,15,'#dfbbff','right')
-  }
+   txt(a.name+'　·　'+(a.school||jobs[s.job])+'　·　'+a.unlock+' 级',1221,583,16,gold,'right',true)
+  }else txt('按技能树分支排列　·　已配招显示按键，其余显示解锁等级',1221,583,15,muted,'right')
  }
  function panel(){
   if(!v)return;
@@ -251,7 +261,7 @@ const Preview21=(()=>{
   txt(a.name,1019,143,25,a.color,'left',true,sans,0,194);
   txt((a.school||jobs[s.job])+'  ·  '+a.unlock+' 级',1019,178,16,cream);
   const metrics=[['内力',a.mp?a.mp+' 点':'回气 4'],[id?'冷却':'间隔',a.cd?fmt(a.cd):'无独立冷却'],
-    ['范围',a.type==='buff'?'自身':a.range+''],[a.type==='buff'?'持续':'段数',a.type==='buff'?fmt(a.span):a.count+' 段']];
+    ['范围',a.type==='buff'?'自身':a.range+''],[a.type==='buff'?'持续':a.special24?'演出':'段数',a.type==='buff'?fmt(a.span):a.special24?fmt(a.special24.dur):a.count+' 段']];
   metrics.forEach(([title,n],j)=>{
     const x=922+146*(j%2),y=224+36*(j>>1);
     box(x,y-15,139,31,'#0d2033','#3a5669',5);
@@ -264,7 +274,7 @@ const Preview21=(()=>{
   txt(info.title,1204,315,19,a.color,'right',true,sans,0,187);
   descriptions(a.tech23.desc,925,345,277,16,cream,2);
   descriptions(info.why,925,394,277,16,mint,2);
-  txt(id>=25?'附效　'+Spell.tip(a):a.desc,925,443,15,muted,'left',false,sans,0,277);
+  txt(id>=25?'附效　'+Spell.tip(a):a.special24?Tree24.branch(id)+'系　·　'+(nick[a.effect]||'直接伤害'):a.desc,925,443,15,muted,'left',false,sans,0,277);
   rule(926,462,277,'#66807c');
   txt(own?(ready?'已解锁':'尚未解锁'):'流派演示',925,484,15,ready?mint:gold,'left',true);
   txt(id>=25?'当前流派不变':'可预览转职招式',1204,484,15,muted,'right');
@@ -279,8 +289,8 @@ const Preview21=(()=>{
   btn(342,512,159,47,v.rate===1?'速度  1×':'速度  0.5×',()=>{v.rate=v.rate===1?.5:1},'normal',17);
   btn(511,512,154,47,'循环  '+(v.loop?'开':'关'),()=>{v.loop=!v.loop},v.loop?'jade':'normal',17);
   btn(675,512,216,47,a.type==='buff'?'定格心法':'定格下一次命中',nextBeat,'normal',16);
-  btn(55,568,105,28,'上一招',()=>select((id+29)%30),'normal',15);
-  btn(167,568,105,28,'下一招',()=>select((id+1)%30),'normal',15);
+  btn(55,568,105,28,'上一招',()=>neighbour(-1),'normal',15);
+  btn(167,568,105,28,'下一招',()=>neighbour(1),'normal',15);
   pickBar()
  }
  return {open,close,panel,describe}

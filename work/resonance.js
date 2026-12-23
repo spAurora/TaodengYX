@@ -297,9 +297,49 @@
     band(.207,.437,294,87,106,.264,.05);
     flecks(.116,.416,31,.262);
   }
+  // 檐铃引电。起阵的一声铜铃与三声不同音高的离弦声共享泛音。
+  // 爆裂由弹体接触独立触发，留出不同距离产生的飞行时间。
+  function volt(action,k=0,dir=1) {
+    if(!window.SFX?.patch)return;
+    const charge=action==='charge',burst=action==='burst';
+    const side=dir<0?-1:1;
+    window.SFX.patch({
+      slot:burst?'impact':'spell',key:'bellOrb24/'+action,
+      shape:charge?[.61,.204,.05,2]:burst?[.46,.224,.025,2]:[.342,.158,.05,2],
+      pitch:charge?1:burst?[1.08,1,.91][k]:[1,1.12246,1.33484][k],
+      level:charge?.94:burst?(k===2?1:.88):.82,
+      from:side*(burst?.46:-.08),to:side*(charge?.11:burst?.23:.49),sweep:charge?.19:burst?.11:.124,
+      build:a=>{
+        const {band,metal,bend,snap,current,thud,flecks}=material(a);
+        if(charge){
+          metal(.003,.54,587,.49);
+          band(.006,.55,1178,1171,2,.32,.002,true);
+          bend(.02,.242,188,832,.28,1.84,.058);
+          current(.027,.184,.26,true);
+          for(let i=0;i<3;i++)metal(.041+i*.047,.22,[1175,1320,1568][i],.148);
+        }else if(!burst){
+          snap(0,3170,.33);
+          bend(.004,.157,1870,280,.35,3.85,.005);
+          metal(.005,.293,880,.34);
+          band(.013,.219,2230,483,910,.38,.029);
+          current(.001,.098,.28,false);
+        }else{
+          current(0,.094,.44,false);
+          snap(.002,3710,.47);snap(.017,1901,.24);
+          thud(.003,.29,202,1.04);
+          bend(.004,.16,676,75,.58,3.72);
+          band(.01,.297,1280,138,472,.45,.004);
+          flecks(.034,.15,15,.25);
+          metal(.058,.33,1175,.17);
+          thud(.066,.358,109,.38);
+        }
+      }
+    });
+  }
   function cast(e={}) {
     if(!e||!window.SFX?.patch)return;
     const {job,id,type,element,dur,count,dir}=read(e);
+    if(job===1&&id===5)return volt('charge',0,dir);
     const pitch=clamp(1.064-.105*dur+.012*(id%5-2),.865,1.124);
     const side=dir*(type==='arc'? .37:type==='fan'? .28:.17);
     window.SFX.patch({
@@ -338,5 +378,5 @@
       build:a=>finish(a,big)
     });
   }
-  window.Resonance={cast,impact,critical};
+  window.Resonance={cast,impact,critical,volt};
 })();

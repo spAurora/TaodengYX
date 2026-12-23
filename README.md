@@ -8,10 +8,20 @@
 
 - 安装版请在 Releases 里下载名称以 `windows-x64.msi` 结尾的文件。安装在当前账户，默认提供桌面和开始菜单入口。安装包尚未签名。
 - 便携版请下载 `windows-x64.zip`，完整解压后运行「桃灯夜行.exe」。需要 Microsoft Edge WebView2 运行时。也可以直接打开同目录的「桃灯夜行.html」。游戏可离线运行。
-- 2.3 支持 2.0、2.1 和 2.2 存档。升级、移动文件或更换浏览器前请按 Esc 导出 JSON。角色没有自动出现时，在标题页选择「角色存档」并向空栏导入备份。1.x 存档请保留在原版。
+- 2.4 支持 2.0、2.1、2.2 和 2.3 存档。升级、移动文件或更换浏览器前请按 Esc 导出 JSON。角色没有自动出现时，在标题页选择「角色存档」并向空栏导入备份。1.x 存档请保留在原版。
 - 在浏览器里，Ctrl + W 可能会关闭页面。推荐使用独立窗口，或改按 Z 吸魂。
 
-![石拱桥桃树](work/ledge22.jpg)
+## 2.4 灵脉鸣雷
+
+按 **C** 查看技能树，按 **单引号** 自由配招。新角色从 K、L、I 三招攻击和 6 键心法起步。沿箭头将前招练到一重，下一招的伤害或心法时长增加 8%。原有三页快捷键保持不变，可自行重置当前卷。
+
+![符师一级配招](work/folio24.jpg)
+
+新符师按 L 冰冻，再按 I 召出三颗自动索敌的雷珠。按 F8 进演武场可以比较单体集火和群体溅射。四职业共重做 33 招，实际命中由各招的动作决定。
+
+[技能树](work/tree24.md) · [雷珠](work/volts24.md) · [剑客](work/blade24.md) · [符师](work/rune24.md) · [弓手](work/bow24.md) · [拳师](work/fist24.md)
+
+![檐铃引电](work/volts24.jpg)
 
 ## 常用按键
 
@@ -37,7 +47,7 @@
 
 ![行路图](work/atlas23.jpg)
 
-![观武台](work/preview23.jpg)
+![观武台](work/preview24.jpg)
 
 ## 构建与版本管理
 
@@ -48,8 +58,8 @@ python -X utf8 work/build.py
 python -X utf8 work/manual.py
 ./work/compile.ps1
 python -X utf8 work/package.py
-./work/installer/build.ps1 -Version 2.3.0
-./work/installer/verify.ps1 -Version 2.3.0
+./work/installer/build.ps1 -Version 2.4.0
+./work/installer/verify.ps1 -Version 2.4.0
 ```
 
 Windows 版需要 x64 的 .NET Framework 编译器。安装包脚本在临时目录缓存并校验 WiX 工具。输出在 `outputs`。WebView2 SDK 的许可和声明见 [work/wv2](work/wv2)。
@@ -58,6 +68,11 @@ Windows 版需要 x64 的 .NET Framework 编译器。安装包脚本在临时目
 
 ```powershell
 node work/audit23.cjs
+python -X utf8 work/qa_moves24.py
+python -X utf8 work/qa_tree24.py
+python -X utf8 work/qa_mastery24.py
+python -X utf8 work/qa_folio24.py
+python -X utf8 work/qa_volts24.py --bundled
 python -X utf8 work/qa_layers23.py
 python -X utf8 work/qa_render23.py --frames 48
 python -X utf8 work/qa_atlas23.py

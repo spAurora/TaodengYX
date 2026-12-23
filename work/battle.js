@@ -169,8 +169,8 @@ function fire(i){
  if(!keys.KeyA&&!keys.KeyD&&!keys.ArrowLeft&&!keys.ArrowRight){let m=nearest(p.x,p.y-46,a.range+45);if(m)p.dir=Math.sign(m.x-p.x)||p.dir}
  p.combo=i?0:p.comboTm>0?(p.combo+1)%3:0;p.comboTm=.78;p.attack=.001;p.skill=i<4?i:a.type==='lunge'?1:a.type==='buff'?3:2;p.anim=i>3?(a.type==='buff'?.32:clamp(a.span*.65,.30,.54)):i?.36:Math.min(.31,a.cd);p.castDir=p.dir;Spell.commit(a);p.buffer=0;
  s.mp=Math.min(st.mp,s.mp-a.mp+(i?0:4));
- if(i>3){Spell.start(a);if(sc.room!==16)Lineage.cast(s,i);return true}
- if(a.effect==='heal'){s.hp=Math.min(st.hp,s.hp+st.hp*.15);burst(p.x,p.y-46,'#92ffaa')}
+ if(i<=3&&a.effect==='heal'){s.hp=Math.min(st.hp,s.hp+st.hp*.15);burst(p.x,p.y-46,'#92ffaa')}
+ if(i>3||a.special24){Spell.start(a);if(sc.room!==16)Lineage.cast(s,i);return true}
  let e={...a,x:p.x,y:p.y,dir:p.dir,i,combo:p.combo,job:s.job,t:0,dur:a.type==='rain'?.85:a.type==='nova'?.64:a.type==='dash'?.24:p.anim,hit:false,damage:st.atk*a.mult*(i===0&&p.combo===2?1.35:1)};
  Tech23.begin(e);sc.fx.push(e);if(i){if(enabled)Resonance.cast({...e,id:i})}else sound('swing',s.job);if(sc.room!==16)Lineage.cast(s,i);
  if(a.type==='dash'){
@@ -356,6 +356,7 @@ function projectiles(dt){
  }
  for(let b of sc.shots){
   if(menu==='dead'||s.hp<=0)return;
+  if(b.life<=0)continue;
   b.life-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
   if(b.job===5){
    if(Math.abs(b.x-p.x)<22+b.r&&Math.abs(b.y-p.y+42)<38+b.r){injure(b.damage,Math.sign(b.vx));b.life=0}

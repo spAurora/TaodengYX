@@ -1,14 +1,9 @@
 """Offline mastery regression. python work/qa_mastery20.py [--image] [--game file.html]
---preview is only for a local dev copy of the 1.8 game before the main merge."""
+--preview or --source tests the current source in memory."""
 import argparse
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 P=Path(__file__).resolve().parent
-ap=argparse.ArgumentParser()
-ap.add_argument('--game',type=Path,default=P.parent/'outputs/桃灯夜行.html')
-ap.add_argument('--preview',action='store_true')
-ap.add_argument('--image',action='store_true')
-args=ap.parse_args()
 SETUP=r"""async()=>{
  await ready;enabled=false;screenShake=false;canvas.focus();
  const check=(v,k)=>{if(!v)throw Error(k+' '+JSON.stringify({job:s?.job,tier:s?.tier,path:s?.lineage?.path,menu}))};
@@ -27,7 +22,13 @@ SETUP=r"""async()=>{
    const k=clicks.find(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
    if(!k)return false;k.fn();return true
  };
- const choose=id=>click(72+id%5*146,139+Math.floor(id/5)*77);
+ const choose=id=>{
+   if(id===0)return click(113,560);
+   if(id>=25){click(260,97);return click(113+144*(id-25),300)}
+   click(116,97);
+   const rows=Tree24.rows(s.job),row=rows.findIndex(r=>r.includes(id)),col=rows[row].indexOf(id);
+   return click(155+138*col,182+78.6*row)
+ };
  const add=(n=1)=>{for(let j=0;j<n;j++)if(!click(880,531))return false;return true};
  const supply=()=>{s.mastery20.souls=999;const q=Forage.init(s);q.stock[12]=q.found[12]=30};
  window.mt={check,start,click,choose,add,supply}
@@ -97,25 +98,34 @@ CASES=r"""()=>{
  }
  return {unique:unique.size,styles:tested}
 }"""
-with sync_playwright() as pw:
+def load(pg,args):
+ path=args.game.resolve()
+ if args.preview:
+  import base64,re
+  names=re.search("names='([^']+)'",(P/'build.py').read_text('utf8'))[1].split()
+  src=(P/'shell.html').read_text('utf8').replace('/*ATLAS*/',','.join('"data:image/png;base64,'+base64.b64encode((P/f'art{i}.png').read_bytes()).decode()+'"' for i in range(10)))
+  src=src.replace('<!--MODULES-->','\n'.join('<script>\n'+(P/(n+'.js')).read_text('utf-8-sig')+'\n</script>' for n in names))
+  path=P/'shell.html'
+  pg.route('**/shell.html',lambda r:r.fulfill(body=src,content_type='text/html;charset=utf-8'))
+ pg.goto(path.as_uri())
+ pg.wait_for_selector('#splash',state='detached')
+ pg.evaluate(SETUP)
+
+def options():
+ ap=argparse.ArgumentParser()
+ ap.add_argument('--game',type=Path,default=P.parent/'outputs/桃灯夜行.html')
+ ap.add_argument('--preview','--source',action='store_true')
+ ap.add_argument('--image','--photo',action='store_true')
+ return ap.parse_args()
+
+def run(pw,args):
  b=pw.chromium.launch(channel='msedge',headless=True,args=['--mute-audio'])
  pg=b.new_page(offline=True,viewport={'width':1280,'height':720})
  pg.add_init_script('window.requestAnimationFrame=()=>{}')
  errors=[]
  pg.on('pageerror',lambda e:errors.append(str(e)))
- path=args.game.resolve()
- if args.preview:
-  src=path.read_text('utf8')
-  src=src.replace("<!--MODULES-->",'').replace('</body>',"<script>"+(P/'mastery20.js').read_text('utf8')+"</script></body>")
-  src=src.replace("const key=[s.job,s.tier,s.level,Scroll18.rank(s)","const key=[Mastery20.token(s),s.job,s.tier,s.level,Scroll18.rank(s)")
-  src=src.replace("  }\n  return book\n }\n function set(i,id)","   for(const a of book)Mastery20.modify(s,a)\n  }\n  return book\n }\n function set(i,id)")
-  src=src.replace("Arts.init(s);screen=","Arts.init(s);Mastery20.init(s);screen=").replace("if(!Scroll18.valid(d)","if(!Mastery20.valid(d)||!Scroll18.valid(d)")
-  src=src.replace('const old=s.soul||0,k=o.k;', 'const old=s.soul||0,k=o.k;Mastery20.collect(s,k);')
-  src=src.replace("if(menu==='arts'||menu==='fox')Arts.panel(c,s,menu,ui)","if(menu==='arts')Mastery20.panel();else if(menu==='artsBase'||menu==='fox')Arts.panel(c,s,menu==='artsBase'?'arts':menu,ui)")
-  pg.route(path.as_uri(),lambda r:r.fulfill(body=src,content_type='text/html;charset=utf-8'))
- pg.goto(path.as_uri())
+ load(pg,args)
  ev=pg.evaluate
- ev(SETUP)
  res=ev(CASES);print(res,flush=True)
  assert res==dict(unique=164,styles=328)
  ev('mt.start(1,52);mt.supply();s.mastery20.souls=419;render()')
@@ -138,3 +148,6 @@ with sync_playwright() as pw:
  print('PASS C key, rank-up, soul and material consumption, reset and cancel, route switching, shortcuts and reload.')
  b.close()
 
+
+if __name__=='__main__':
+ with sync_playwright() as pw:run(pw,options())

@@ -38,9 +38,9 @@ TEST=r"""()=>{
    if(skill.type==='buff'){buffs++;check(Spell.has(skill.effect),key+' buff')}
    else{
     attacks++;
-    projectiles(e.dur*q.times[0]-.0001);
+    projectiles(e.special24?.001:e.dur*q.times[0]-.0001);
     check(!sc.drill.run.hits&&!sc.shots.length,key+' too early');
-    for(let i=0;i<160;i++)projectiles(.01);
+    for(let i=0;i<Math.max(160,Math.ceil(e.dur*100));i++)projectiles(.01);
     check(sc.drill.run.parts[id]>0,key+' did not hit')
    }
    check(validHero(s),key+' save')

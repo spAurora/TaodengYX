@@ -44,7 +44,7 @@ const Hub20=(()=>{
  }
  function panel(){
   plate(56,31,1168,619);
-  brush('万 象 录',99,74,35,gold,'left');txt('桃灯夜行  /  2.3',265,77,15,muted);
+  brush('万 象 录',99,74,35,gold,'left');txt('桃灯夜行  /  2.4',265,77,15,muted);
   for(let j=0;j<5;j++)btn(443+j*139,54,131,40,groups[j],()=>{page=j},j===page?'gold':'normal',18);
   btn(1155,54,42,40,'×',back,'normal',24);rule(89,111,1102);
   box(86,131,309,485,'#0d2130','#ad935c',9);

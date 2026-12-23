@@ -41,6 +41,10 @@ paths+=['audit23.cjs','qa_render23.py','qa_layers23.py','architecture23.md','mar
 for n in 'jump23 atlas23 tech23 boss23 sigil23'.split():
  paths.extend([n+'.md','qa_'+n+'.py'])
  if n!='tech23':paths.append(n+'.jpg')
+paths+=['tree24.md','qa_tree24.py']
+for n in 'mastery24 folio24 volts24 blade24 rune24 bow24 fist24'.split():
+ paths.extend([n+'.md','qa_'+n+'.py',n+'.jpg'])
+paths+=['school24.jpg','preview24.jpg','qa_moves24.py']
 archive=out/'开发资料.zip'
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=4) as z:
  for k in paths:

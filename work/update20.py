@@ -4,7 +4,10 @@ def picture20(stem,label,caption):
  return shot(stem,caption)
 
 def notes20(stem):
- text=re.split(r'^## (?:离线验证|回归测试|开发验证|验证|复测)\s*$',read(stem+'.md'),flags=re.M)[0]
+ text=re.split(r'^## (?:离线验证|回归测试|回归检查|开发验证|验证|复测)\s*$',read(stem+'.md'),flags=re.M)[0]
+ if stem.endswith('24'):
+  text=text.replace('，详见[檐铃引电](volts24.md)','')
+  text=re.sub(r'^# (?:桃灯夜行 2.4 · )?', '## ', text)
  if stem.endswith('23'):
   text=re.sub(r'^# (?:桃灯夜行 2.3 · |2.3 · )?', '## ', text)
   text=re.sub(r'^剑拳流派另见.*$', '下文按职业列出起手招与全流派配招建议。',text,flags=re.M)
@@ -16,11 +19,12 @@ def notes20(stem):
 
 legacy20=sections[1:]
 sections[:]=[]
-add('2.3 · 凌云百式',title('start','从桃花津重新出发')+"""
-<p class="lead"><strong>2.3 可沿用 2.0、2.1 和 2.2 角色，不读取或导入 1.x 角色。</strong>从旧版迁移前请按 Esc 导出备份。换安装位置后角色栏若为空，请在标题页选空栏导入 JSON。</p>
+add('2.4 · 灵脉鸣雷',title('start','从桃花津重新出发')+"""
+<p class="lead"><strong>2.4 可沿用 2.0、2.1、2.2 和 2.3 角色，不读取或导入 1.x 角色。</strong>从旧版迁移前请按 Esc 导出备份。换安装位置后角色栏若为空，请在标题页选空栏导入 JSON。</p>
 <p>按 <kbd>C</kbd> 或单引号进入选招页，点「动画预览」。需要比较实际输出时可进入 <kbd>F8</kbd> 听雨演武场。主动招式各自计时，两次起手至少间隔 0.5 秒，切卷不能跳过冷却。</p>
 <p>按 <kbd>F5</kbd> 可直接给灵犀诀加点。按 <kbd>U</kbd> 可以预览不同满器的强化收益。先到石拱桥入口试试跳上桃树枝，能站的横面两端有金色菱形。</p>
 <p>在 Esc 的画面设置中可打开帧率显示。自动平衡会在持续掉帧后调整场景分辨率，界面保持所选分辨率。原生画质保留完整分辨率和逐帧动作。流畅优先将场景上限设为 1280 × 720。稳帧模式默认开启，遇到绘制中断时保留上一帧。</p>
+<p>想试新招，可以新建符师。按 <kbd>6</kbd> 开心法，<kbd>L</kbd> 冰封怪群，再按 <kbd>I</kbd> 放三颗雷珠。按 <kbd>C</kbd> 打开<a href="#mastery20">本门技能树</a>。旧存档保留自定义配键，在自由配招第一页点「重置本卷」即可换成新的默认顺序。</p>
 <p>按住 Ctrl 加 ↑ 大跳，点右上角小地图展开<a href="#farm20">行路图</a>，寻找路灯和宝箱。施放技能前可在<a href="#mastery20">武学连招</a>查刻痕、时机与流派。<a href="#realm20">十二守灯人</a>列出首领绝技的躲法。</p>
 """+shot('display23','画面设置　·　可观察帧率以及场景和界面各自的渲染宽度。')+"""
 <p>背包开局是空的。按 <kbd>B</kbd>，左边四件已经穿在身上。先看它们的词条，再出东门到石拱桥。按住 J 出招，按住 Ctrl 或 Z 吸魂。拿到第一件装备就打开行囊，把鼠标移过去，看右边换上以后的变化。想留给其他配装用，先上锁。</p>
@@ -29,10 +33,10 @@ add('2.3 · 凌云百式',title('start','从桃花津重新出发')+"""
 <p>单个角色沿一条路线最多掌握 30 招，含普攻。本门 25 招、一转 2 式、二转 3 式。武学修习改变这些招式的表现，单独计入修习进度。</p>
 """+picture20('hub20','万象导航','万象录　·　截图中的角色等级、物品和解锁状态以示例角色为准。')+"""
 <h3>怎么查手册</h3>
-<p>前九章是 2.3 实用指南。接下来三章按<a href="#studyGear20">装备与暴击试算</a>、<a href="#studyDrop20">灵物和掉落</a>、<a href="#studyPath20">转职与副本</a>整理台韩端游资料。后面的 1.x 历史参考保留旧地图攻略、招式表、音频和当年的测试范围。遇到界面、按键和规则差异，以 2.x 章节和游戏内说明为准。</p>
+<p>前九章是 2.4 实用指南。接下来三章按<a href="#studyGear20">装备与暴击试算</a>、<a href="#studyDrop20">灵物和掉落</a>、<a href="#studyPath20">转职与副本</a>整理台韩端游资料。后面的 1.x 历史参考保留旧地图攻略、招式表、音频和当年的测试范围。遇到界面、按键和规则差异，以 2.x 章节和游戏内说明为准。</p>
 <p>本作是原创离线游戏，人物、故事、战斗、美术和配乐均独立制作。外部资料用于机制研究。地图有共用远景的区域，截图中的物品、材料与效果会随角色进度而变化。</p>
 """)
-add('2.3 · 操作',title('start20','常用按键、万象录与听雨演武场')+
+add('2.4 · 操作',title('start20','常用按键、万象录与听雨演武场')+
  table('目标 入口 在哪里看结果',[
  ['给灵犀诀加点','<a href="#mastery20">F5　被动加点</a>','悬停查看下一重的面板变化。'],
  ['选择满器或补炼','<a href="#satchel20">U　铁铺</a>','选择部位后点已强化的阶位补炼。'],
@@ -45,23 +49,27 @@ add('2.3 · 操作',title('start20','常用按键、万象录与听雨演武场'
  ['查看穿戴效果','<a href="#costume20">F7　试衣镜</a>','检查武器、衣袍、轻靴和玉佩的变化。'],
  ['测试技能与装备','F8　演武场','用同一套招式比较换装前后。'],
  ['调整画面','Esc　画面设置','调整渲染分辨率。网页版的窗口大小由浏览器控制。']
- ])+notes20('jump23')+shot('jump23','按 Ctrl 加 ↑ 跳上石拱桥入口的树枝。')+notes20('preview23')+shot('preview23','观武台可定格下一次命中，或从底部切换招式。')+notes20('cool22')+shot('cool22','战斗栏单独显示每一招的剩余冷却。')+notes20('guide20')+picture20('dojo20','演武场','演武场　·　先固定目标和招式，再比较两套穿戴。'))
+ ])+notes20('jump23')+shot('jump23','按 Ctrl 加 ↑ 跳上石拱桥入口的树枝。')+notes20('preview23')+shot('preview24','观武台可定格下一次命中，或从底部切换招式。')+notes20('cool22')+shot('cool22','战斗栏单独显示每一招的剩余冷却。')+notes20('guide20')+picture20('dojo20','演武场','演武场　·　先固定目标和招式，再比较两套穿戴。'))
 extra22={
  'satchel20':notes20('forge22')+shot('forge22','点蓝色或绿色阶位，用更好的满器补炼。'),
  'farm20':notes20('atlas23')+shot('atlas23','点右侧索引定位未点亮的路灯。')+shot('bridge21','石拱桥高处的镜井下街入口，脚下的踏板在小地图显示为金线。')+notes20('ledge22')+shot('ledge22','石拱桥光门旁的桃树枝。')+shot('eaves22','桃花津的春风茶楼可以上檐。'),
  'realm20':notes20('boss23')+shot('boss23','终章守灯人　·　红月赴宴第一段。'),
- 'mastery20':notes20('tech23')+notes20('sigil23')+shot('sigil23','檐铃引电会顺着目标依次跳转。')+notes20('martial23')+notes20('mystic23')+notes20('passive22')+shot('passive22','灵犀诀的下一重面板预览。'),
+ 'mastery20':notes20('mastery24')+shot('school24','师门传承　·　一转、二转与秘卷终式。')+
+ notes20('folio24')+shot('folio24','符师一级默认键位　·　K、L、I 三招攻击，6 键心法。')+
+ notes20('volts24')+shot('volts24','听雨演武场　·　檐铃引电在身前凝成三珠。')+
+ ''.join(notes20(n)+shot(n,cap) for n,cap in [('rune24','符师　·　火狐、冰脊与折纸。'),('blade24','剑客　·　万川入鞘。'),('bow24','弓手　·　藤索、雁阵与枫钉。'),('fist24','拳师　·　拳风、石杵与金锤。')])+
+ notes20('tree24')+notes20('tech23')+notes20('martial23')+notes20('mystic23')+notes20('passive22')+shot('passive22','灵犀诀的下一重面板预览。'),
  'costume20':notes20('glow22')+shot('glow22','不同强化等级的出招光效。')
 }
 for stem,label,heading,caption in [
  ('satchel20','行囊','满器强化、行囊词条与配装','行囊　·　比较身上装备和候选物品。'),
  ('sigil20','器魂印','器魂印的来源、条件与搭配','器魂印　·　查看所选物品的来历与触发效果。'),
- ('mastery20','武学','武学连招、刻痕与被动加点','武学　·　查看招式修习和分支。'),
+ ('mastery20','武学','技能树、四职业新招与被动加点','武学　·　查看招式修习和分支。'),
  ('farm20','灯阵连猎','行路图、树梢和野外连猎','灯阵连猎　·　按地区追踪连猎进度。'),
  ('looter20','灵狐拾遗','自动拾取、分解保护与找回','灵狐拾遗　·　先设保护条件，再开始长时间刷怪。'),
  ('realm20','异界试炼','十二守灯人和异界试炼','异界试炼　·　挑战独立于日常野外连猎。'),
  ('costume20','人物外观','装备换装与人物外观','试衣镜　·　四职业各阶穿戴和兵器图标对照。')]:
- add('2.x · '+label,title(stem,heading)+picture20(stem,label,caption)+extra22.get(stem,'')+notes20(stem)+(picture20('passives20','修行根基','修行根基　·　六十级测试角色，六项根基均加满。重修只退还悟性。') if stem=='mastery20' else ''))
+ add('2.x · '+label,title(stem,heading)+picture20('mastery24' if stem=='mastery20' else stem,label,caption)+extra22.get(stem,'')+notes20(stem)+(picture20('passives20','修行根基','修行根基　·　六十级测试角色，六项根基均加满。重修只退还悟性。') if stem=='mastery20' else ''))
 
 compare20="""<div class="compare20" id="compare20">
 <h4>换装试算　·　只在本页计算，不读取存档</h4>

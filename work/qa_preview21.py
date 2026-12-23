@@ -6,6 +6,7 @@ P=Path(__file__).parent.resolve()
 def source(pg):
  names=re.search(r"names='(.*?)'",(P/'build.py').read_text('utf8'))[1].split()
  if 'preview21' not in names:names.append('preview21')
+ if 'tree24' not in names:names.insert(names.index('main'),'tree24')
  def js(n):
   data=(P/(n+'.js')).read_text('utf-8-sig')
   if n=='main' and 'Preview21.close()' not in data:data=data.replace('function closeMenu(){',"function closeMenu(){if(menu==='preview21')return Preview21.close();")
@@ -44,7 +45,7 @@ with sync_playwright() as pw:
  click(1203,634)
  pg.mouse.move(10,10)
  ev('t+=.71;render()')
- shot("preview23.jpg")
+ shot("schoolpreview.jpg")
  click(872,67)
  key('Escape')
  assert ev("menu==='arts'"),errors
@@ -54,7 +55,7 @@ with sync_playwright() as pw:
  key('Escape')
  assert ev("menu==='folio'"),errors
  ev("back();openPanel('arts');render()")
- click(695,537);click(1142,95)
+ click(290,96);click(695,307);click(1142,95)
  assert ev("menu==='preview21'"),errors
  def frame():return ev("canvas.toDataURL('image/jpeg',.2)")
  click(127,540)

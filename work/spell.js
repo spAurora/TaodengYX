@@ -1,7 +1,7 @@
 'use strict';
 const Spell=(()=>{
  const keys=['K','L','I','6','7','8','9','0'],codes=keys.map(k=>k>='0'&&k<='9'?'Digit'+k:'Key'+k);
- const initial=[[1,2,3,4,5,21,6,7],[4,5,8,9,10,11,12,13],[14,15,16,17,18,19,20,24]];
+ const initial=[[1,4,5,21,6,2,7,3],[4,5,8,9,10,11,12,13],[14,15,16,17,18,19,20,24]];
  const buffTips={fury:'攻击 +22%',guard:'减伤 25%',haste:'移速 +54',focus:'暴击率 +16%',edge:'暴击升杀率 45%',spring:'每秒多回 12 内力',blood:'吸血 +6%',veil:'闪避 20%'};
  // Seconds by spell id, independent of its hotkey or page. J keeps its own attack interval.
  const recovery=[0,1.2,2.2,2.6,1,1.1,1.2,1.4,1.5,1.6,1.6,1.7,1.9,2,2.2,2.6,3,3.4,4.2,4.8,6,8,10,12,14,2.4,3,4,5,8];
@@ -16,7 +16,7 @@ const Spell=(()=>{
   if(a?.until21!==undefined&&(!Array.isArray(a.until21)||a.until21.length!==recovery.length||
    !a.until21.every((v,i)=>Number.isFinite(v)&&v>=0&&v<=d.play+recovery[i]+.001)))return false;
   return !!a&&int(a.page,0,2)&&Array.isArray(a.bars)&&a.bars.length===3&&a.bars.every(b=>Array.isArray(b)&&b.length===8&&new Set(b).size===8&&b.every(v=>int(v,1,29)&&Scroll18.allowed(d,v)))&&
-  Array.isArray(a.until)&&a.until.length===4&&a.until.every(v=>Number.isFinite(v)&&v>=0&&v<=d.play+100)
+  Array.isArray(a.until)&&a.until.length===4&&a.until.every(v=>Number.isFinite(v)&&v>=0&&v<=d.play+108.001)
  }
  function state(){return s.spells??={page:0,bars:initial.map(a=>a.slice()),until:[0,0,0,0]}}
  function page(){return state().page}
@@ -39,7 +39,7 @@ const Spell=(()=>{
     if(a.id===29){const extra=Math.max(0,Scroll18.rank(s)-1);a.mult*=1+.08*extra;a.mp=Math.max(1,a.mp-2*extra)}
    }
    for(const a of book){
-    a.cd=duration(a);Arts.applyBase(s,a);Mastery20.modify(s,a);Tech23.decorate(a,s.job);
+    a.cd=duration(a);Arts.applyBase(s,a);Mastery20.modify(s,a);Tech23.decorate(a,s.job);Moves24.decorate(a,s.job);
     if(a.type==='buff')a.desc=buffTips[a.effect]+' · '+a.span+' 秒'
    }
   }
@@ -114,7 +114,8 @@ const Spell=(()=>{
    cx:clamp(x+range*.60*dir,35,sc.width-35),cy:y,radius:range*.46};
   if(!e.tech23)Tech23.decorate(e,s.job);
   Tech23.begin(e);
-  if(a.type==='buff'){
+  if(e.special24)Moves24.init(e);
+  else if(a.type==='buff'){
     state().until[id-21]=s.play+a.span;
     stats();float(x,y-130,a.name+'  '+a.span+'秒',a.color,20);save()
   }else if(e.tech23.shape==='chain'){
@@ -147,15 +148,18 @@ const Spell=(()=>{
  function strike(e,m,base){
   if(!m||m.hp<=0)return;
   const bonus=Tech23.eligible(e,m);
-  if(e.tech23.shape==='pull'&&!m.boss&&!m.elite&&!m.dummy){
+  if(!e.special24&&e.tech23.shape==='pull'&&!m.boss&&!m.elite&&!m.dummy){
    const reach=m.limit>0?m.limit:sc.width;
    m.x=clamp(m.x+(e.cx-m.x)*.47,Math.max(38,m.home-reach),Math.min(sc.width-38,m.home+reach))
   }
   if(e.rune)base*=Scroll18.rune(e,m);
   if(e.element==='thunder'&&m.chill>0){base*=1.32;m.chill=0;if(!m.boss)m.stun=0;burst(m.x,m.y-39,'#b2efff',9,170);float(m.x,m.y-125,'碎冰',mint,18)}
-  if(hit(m,base,e.effect,m.x>=e.x?1:-1,false,e.id,bonus?e:null)&&e.rune)Scroll18.benefit(e)
+  const ok=hit(m,base,e.effect,m.x>=e.x?1:-1,false,e.id,bonus?e:null);
+  if(ok&&e.rune)Scroll18.benefit(e);
+  return !!ok
  }
  function pulse(e){
+  if(e.special24)return Moves24.pulse(e);
   if(e.type==='buff')return;
   const {times,shape}=e.tech23;
   while(e.next<times.length&&e.t>=times[e.next]){
@@ -173,6 +177,7 @@ const Spell=(()=>{
   }
  }
  function draw(e){
+  if(e.special24)return Moves24.paint(c,e);
   if(e.type==='arc'||e.type==='frost')Sorcery.draw(c,e);else Flourish.draw(c,e);if(e.id>=25)Crest18.draw(c,e)
  }
  function hud(){

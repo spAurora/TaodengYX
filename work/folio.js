@@ -5,7 +5,6 @@ window.Folio=(()=>{
  const pages=['壹','贰','叁'];
  const elements={ice:'冰',thunder:'雷',fire:'火',wind:'风',light:'光',shadow:'影',earth:'土',water:'水'};
  const effects={slow:'减速',shatter:'破甲',stun:'眩晕',burn:'灼烧',bind:'定身',drain:'汲血',freeze:'冰冻',heal:'回血',pierce:'贯穿',guard:'减伤',focus:'暴击',edge:'超级暴击',spring:'回蓝',haste:'提速',fury:'攻击',blood:'吸血',veil:'闪避'};
- const types={fan:'散击',lunge:'突袭',vortex:'聚敌',frost:'冰脊',arc:'跳雷',sky:'天降',shot:'飞射',nova:'周身',rain:'落阵',dash:'突进',melee:'近击',wave:'气浪',burst:'爆发',summon:'召唤',guard:'护身',buff:'增益',trap:'陷阱',beam:'贯射',orb:'灵珠',heal:'疗伤',line:'直线'};
  const widthText=(str,x,y,w,size,col=paper,align='left',bold=false)=>txt(String(str),x,y,size,col,align,bold,sans,0,w);
  const flip=()=>Spell.flipKey||'E';
  const has=(list,id)=>Number.isInteger(id)&&id>0&&!!list[id];
@@ -70,225 +69,150 @@ window.Folio=(()=>{
      center((h>=30?'招式卷 · ':'卷 ')+pages[i],xx+w/2,y+h/2,h>=30?16:14,on?'#422915':paper,on)
    }
  }
- function detail(a,bar){
-   const x=875,y=111,w=320,locked=!ready(pick),key=bar.indexOf(pick);
-   const col=a.color||sky;
-   box(x,y,w,375,grad(x,y,y+375,'#213b54','#0b1b2e'),'#9d8e72',9);
-   const halo=c.createRadialGradient(x+70,y+64,0,x+70,y+64,70);
-   halo.addColorStop(0,col+'73');halo.addColorStop(1,col+'00');
-   rect(x,y,151,139,halo);
-   c.save();c.translate(x+66,y+63);
-   for(let i=0;i<12;i++){
-     c.rotate(Math.PI/6);
-     line(0,48,0,i%3===2?54:51,col+'97',1.4)
-   }c.restore();
-   paint(c,x+66,y+63,86,a,pick);
-   widthText(a.name,x+127,y+35,181,25,paper,'left',true);
-   const type=types[a.type]||(/[^\x00-\x7F]/.test(a.type)?a.type:'招式');
-   widthText(type+'  ·  '+a.unlock+' 级'+(locked?(pick===29?'秘卷':'解锁'):'已学'),x+128,y+69,178,16,locked?'#ffba91':col);
-   widthText(key<0?'本卷未配置':'已配置到 '+keys()[key]+' 键',x+128,y+96,177,15,key<0?faded:jade);
-   rule(x+20,y+125,w-40,'#597283');
-   const art=Preview21.describe(a);
-   widthText(art.title+'　'+a.tech23.desc,x+18,y+143,w-36,16,paper,'left',true);
-   widthText(art.why,x+18,y+166,w-36,15,jade);
-   const status=effects[a.effect];
-   const tags=[(elements[a.element]||'灵')+'系',status||'直接伤害',a.cd?'冷却 '+short(a.cd)+' 秒':'无冷却'];
-   for(let j=0;j<3;j++){
-     const xx=x+18+j*97;
-     box(xx,y+180,89,25,'#122337',j?'#526475':col,5);
-     widthText(tags[j],xx+44.5,y+192.5,81,14,j?paper:col,'center',true)
-   }
-   const values=[['内力',a.mp],[a.type==='buff'?'持续':'动作',Number.isFinite(a.span)?short(a.span)+' 秒':'—'],['威力',a.mult?Math.round(a.mult*100)+'%':'—'],['范围',a.range||'自身']];
-   for(let j=0;j<4;j++){
-     const xx=x+17+j%2*146,yy=y+213+Math.floor(j/2)*40;
-     box(xx,yy,140,34,'#0d2033','#334a62',5);
-     widthText(values[j][0],xx+9,yy+17,48,15,faded);
-     widthText(values[j][1],xx+130,yy+17,75,16,j===0?sky:amber,'right',true)
-   }
-   const cd=Spell.cool(pick);
-   if(cd>0)center('冷却剩余 '+(Math.ceil(cd*10-1e-6)/10).toFixed(1)+' 秒',x+160,y+310,15,amber);
-   else if(Spell.shared()&&!locked)center('招间等待 '+(Math.ceil(Spell.shared()*10-1e-6)/10).toFixed(1)+' 秒',x+160,y+310,15,amber);
-   else if(!locked&&s.mp<a.mp)center('内力不足　当前 '+Math.floor(s.mp)+' / 需要 '+a.mp,x+160,y+310,15,'#ffac90');
-   else if(locked)widthText(need(pick,a),x+160,y+310,282,15,'#ffa481','center');
-   else if(a.type==='buff')widthText(a.desc,x+160,y+310,282,15,col,'center');
-   else if(a.effect==='freeze')center('可冻住精英，首领只会减速',x+160,y+310,15,col);
-   else if(a.count>1)center('每次施放 '+a.count+' 段',x+160,y+310,15,col);
-   else center('当前内力 '+Math.floor(s.mp)+'　·　消耗 '+a.mp,x+160,y+310,15,muted);
-   btn(x+17,y+330,137,32,'动画预览',()=>Preview21.open(pick),'gold',16);
-   if(pick===29)btn(x+162,y+330,141,32,locked?'查看秘卷':'秘卷 · '+Scroll18.rank(s)+' 重',openScroll,'jade',15);
-   else btn(x+162,y+330,141,32,'C  武学修炼',()=>openPanel('arts'),'jade',15)
+ function open24(id){
+   init(Spell.list());
+   select(Number.isInteger(id)&&id>=1&&id<=29?id:1);
+   if(menu!=='folio')openPanel('folio')
  }
- function card(a,id,bar){
-   const x=83+(id-1)%6*131,y=144+Math.floor((id-1)/6)*87,w=123,h=81;
-   const assigned=bar.indexOf(id),locked=!ready(id),sel=pick===id;
-   const hover=hot(x,y,w,h,()=>select(id)),edge=sel?amber:hover?paper:assigned>=0?'#53b7a4':'#405774';
-   box(x,y,w,h,grad(x,y,y+h,sel?'#78552f':hover?'#3e536f':assigned>=0?'#214f51':'#20334d',sel?'#3f3024':'#0c192b'),edge,6);
-   if(sel||hover)box(x+3,y+3,w-6,h-6,null,sel?'#f7c97089':'#ffe5aa60',4);
-   const xx=x+33,yy=y+29;
-   c.save();if(locked&&!sel)c.globalAlpha=.55;
-   paint(c,xx,yy,47,a,id);c.restore();
-   const label=locked?a.unlock+' 级':assigned>=0?keys()[assigned]:'内力';
-   if(assigned>=0&&!locked)box(x+68,y+9,42,21,'#123239','#59baa6',4);
-   widthText(label,x+89,y+19,53,assigned>=0?15:13,locked?'#efbf9b':assigned>=0?jade:faded,'center',assigned>=0);
-   widthText(locked?'未解锁':assigned>=0?a.mp+' 内力':a.mp+' 点',x+89,y+42,54,13,locked?faded:assigned>=0?jade:sky,'center');
-   widthText(a.name,x+w/2,y+64,w-10,16,sel?amber:locked?'#c0c9d4':paper,'center',sel||assigned>=0)
+ function lock(x,y,scale=1){
+   c.save();c.translate(x,y);c.scale(scale,scale);
+   c.beginPath();c.arc(0,-6,7,Math.PI,Math.PI*2);c.strokeStyle='#8295a6';c.lineWidth=3;c.stroke();
+   box(-11,-6,22,17,'#43586b','#92a6b7',4);
+   ellipse(0,0,2.6,2.6,'#122237');line(0,0,0,5,'#122237',3);c.restore()
  }
- // Five transmission cards share the existing loadout strip. A sealed card
- // is only a preview and can never acquire a place in the saved skill order.
- function mount(x,y,w,h,fill,stroke){
-   c.beginPath();c.moveTo(x+9,y);c.lineTo(x+w-9,y);c.lineTo(x+w,y+9);
-   c.lineTo(x+w,y+h-9);c.lineTo(x+w-9,y+h);c.lineTo(x+9,y+h);
-   c.lineTo(x,y+h-9);c.lineTo(x,y+9);c.closePath();
-   if(fill){c.fillStyle=fill;c.fill()}
-   if(stroke){c.lineWidth=1;c.strokeStyle=stroke;c.stroke()}
+ function stamp(x,y,w,label,active){
+   box(x,y,w,25,active?'#0f453f':'#162738',active?'#488c81':'#405365',5);
+   widthText(label,x+w*.5,y+12.5,w-8,14,active?jade:faded,'center',true)
  }
- function sealed(x,y,color){
-   c.save();c.translate(x,y);
-   const roll=grad(0,-27,29,'#a9987b','#f9e5b0');
-   box(-24,-26,48,52,roll,'#221c32',3);
-   for(let k=-1;k<=1;k++)for(let j=0;j<4;j++)
-     rect(-14+k*12+13,-21+j*10,4+(k+j+4)%3,7,'#83604077');
-   for(let d of [-1,1]){
-     box(-31,d*26-5,62,10,'#5b3240','#241e30',4);rect(-29,d*26-3,58,2,'#b4744e');
-     for(let u of [-1,1])rect(24*u-2,d*26-5,4,10,'#d4a66a')
-   }
-   rect(-24,-4,48,8,'#983833');rect(-24,-2,48,1,'#dd8161');
-   jewel(0,0,17,'#361f34');jewel(0,0,15,color);jewel(0,0,13,'#8d3541');
-   brush('封',0,0,16,paper);
-   c.restore()
+ function gate(id,a){
+   if(id<25)return a.unlock+' 级解锁';
+   if(id===29)return '38 级、完成二转并研读秘卷';
+   return stages[id-25]+' 级，完成'+(id<27?'一转':'二转')
  }
- function schoolCard(a,id,bar){
-   const i=id-25,x=83+i*157,y=151,w=147,h=241,cx=x+w/2;
-   const sel=pick===id,locked=!a||!ready(id),slot=bar.indexOf(id);
-   const hover=hot(x,y,w,h,()=>select(id));
-   const color=a?.color||'#c2ac8c',special=id===29;
-   const edge=sel?amber:hover?paper:locked?'#5b6e83':special?'#ebad63':'#718c9e';
-   c.save();
-   mount(x,y,w,h,grad(x,y,y+h,sel?'#644135':a?'#29425c':'#23344b','#0a1829'),edge);
-   c.clip();
-   const halo=c.createRadialGradient(cx,y+87,1,cx,y+87,105);
-   halo.addColorStop(0,color+(sel?'ac':'76'));halo.addColorStop(1,color+'00');
-   rect(x,y,w,185,halo);
-   // Fine silhouette of mountain ridges below the scroll crest.
-   for(let k=0;k<2;k++){
-     c.beginPath();c.moveTo(x,y+h);
-     for(let n=0;n<=18;n++){
-       const y0=y+119+k*16+12*Math.sin(n*.61+i+1.2*k)+5*Math.cos(n*3+k);
-       c.lineTo(x+n*8.5,y0)
-     }
-     c.lineTo(x+w,y+h);c.fillStyle=k?'#0e1c30a6':'#1a284b62';c.fill()
+ function lockedDetail(a,bar){
+   const key=bar.indexOf(pick);
+   const title=a?.name||stageLabel(pick);
+   widthText(title,1037,148,277,25,paper,'center',true);
+   lock(1037,215,2.1);
+   center(gate(pick,a),1037,276,18,amber,true);
+   center('当前 '+s.level+' 级',1037,308,16,faded);
+   rule(897,339,280,'#41586b');
+   center(key<0?'未解锁，暂不能配键':'本卷 '+keys()[key]+' 键为预留位，解锁后可用',1037,375,16,faded);
+   center(key<0?'可以先看招式动画':'可先换成其他已解锁招式',1037,401,15,faded);
+   if(pick<25)btn(884,433,306,39,'动画预览',()=>Preview21.open(pick),'normal',17);
+   else{
+    btn(884,433,144,39,'动画预览',()=>Preview21.open(pick),'normal',16);
+    const scroll=pick===29&&s.level>=38&&s.lineage?.path;
+    btn(1038,433,152,39,scroll?'查看秘卷':'查看转职条件',scroll?openScroll:()=>openPanel('lineage'),'normal',16)
    }
-   for(let k=0;k<2;k++){
-     const xx=cx+(k?1:-1)*55;
-     line(xx,y+7,xx,y+32,edge,1.4);jewel(xx,y+33,3,edge);
-     line(xx,y+h-32,xx,y+h-6,edge)
+ }
+ function detail(list,bar){
+   const a=list[pick],key=bar.indexOf(pick);
+   box(861,97,353,392,grad(861,97,489,'#1c364b','#0b1b2b'),'#6e8180',10);
+   if(!a||!ready(pick)){lockedDetail(a,bar);return}
+   const buff=a.type==='buff',art=Preview21.describe(a),move=a.special24;
+   paint(c,920,155,74,a,pick);
+   widthText(a.name,977,138,152,23,paper,'left',true);
+   stamp(1132,125,62,key<0?'未配':keys()[key]+' 键',key>=0);
+   widthText((a.school||Tree24.branch(pick))+'  ·  '+ (move?.title||art.title)+'  ·  '+a.unlock+' 级',977,174,211,15,faded);
+   rule(885,205,305,'#566f7d');
+   wrap(move?.desc||a.tech23.desc,883,226,308,17,paper,2);
+   widthText(art.why,883,271,308,16,jade,'left',true);
+   if(buff)widthText(a.desc,883,296,308,15,sky);
+   else if(pick>=25)widthText('师门附效　'+Spell.tip(a),883,296,308,15,sky);
+   else widthText((elements[a.element]||'灵')+'系　'+(effects[a.effect]||'直接伤害')+'　·　范围 '+a.range,883,296,308,15,faded);
+   const stats=[['耗内',a.mp+' 点'],['冷却',short(a.cd)+' 秒'],[buff?'持续':'威力',Mastery20.power(a)]];
+   box(883,314,308,58,'#0a1b2d','#3b5360',6);
+   stats.forEach(([label,n],i)=>{
+    if(i)line(883+i*102,327,883+i*102,360,'#334953');
+    center(label,934+i*102,330,14,faded);
+    center(n,934+i*102,354,17,i===2?amber:paper,true)
+   });
+   const prev=Tree24.parent(pick),bonus=buff?'时长 +8%':'伤害 +8%';
+   if(prev>=1){
+    const linked=Mastery20.linked24(pick);
+    widthText((linked?'已联动　':'修至一重　')+list[prev].name+' → 本招'+bonus,1037,400,310,15,linked?jade:amber,'center',true)
+   }else{
+    const next=list.find(b=>Tree24.parent(b.id)===pick);
+    widthText(next?'本招修至一重，'+next.name+(next.type==='buff'?'时长':'伤害')+' +8%':'本招为分支起点',1037,400,310,15,amber,'center',true)
    }
-   mount(x+4,y+4,w-8,h-8,null,sel?'#ffd896b8':'#d4c99436');
-   widthText(stageLabel(id),cx,y+23,w-30,15,special?amber:sel?paper:faded,'center',true);
-   c.save();c.translate(cx,y+88);
-   for(let k=0;k<16;k++){
-     c.rotate(Math.PI/8);line(0,45,0,k%2?51:55,color+'7a',1.2)
-   }c.restore();
-   if(a){
-     c.save();if(locked)c.globalAlpha=.65;
-     paint(c,cx,y+87,84,a,id);c.restore()
-   }else sealed(cx,y+87,color);
-   widthText(a?.name||['入门第一式','入门第二式','亲传第一式','亲传第二式','秘卷终式'][i],cx,y+151,132,20,sel?amber:a?paper:faded,'center',true);
-   widthText(a?.school||(id<27?'完成一转':'完成二转'),cx,y+178,132,15,a?color:faded,'center');
-   const label=slot>=0?'已配 '+keys()[slot]:!locked?'可配置':s.level<(a?.unlock||stages[i])?stages[i]+' 级':id===29?'待研读':'待转职';
-   box(cx-48,y+199,96,27,locked?'#192c40':slot>=0?'#155349':'#112c43',locked?'#746d6c':slot>=0?'#6ac7aa':color,4);
-   widthText(label,cx,y+212,88,14,locked?'#edc698':jade,'center',true);
-   c.restore()
+   btn(884,433,144,39,'动画预览',()=>Preview21.open(pick),'normal',17);
+   btn(1038,433,152,39,'去修炼',()=>Mastery20.open24(pick),'jade',17)
  }
  function schoolPanel(list,bar){
-   const a=list[pick],primary=list[25]?.school,second=list[27]?.school;
-   const status=primary?primary+'　→　'+(second||'待选二转'):'尚未拜师';
-   txt('①  选择绝招',85,126,18,amber,'left',true);
-   widthText(jobs[s.job]+'  ·  '+s.level+' 级　　'+status,858,126,615,17,jade,'right',true);
-   for(let id=25;id<=29;id++)schoolCard(list[id],id,bar);
-   box(83,404,778,82,'#0e2236','#577185',7);
-   const about=a?Spell.tip(a):'一转可学两招，二转再添三招。最后一招需研读秘卷。';
-   const chain=a?.chain||Lineage.hint(s);
-   widthText(a?'附效':'获取',102,427,47,16,amber,'left',true);
-   widthText(about,157,427,523,16,paper);
-   widthText(a?'连招':'考校',102,462,47,16,amber,'left',true);
-   widthText(chain,157,462,523,16,jade);
-   btn(698,411,152,30,'流派考校',()=>openPanel('lineage'),'normal',15);
-   btn(698,448,152,30,'研读秘卷',openScroll,'jade',15)
- }
- function preview(id){
-   const x=875,y=111,level=stages[id-25],tier=id<27?1:2;
-   box(x,y,320,375,grad(x,y,y+375,'#304059','#101b2d'),'#9d8e72',9);
-   sealed(x+61,y+57,amber);
-   txt(stageLabel(id),x+116,y+41,24,paper,'left',true);
-   txt(level+' 级　·　'+(tier===1?'一转':'二转')+(id===29?'和秘卷':''),x+116,y+78,16,amber);
-   rule(x+21,y+108,277,'#597283');
-   const rows=[
-     ['一转入门','12 级起完成实战考校',!!s.tier],
-     ['二转亲传','28 级起选择本门流派',!!s.lineage?.path],
-     ['秘卷终式','38 级后研读本门秘卷',false]
-   ];
-   for(let i=0;i<3;i++){
-     const yy=y+135+i*64;
-     const on=i===(id===29?2:tier-1),done=rows[i][2];
-     if(i<2)line(x+34,yy+7,x+34,yy+57,'#55667d',2);
-     jewel(x+34,yy,7,done?jade:on?amber:'#597183');
-     widthText(rows[i][0],x+55,yy,224,17,on?amber:done?jade:paper,'left',true);
-     widthText(done?'已完成':rows[i][1],x+55,yy+25,225,15,faded)
+   const sect=list[25]?.school,path=list[27]?.school;
+   box(63,130,780,359,'#102236','#405767',8);
+   txt('一转  ·  '+(sect||'尚未拜师'),93,166,19,sect?amber:faded,'left',true);
+   txt('二转  ·  '+(path||'尚未分派'),395,166,19,path?amber:faded,'left',true);
+   rule(93,190,259,'#856e52');rule(395,190,423,'#856e52');
+   for(let i=0;i<5;i++){
+    const id=25+i,a=list[id],x=154+i*150,y=264,ok=!!a&&ready(id),on=pick===id;
+    const over=hot(x-66,y-56,132,169,()=>select(id));
+    const col=on?amber:over?paper:ok?'#69969b':'#435467';
+    if(i>0){
+     const lit=ok&&Mastery20.linked24(id),link=lit?jade:'#576776';
+     line(x-99,y,x-53,y,link,2);line(x-60,y-5,x-53,y,link,2);line(x-60,y+5,x-53,y,link,2);
+     if(lit)center('+8%',x-77,y-18,14,jade,true)
+    }
+    box(x-48,y-48,96,96,on?'#523b2a':'#132a3b',col,12);
+    if(ok)paint(c,x,y,78,a,id);else lock(x,y,1.67);
+    const k=bar.indexOf(id);
+    widthText(ok?a.name:stages[i]+' 级',x,y+75,135,18,ok?(on?amber:paper):faded,'center',true);
+    widthText(ok?(k<0?'待配置':keys()[k]+' 键'):id===29?'二转 · 秘卷':id>=27?'完成二转':'完成一转',x,y+102,132,15,ok&&k>=0?jade:faded,'center')
    }
-   btn(x+17,y+327,137,36,'动画预览',()=>Preview21.open(id),'gold',16);
-   btn(x+162,y+327,141,36,id===29?'查看秘卷':'查看流派考校',id===29?openScroll:()=>openPanel('lineage'),'jade',16)
+   line(87,390,820,390,'#3b5569');
+   const chosen=list[pick],known=chosen&&ready(pick);
+   widthText(known?'推荐连招':'晋阶路径',89,421,112,16,amber,'left',true);
+   widthText(known?chosen.chain:'12 级一转　→　28 级二转　→　38 级研读秘卷',89,456,553,16,paper);
+   btn(672,403,150,32,'转职考校',()=>openPanel('lineage'),'normal',15);
+   btn(672,445,150,32,'师门秘卷',openScroll,'normal',15)
  }
- function panel(){
-   const list=Spell.list(),bar=Spell.bar(),active=Spell.page();
-   init(list);c.save();
-   plate(52,30,1176,635);
-   brush('自由配招',84,70,36,amber,'left');
-   const n=list.slice(1,25).filter(a=>ready(a.id)).length;
-   btn(254,52,129,36,'基础招式',()=>select(basePick),schoolMode?'normal':'gold',17);
-   btn(392,52,139,36,'师门绝招',()=>select(schoolPick),schoolMode?'gold':'normal',17);
-   const learned=schoolMode?list.slice(25).filter(a=>ready(a.id)).length:n;
-   widthText('已学 '+learned+' / '+(schoolMode?5:24)+' 招',650,70,198,17,jade,'center');
-   tabStrip(772,52,115,36);btn(1156,52,41,35,'×',closeMenu,'normal',24);
-   rule(83,99,1111);
-   if(schoolMode)schoolPanel(list,bar);
-   else{
-     txt('①  选择招式',85,123,18,amber,'left',true);
-     txt('主动间隔 0.5 秒　·　同按 J 穿插普攻　·　心法点按',858,123,15,faded,'right');
-     for(let id=1;id<=24;id++)card(list[id],id,bar)
-   }
-   if(list[pick])detail(list[pick],bar);else preview(pick);
-   rule(83,501,1111);txt('②  选择快捷键',85,524,18,amber,'left',true);
-   const locked=!list[pick]||!ready(pick);
-   widthText('卷'+pages[active]+'　·　'+(list[pick]?.name||stageLabel(pick))+(locked?' 尚未解锁':'　→　点击下方任一格'),1194,524,740,16,locked?'#ffb58c':jade,'right',true);
+ function assignments(list,bar){
+   const a=list[pick],can=!!a&&ready(pick),current=bar.indexOf(pick);
+   txt('②  点键位配招',66,525,20,amber,'left',true);
+   tabStrip(230,508,93,34);
+   let advice=can?(a.name+'　→　点下方键位'+(current<0?'放入':'交换位置')):'该招尚未解锁，请先选其他招式';
    for(let i=0;i<8;i++){
-     const id=bar[i],a=has(list,id)?list[id]:null;
-     const x=83+i*140,y=545,w=132,h=77;
-     const on=id===pick,hover=hot(x,y,w,h,()=>bind(i));
-     box(x,y,w,h,grad(x,y,y+h,on?'#856438':hover?'#387176':'#27425a','#0a1b2f'),hover?paper:on?amber:'#647d91',6);
-     if(a)paint(c,x+32,y+38,49,a,id);
-     else{
-       box(x+10,y+16,44,44,'#0a1828','#61758a',5);
-       center('＋',x+32,y+38,26,jade)
-     }
-     box(x+71,y+11,42,23,'#0c1b2b',on?amber:'#789694',4);
-     widthText(keys()[i],x+92,y+23,38,16,amber,'center',true);
-     widthText(a?a.name:'空位',x+92,y+53,72,15,on?amber:a?paper:faded,'center',true);
-     if(a&&!ready(id)){
-       box(x+9,y+20,46,36,'#07192bca',null,5);
-       widthText(s.level<a.unlock?a.unlock+'级':'未解锁',x+32,y+38,42,15,amber,'center',true)
-     }
+    const id=bar[i],item=list[id],active=!!item&&ready(id),chosen=active&&pick===id;
+    const x=63+i*145,y=555,w=136,h=73;
+    const hover=hot(x,y,w,h,()=>bind(i));
+    const edge=hover&&can?paper:chosen?amber:active?'#658894':'#384959';
+    if(hover&&can){
+     if(i===current)advice=a.name+' 已在 '+keys()[i]+' 键';
+     else if(current>=0)advice=keys()[current]+' 与 '+keys()[i]+' 键交换位置';
+     else advice=a.name+' → '+keys()[i]+' 键'+(active?'，替换'+item.name:'，替换预留位')
+    }
+    box(x,y,w,h,chosen?'#533d2a':active?'#1a3548':'#101f30',edge,6);
+    if(active)paint(c,x+33,y+37,46,item,id);else lock(x+33,y+37,1.2);
+    box(x+69,y+10,43,24,'#0b1825',active?'#ad9060':'#425366',4);
+    center(keys()[i],x+90,y+22,16,active?amber:faded,true);
+    widthText(active?item.name:(item?.unlock??stages[id-25])+'级预留',x+90,y+51,79,15,active?paper:faded,'center',active)
    }
-   const hint=notice&&t<until?notice:'本卷内重复配置会交换位置　·　J 键固定普攻　·　战斗中按 '+flip()+' 切卷';
-   widthText(hint,86,642,752,16,notice&&t<until?jade:faded);
-   btn(854,627,152,32,'重置本卷',()=>confirmAction('恢复本卷的八招初始配置？另外两卷会保留。',()=>{
+   widthText(notice&&t<until?notice:advice,725,525,372,16,can?jade:faded,'center');
+   btn(929,507,130,36,'重置本卷',()=>confirmAction('恢复本卷的初始配置？其余两卷会保留。',()=>{
      Spell.resetBar();menu='folio';note('本卷已恢复初始配置')
    }),'normal',16);
-   btn(1017,627,178,32,'完成配招',closeMenu,'gold',17);
+   btn(1069,507,145,36,'完成配招',closeMenu,'gold',17)
+ }
+ function panel(){
+   const list=Spell.list(),bar=Spell.bar();
+   init(list);c.save();
+   plate(31,15,1216,639);
+   brush('自由配招',61,55,33,amber,'left');
+   btn(236,36,136,39,'本门招式',()=>select(basePick),schoolMode?'normal':'gold',18);
+   btn(382,36,136,39,'师门绝招',()=>select(schoolPick),schoolMode?'gold':'normal',18);
+   txt('J 固定普攻　·　战斗按 E 切卷　·　心法点按',1150,55,16,faded,'right');
+   btn(1172,36,42,39,'×',closeMenu,'normal',25);
+   rule(63,87,1151);
+   txt('①  选招式',66,110,20,amber,'left',true);
+   const n=list.filter(a=>a.id>0&&(a.id>=25)===schoolMode&&ready(a.id)).length;
+   widthText('可用 '+n+' / '+(schoolMode?5:24),187,110,114,16,paper);
+   widthText(!schoolMode&&s.level===1?'1 级可用三招攻击、一招心法　·　灰锁到级开启':'沿线修至一重，下一招伤害或心法时长 +8%',840,110,520,15,faded,'right');
+   if(schoolMode)schoolPanel(list,bar);
+   else Tree24.draw(63,126,780,363,pick,select);
+   assignments(list,bar);detail(list,bar);
    c.restore()
  }
- // Draw at 2x resolution once per class and tint. Scale down again in the
- // battle bar so matching skills retain their signature silhouette.
  function paint(ctx,x,y,size,a,id){
    if(id<4){Arts.icon(ctx,x,y,size,s.job,id);return}
    // Keep the action bar independent of offscreen textures, including after display resets.
@@ -511,5 +435,5 @@ window.Folio=(()=>{
  function icon(ctx,x,y,size,id){
    const a=Spell.list()[id];if(a)paint(ctx,x,y,size,a,id)
  }
- return {panel,hud,icon,school,paint}
+ return {panel,hud,icon,school,paint,open24}
 })();
