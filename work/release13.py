@@ -1,0 +1,90 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import base64
+P=Path(__file__).parent
+O=P.parent/'outputs'
+with sync_playwright() as pw:
+ b=pw.chromium.launch(channel='msedge',headless=True,args=['--mute-audio'])
+ page=b.new_page(viewport={'width':1280,'height':720},offline=True)
+ errors=[]
+ page.on('pageerror',lambda err:errors.append(str(err)))
+ page.goto((O/'桃灯夜行.html').as_uri())
+ page.wait_for_function("typeof t!=='undefined'&&t>0")
+ ev=page.evaluate
+ ev("window.requestAnimationFrame=()=>{}")
+ page.wait_for_timeout(130)
+ def shot(name,snip=''):
+  data=ev("()=>{"+snip+";fog=0;notices=[];render();return canvas.toDataURL('image/jpeg',.94).split(',')[1]}")
+  (P/(name+'.jpg')).write_bytes(base64.b64decode(data))
+  print(name,ev('[menu,sc.zone,sc.room,sc.width,p.x,validHero(s)]'),errors,flush=True)
+  assert ev('validHero(s)') and not errors
+ def press(key,expected=''):
+  page.keyboard.press(key)
+  assert ev('menu')==expected,(key,ev('menu'))
+ ev("slotData=[]")
+ press('Enter')
+ assert ev("screen==='title'")
+ ev("refresh();begin(0)")
+ press('Escape')
+ assert ev("sc.room===4")
+ ev("World.goto(0,0,0,'left')")
+ press('ArrowUp')
+ assert ev("sc.room===0&&p.jumpBuffer>0")
+ ev("p.x=120")
+ press('ArrowUp')
+ assert ev("sc.room===4")
+ ev("s.clear=48;s.side.fill(2);s.intros=Object.fromEntries(BOOK.map((_,i)=>[i,1]));village(0);s.level=20;stats();s.hp=st.hp;s.mp=st.mp;for(let z=0;z<6;z++)for(let j=0;j<14-z;j++)Market.kill(s,{}, {zone:z,room:0});s.market.route=2;s.market.pick=1;")
+ press('3','market')
+ shot('market13')
+ press('Escape')
+ press('q','journal')
+ shot('quest13')
+ ev("clicks.find(h=>h.x===851&&h.y===554).fn()")
+ shot('visit13')
+ assert ev("p.x===After.x(0)&&!!After.near()")
+ press('f','talk')
+ press('Enter','talk');press('Enter')
+ assert ev("After.done(s,0)")
+ press('q','journal')
+ ev("render();clicks.find(h=>h.x===680&&h.y===554).fn()")
+ shot('pairs13')
+ ev("clicks.find(h=>h.x===388&&h.y===462).fn();render();clicks.find(h=>h.x===872&&h.y===462).fn()")
+ assert ev('s.pairs.taken[0]===3')
+ press('Escape','journal')
+ ev("render();clicks.find(h=>h.x===525&&h.y===554).fn();primary()")
+ for x in (1650,1000,2200,1000,1650):
+  ev('p.x='+str(x))
+  press('f','talk');press('Enter')
+ shot('river13','p.x=1828;p.fx=1766;p.fy=538;sc.cam=1390')
+ for x in (2090,2200,2310):
+  ev('p.x='+str(x))
+  press('f','talk');press('Enter')
+ assert ev('s.bowl.done&&validHero(s)')
+ ev('village(0)')
+
+ press('4','feast')
+ shot('calendar13')
+ shot('night13','clicks.find(h=>h.x===575&&h.y===561).fn()')
+ press('f','talk')
+ press('Escape')
+ assert ev('sc.room===4&&!s.feast.runs[0].route')
+ press('f','talk')
+ ev('dialog.altFn();primary();if(menu)back()')
+ shot('lantern13','p.x=552;p.fx=488;sc.cam=160;p.ifr=0')
+ assert ev("()=>{const m=sc.mobs[0],hp=m.hp;hit(m,3,'none',1);if(m.hp!==hp)return false;hit(m,3,'none',1);return m.hp<hp&&s.feast.runs[0].blocked}")
+ ev("p.x=Math.round(sc.width*.113)")
+ press('f','talk')
+ press('Enter')
+ press('f','talk')
+ press('Enter')
+ assert ev("!!s.feast.runs[0].marks")
+ press('5','bamboo')
+ shot('bamboomap13')
+ shot('bamboo13','clicks.find(h=>h.x===866&&h.y===573).fn();p.x=1020;sc.cam=468;p.y=438;p.fx=942;p.fy=418;p.ifr=0')
+ assert ev("sc.room===10")
+ assert ev("()=>{enter(0,9);sc.down=1;sc.mobs=[];s.hp=1;sc.trap=40;for(let j=0;j<900;j++)updatePatrol(.01);return sc.wave===2&&sc.mobs.length===1&&s.hp===1+st.hp*.25}")
+ assert not errors,errors
+ print('PASS loading, Esc, gates, after, market UI, shadow, bamboo, second boss uniqueness')
+ b.close()
+
+

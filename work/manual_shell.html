@@ -1,0 +1,115 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>桃灯夜行 2.0 · 攻略研究与单机设计手册</title>
+<style>
+:root{--jade:#15554e;--ink:#263833;--red:#994024;--bg:#fcf8ed;--line:#ddcfb8}
+*{box-sizing:border-box}html{scroll-padding-top:22px}body{margin:0;background:var(--bg);font:16px/1.92 "Microsoft YaHei","PingFang SC",sans-serif;color:var(--ink)}
+aside{position:fixed;width:285px;background:linear-gradient(160deg,#153f41,#10262e);color:#e9e2d3;height:100vh;padding:28px 19px 20px;overflow:auto;scrollbar-width:thin}
+.brand{font:600 30px "KaiTi",serif;letter-spacing:6px;color:#f2d495;padding-left:8px}.small{font-size:12px;letter-spacing:2px;color:#b2c9c5;padding-left:8px;margin-top:4px}
+input{height:39px;padding:5px 12px;background:#0c2428;border:1px solid #708c80;color:#fff;width:100%;font:inherit;font-size:14px;border-radius:6px;margin:21px 0 10px}input::placeholder{color:#a4bdb4}
+aside a{display:flex;gap:9px;line-height:1.6;padding:9px 8px;font-size:14px;color:#d6e2d8;text-decoration:none;border-bottom:1px solid #a1c3b019}
+i{color:#c9a269;font:13px/1.8 Georgia,serif}aside a.active,aside a:hover{background:#ffffff11;color:#ffdc93}button{border:1px solid #7c998c;background:none;color:#f4dfb5;border-radius:6px;padding:8px 14px;cursor:pointer;margin:16px 5px 0;font:inherit;font-size:13px}
+main{max-width:1500px;padding:0 clamp(22px,5.3vw,92px) 130px;margin-left:285px}
+section{border-bottom:1px solid var(--line);padding:44px 0 62px;overflow-wrap:anywhere}section a{color:#146a61;text-decoration:underline;text-decoration-color:#94b6a8;text-underline-offset:4px}
+header{margin-top:0;border-bottom:1px solid var(--line);padding:52px 0 38px}header em{display:inline-block;background:var(--red);color:#fff6db;font-style:normal;padding:4px 12px;border-radius:3px;font-size:13px;letter-spacing:3px}
+h1,h2,h3,summary{line-height:1.48}h1,h2{font-family:"STKaiti","KaiTi",serif;color:#123d3d}h1{font-size:clamp(36px,4.3vw,72px);margin:18px 0 8px}h2{font-size:clamp(30px,3.2vw,44px);margin:6px 0 21px}h3{margin:36px 0 10px;font-size:21px;color:var(--jade);border-left:4px solid #af783d;padding-left:15px}
+header p{font-size:16px;letter-spacing:1px;color:#687165;margin:6px 0 0}.lead{font-size:20px;line-height:1.9}
+.cat{color:var(--red);font-weight:bold;letter-spacing:3px;font-size:13px}p{margin:15px 0}li{margin-bottom:8px}code{font:14px/1.8 Consolas,monospace;background:#ece8d8;padding:1px 4px}
+.numbers{display:flex;flex-wrap:wrap;justify-content:space-around;padding:15px 4px;border:solid var(--line);border-width:1px 0;color:#726550;margin-top:25px}.numbers span{display:flex;align-items:center;gap:10px;padding:4px}.numbers b{font:38px Georgia;color:var(--red)}
+figure{margin:29px 0}img{width:100%;display:block;border:1px solid #bfab82;border-radius:6px;cursor:zoom-in}figcaption{font-size:14px;color:#63746c;text-align:center;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.8;overflow-wrap:normal;text-align:left;font-variant-numeric:tabular-nums;margin:18px 0}th,td{padding:11px 13px;vertical-align:top;border:1px solid var(--line)}thead th{background:#1d504c;color:#f8edcc;font-weight:500;white-space:nowrap}tbody th,td:first-child{font-weight:600;color:#5f3f2a}tbody tr:nth-child(even){background:#f4efdf}tbody tr:hover{background:#f5e5bd}
+th,td{min-width:64px}td:first-child{min-width:100px}td a{word-break:normal}details{border:1px solid var(--line);border-radius:6px;margin:9px 0;padding:11px 16px;background:#fffdf6}summary{font-weight:600;color:var(--jade);cursor:pointer;padding:4px 0}.scroll{overflow:auto}dialog{border:0;background:#091e26;padding:10px;max-width:98vw;max-height:98vh;cursor:zoom-out}dialog img{max-height:94vh;width:auto;max-width:95vw;cursor:zoom-out;object-fit:contain}dialog::backdrop{background:#08141ce6}
+[hidden]{display:none!important}#zero{margin-top:30px}
+aside{display:flex;flex-direction:column}aside nav{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#799e89 #133737}
+aside input{flex-shrink:0}aside nav a:nth-child(-n+12) i{color:#ffe29d}aside nav a:nth-child(12){border-bottom-color:#7e977f}
+aside footer{display:flex}aside footer button{flex:1;margin:13px 4px 0}
+kbd{display:inline-block;font:600 .93em/1.3 Consolas,monospace;border:1px solid #a18a69;border-bottom-width:2px;background:#fffbec;color:#75411d;border-radius:5px;padding:.08em .42em}
+.quick{display:flex;gap:8px 22px;flex-wrap:wrap;margin-top:20px}.quick a{font-weight:bold;color:#15554e;font-size:15px;text-decoration:none;border-bottom:1px solid #bd9f66}
+audio{width:min(100%,480px)}#moves h4,#school18 h4{font:700 24px/1.6 "STKaiti","KaiTi",serif;color:#934420;margin:26px 0 0}
+#moves td:last-child,#school18 td:last-child{min-width:175px}#moves td:nth-child(4){min-width:95px}
+#school18 td:nth-child(3){min-width:95px}#school18 td:nth-child(5){min-width:100px}
+#school18 table td:nth-child(7){min-width:105px}#school18 .scroll:first-of-type td:last-child{min-width:72px}
+#start18 td:first-child{white-space:nowrap}#start18 kbd{white-space:nowrap}
+.routePick{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;padding:15px 17px;background:#e8efe4;border-block:1px solid #bccfbe;margin-top:18px}
+.routePick label{font-size:16px;color:#16483e;font-weight:bold}.routePick select{max-width:100%;font:inherit;font-size:16px;padding:7px 9px;color:#1b4b41;background:#fffbf1;border:1px solid #749281;border-radius:4px}
+.routePick button{background:#184c43;border-color:#184c43;color:#fff8df;margin:0;font-size:14px;padding:4px 14px}
+.routePick output{flex-basis:100%;font-size:15px;color:#445d50}.routePick output:empty{display:none}
+@media print{.routePick,.quick{display:none}#school18 td:first-child,#moves td:last-child,#school18 td:last-child{white-space:normal}}
+@media(max-width:980px){aside nav{flex-shrink:0}aside footer button{margin:9px 4px 0;padding:4px}.quick{gap:7px 15px}}
+@media(max-width:980px){aside{position:relative;width:auto;height:auto;padding:18px}main{margin-left:0;padding:0 18px 70px}nav{max-height:198px;overflow:auto;display:grid;grid-template-columns:1fr 1fr}header{padding:26px 0}aside a{font-size:13px}.numbers b{font-size:29px}section{padding:28px 0}td,th{padding:7px 9px}}
+@media print{aside,dialog,button{display:none}main{margin:0;padding:0}body{background:white;font-size:11pt}section{page-break-before:always;padding-top:10pt}header{padding:16pt}h2,h3{page-break-after:avoid}tr,figure{break-inside:avoid}th,td{font-size:9pt;padding:4px;min-width:0!important}table{min-width:0!important}thead th{background:#eee;color:black;white-space:normal}.scroll{overflow:visible}section a{color:inherit}body{print-color-adjust:exact}}
+
+.notice20,.archive20{color:var(--red);border-left:3px solid var(--red);padding:5px 14px;background:#f9ebdb}
+.archive20{color:#775d4b;font-size:14px}
+.compare20{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(248px,100%),1fr));gap:10px 20px;background:#e8f0e7;padding:12px 22px 20px;border-top:3px solid var(--jade)}
+.compare20 h4,.compare20 .wide{grid-column:1/-1;margin:0}
+.compare20 label:not(.wide){display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.compare20 input[type=checkbox]{width:1.1em;height:1.1em;vertical-align:middle;accent-color:var(--jade)}
+.compare20 input[type=number]{color:var(--jade);font:inherit;border:1px solid #97af9d;background:white;padding:0 8px;width:7em;border-radius:4px}
+.compare20 output{background:var(--jade);color:white;padding:5px 12px;border-radius:4px}
+nav a:nth-child(13){margin-top:1em;border-top:2px solid #ac9666}
+nav a:nth-child(n+13):not(.active){color:#c1cfc9}
+</style></head><body>
+<aside><div class="brand">桃灯夜行</div><div class="small">万象重铸　 /　游历与开发</div>
+<input type="search" placeholder="检索全文，试试「器魂印」" aria-label="按关键词筛选章节" id="query"><nav>@@TOC@@</nav>
+<footer><button id="clear">显示全部</button><button id="print">打印手册</button></footer></aside>
+<main><header><em>万象重铸版 2.0</em><h1>攻略研究与单机设计手册</h1><p>《灵游记》《搞鬼 Online》《귀혼》资料考察　 /　《桃灯夜行》玩法与实现</p><p>@@N@@ 章　·　@@COUNT@@ 个外部链接，部分原页访问受限　·　可离线阅读</p>
+<p class="notice20"><strong>2.0 须新建角色</strong>　旧档请在原版继续游玩。</p>
+<div class="quick"><a href="#start20">操作速查</a><a href="#satchel20">对比装备</a><a href="#mastery20">武学修习</a><a href="#farm20">连猎</a><a href="#looter20">自动分解</a><a href="#realm20">异界</a><a href="#studyGear20">换装试算</a><a href="#studyPath20">台韩流派</a></div></header>
+<div hidden id="zero">没有找到相关章节，换一个短些的词试试。</div>@@CHAPTERS@@</main>
+<dialog><img alt="放大查看插图"></dialog>
+<script>
+const sections=Array.from(document.querySelectorAll('section')),links=Array.from(document.querySelectorAll('nav a')),search=document.getElementById('query');
+const matchers=sections.map(s=>s.textContent.toLowerCase());
+const route=document.getElementById('route18'),readout=document.getElementById('routeCount18');
+const routeRows=Array.from(document.querySelectorAll('#school18 table')).find(table=>table.tHead.textContent.includes('推荐起手')).tBodies[0].rows;
+const branches=Array.from(routeRows, row=>Array.from(row.cells,cell=>cell.textContent.trim()));
+const moveGroups=Array.from(document.querySelectorAll('#school18 h4'),head=>({head,table:head.nextElementSibling}));
+for(const {head,table} of moveGroups){
+ const group=document.createElement('optgroup');group.label=head.textContent;
+ const names=new Set(Array.from(table.querySelectorAll('tbody td:first-child'),cell=>cell.textContent.trim()));
+ for(const [first,second] of branches)if(names.has(second))group.append(new Option(first+' → '+second,second));
+ route.append(group);
+}
+function showRoute(name=''){
+ route.value=name;
+ const entry=branches.find(b=>b[1]===name);
+ for(const [i,row] of Array.from(routeRows).entries())row.hidden=!!entry&&branches[i]!==entry;
+ for(const {head,table} of moveGroups){
+  let visible=0;
+  for(const row of table.querySelectorAll('tbody tr')){
+   row.hidden=!!entry&&!entry.slice(0,2).includes(row.cells[0].textContent.trim());
+   if(!row.hidden)visible++;
+  }
+  head.hidden=table.hidden=!visible;
+ }
+ readout.textContent=entry?'当前显示一转 2 式、二转 3 式。推荐连招基础消耗 '+entry[3]+' 内力。':'';
+}
+route.onchange=()=>showRoute(route.value);
+document.getElementById('reset18').onclick=()=>showRoute();
+route.parentElement.hidden=false;
+function filter(){const q=search.value.trim().toLowerCase();let n=0;
+ if(route.value)showRoute();
+ sections.forEach((s,i)=>{const hit=!q||matchers[i].includes(q);s.hidden=links[i].hidden=!hit;if(hit)n++});
+ document.getElementById('zero').hidden=n>0;
+ if(q&&n)sections.find(s=>!s.hidden).scrollIntoView();else scrollTo(0,0);
+}
+search.oninput=filter;document.getElementById('clear').onclick=()=>{search.value='';filter()};
+document.getElementById('print').onclick=()=>{search.value='';filter();document.querySelectorAll('details').forEach(s=>s.open=true);window.print()};
+document.querySelectorAll('main a[href^="#"]').forEach(a=>a.onclick=()=>{if(search.value){search.value='';filter()}});
+document.querySelectorAll('section a[href^="http"]').forEach(a=>{a.target='_blank';a.rel='noreferrer noopener'});
+document.querySelectorAll('section > table').forEach(el=>{const b=document.createElement('div');b.className='scroll';el.before(b);b.append(el)});
+function where(){let n=sections.findLastIndex(s=>!s.hidden&&s.getBoundingClientRect().top<180);links.forEach((a,i)=>a.classList.toggle('active',n===i))}onscroll=where;where();
+const zoom=document.querySelector('dialog');document.querySelectorAll('section img').forEach(im=>im.onclick=()=>{zoom.querySelector('img').src=im.src;zoom.showModal()});zoom.onclick=()=>zoom.close();
+{
+ const box=document.getElementById('compare20'),result=document.getElementById('result20');
+ function compareGear(){
+   const inputs=[...box.querySelectorAll('input[type=number]')];
+   if(inputs.some(el=>!el.validity.valid)){result.textContent='请输入至少 1 点攻击，暴击填写 0 到 96 的百分数。';return}
+   const [aa,ac,ba,bc]=inputs.map(el=>el.valueAsNumber);
+   const p=document.getElementById('edge20').checked?.45:.16;
+   const gain=((1-p)*1.78+p*2.85-1)/100;
+   const a=aa*(1+gain*ac),b=ba*(1+gain*bc),delta=(b/a-1)*100;
+   result.textContent='甲 '+a.toFixed(2)+'　乙 '+b.toFixed(2)+'　·　'+(Math.abs(delta)<.005?'两套接近相同':'乙比甲'+(delta>0?'高 ':'低 ')+Math.abs(delta).toFixed(2)+'%');
+ }
+ box.addEventListener('input',compareGear);compareGear();
+}
+</script></body></html>

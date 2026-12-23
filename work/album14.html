@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN" data-player="album">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>桃灯夜行 · 原声集</title>
+<style>
+:root{color-scheme:dark;--ink:#07191e;--teal:#a1e0d4;--gold:#ffe3aa;--fine:#b9d4cc;--rule:#95c7ba30;--kai:"STXingkai","KaiTi","STKaiti",serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#16454b,transparent 72%),var(--ink);color:#fff1d8;font:16px "Microsoft YaHei",sans-serif;min-height:100vh;padding:clamp(12px,3vw,44px)}
+main{max-width:1130px;margin:auto;border:1px solid #c6aa706b;background:#0b2228;box-shadow:0 24px 90px #020e13b3}
+header{position:relative;background:linear-gradient(90deg,#051820ba,transparent 65%),linear-gradient(0deg,#091f25d9,transparent 28%),url("/*ART9*/") center 34%/cover;height:clamp(240px,26vw,360px);padding:clamp(20px,4.1vw,55px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-shadow:0 2px 14px #000}
+header::after{content:"";position:absolute;inset:8px;pointer-events:none;border:1px solid #e6c9904d}
+h1{font:clamp(41px,6vw,78px)/1.2 var(--kai);margin:0;color:var(--gold);letter-spacing:.05em;display:flex;align-items:center}
+em{background:#ad3c2d;color:#fff4db;font:normal clamp(13px,1.4vw,18px) "KaiTi",serif;writing-mode:vertical-rl;padding:7px 4px;border:1px solid #eeae88;margin-left:12px;letter-spacing:.12em;text-shadow:none}
+header p{margin:16px 0 0 4px;color:#d3eee2;letter-spacing:.2em;font:clamp(14px,1.5vw,19px) "KaiTi",serif}header p::before{content:"";display:inline-block;vertical-align:middle;width:42px;border-top:1px solid #f2cb83;margin-right:14px}
+button{font:inherit;cursor:pointer;background:none;color:inherit;border:0}button:focus-visible,input:focus-visible{outline:2px solid #ffdb85;outline-offset:2px}
+.player{display:grid;grid-template-columns:minmax(160px,1fr) minmax(240px,1.3fr) minmax(160px,.85fr);align-items:center;gap:clamp(20px,4vw,56px);padding:22px 4.6%;background:#103038;border-block:1px solid #bbca9940}
+small{color:var(--teal);font-size:13px;letter-spacing:.06em}#name{font:clamp(25px,2.6vw,33px) var(--kai);display:block;margin-top:7px;color:var(--gold)}
+.buttons,.progress,.volume{display:flex;align-items:center;justify-content:center;gap:14px}.buttons button{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:var(--fine)}.buttons button:hover{background:#fff2}
+#play{background:var(--gold);color:#173136;height:47px;width:47px;box-shadow:0 0 22px #dab46922}#play:hover{background:#fff1cd}
+svg{width:20px;height:20px;fill:currentColor;display:block}
+.progress{margin-top:9px;font:12px Consolas,monospace;letter-spacing:1px;color:var(--fine);gap:9px}
+meter{display:none}#bar{height:3px;flex:1;background:#477175;overflow:hidden}#fill{background:#ffe0a1;display:block;height:100%;width:0}
+.volume{font-size:13px;color:var(--fine);gap:9px;white-space:nowrap;justify-content:flex-end}
+.volume input{min-width:54px;max-width:126px;width:48%;accent-color:#a9dfcb;cursor:pointer}.volume output{font-variant-numeric:tabular-nums;min-width:37px}
+nav{display:grid;grid-template-columns:1fr 1fr;column-gap:4%;padding:14px 3.5% 21px;background:linear-gradient(#0d272e,#0a2127)}
+nav button{display:grid;align-items:center;grid-template-columns:30px 1fr auto 44px;gap:9px;text-align:left;min-height:48px;border-bottom:1px solid var(--rule);padding:7px 12px}
+nav button:hover{background:#b8ffe00c}
+nav button[aria-current=true]{background:linear-gradient(90deg,#bfd19f24,#5aa89d12);color:var(--gold);box-shadow:inset 2px 0 #f3cc85}
+nav b{font-weight:500;letter-spacing:.03em}nav span,nav time{font:14px Consolas,monospace;color:#90b5ad}nav time{text-align:right}
+nav small{font-size:13px;color:#96b8b2}nav [aria-current=true] span,nav [aria-current=true] small{color:var(--gold)}
+footer{padding:0 4.6% 20px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#94aaa8;font-size:13px}
+@media(min-width:841px){nav{grid-template-rows:repeat(8,auto);grid-auto-flow:column}}
+@media(max-width:840px){nav{grid-template-columns:1fr}.player{grid-template-columns:1fr 1fr;gap:14px}.volume{grid-column:1/3;justify-content:center}.volume input{max-width:none;width:56%}body{padding:0}header{background-position:61% 32%}header p{letter-spacing:0}header p:before{display:none}}
+@media(max-width:450px){nav button{padding-inline:8px;gap:5px;grid-template-columns:23px 1fr auto 35px}nav small{font-size:12px;letter-spacing:0}nav b{font-size:15px}.buttons{gap:2px}#name{font-size:23px}.progress{font-size:11px}header{height:208px}}
+#mixes{display:flex;flex-wrap:wrap;gap:6px;padding:12px 4% 0;align-items:center;font-size:14px;color:#a6cac0}#mixes button{border:1px solid #486262;border-radius:5px;font-size:14px;padding:5px 13px}#mixes button[aria-pressed=true]{background:#a8ddca;color:#0c2c2d}
+</style>
+</head>
+<body>
+<main>
+<header><h1>桃灯夜行<em>原声集</em></h1><p>十六首曲子，一路灯火。</p></header>
+<section class="player" aria-label="播放器">
+<div aria-live="polite"><small id="status"></small><strong id="name"></strong></div>
+<div><div class="buttons">
+<button id="prev" aria-label="上一首" title="上一首"><svg viewBox="0 0 24 24"><path d="M5 4h2v16H5zm14 0L8 12l11 8Z"/></svg></button>
+<button id="play" aria-label="播放"></button>
+<button id="next" aria-label="下一首" title="下一首"><svg viewBox="0 0 24 24"><path d="M17 4h2v16h-2zM5 4l11 8-11 8Z"/></svg></button>
+</div><div class="progress"><time id="passed">0:00</time><div id="bar"><i id="fill"></i></div><time id="total"></time></div></div>
+<label class="volume">音量<input type="range" id="volume" min="0" max="100" step="1"><output id="percent" for="volume"></output></label>
+</section>
+<div id="mixes"><span>十二地编配</span><button data-r="0">原曲</button><button data-r="12">云路</button><button data-r="13">地宫</button><button data-r="14">副本</button><span>点击变奏可从桃花津起听</span></div>
+<nav id="songs"  aria-label="原声曲目"></nav>
+<footer><span>点选曲目试听，空格键播放或暂停。</span><span id="hint">单曲循环　·　离线演奏</span></footer>
+</main>
+<script src="score.js"></script>
+<script>
+(()=>{
+ 'use strict';
+ const el=k=>document.getElementById(k);
+ const order=[14,12,0,1,2,3,4,5,6,7,8,9,10,11,13,15];
+ const clock=v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0');
+ const state={title:false,zone:0,room:0,menu:'score',on:false,local:false};
+ let pos=0,started=false,style=0;
+ const duration=()=>Score.tracks[order[pos]].seconds/({12:.934,13:.885,14:1.096}[state.room]||1);
+ for(const b of document.querySelectorAll('[data-r]'))b.onclick=()=>{style=+b.dataset.r;choose(order[pos]>11?2:pos)};
+ const player=el('play'),val=el('volume'),list=el('songs');
+ val.value=Score.volume;el('percent').textContent=val.value+'%';
+ function refresh(){
+   const m=Score.tracks[order[pos]];
+   el('status').textContent=(state.on?'演奏中':started?'已暂停':'待播放')+'　·　'+m.area;
+   el('name').textContent=m.name;
+   el('total').textContent=clock(duration());
+   for(const b of document.querySelectorAll('[data-r]'))b.setAttribute('aria-pressed',+b.dataset.r===state.room);
+   player.title=state.on?'暂停':'播放';player.setAttribute('aria-label',player.title);
+   player.innerHTML='<svg viewBox="0 0 24 24"><path d="'+(state.on?'M5 4h5v16H5zm9 0h5v16h-5z':'M6 3l15 9-15 9Z')+'"/></svg>';
+   [...list.children].forEach((button,i)=>{
+     button.setAttribute('aria-current',String(i===pos));
+     button.firstChild.textContent=i===pos&&state.on?'▶':String(i+1).padStart(2,'0');
+   });
+ }
+ function choose(i){
+   pos=(i+order.length)%order.length;
+   state.on=started=true;
+   Score.setEnabled(true);Score.unlock();
+   state.zone=order[pos];state.room=state.zone<12?style:0;Score.preview(state.room?null:order[pos]);Score.update(state);refresh();
+ }
+ function toggle(){
+   if(!started)return choose(pos);
+   state.on=!state.on;
+   if(state.on)Score.unlock();
+   Score.update(state);refresh();
+ }
+ for(const [i,id] of order.entries()){
+   const m=Score.tracks[id],b=document.createElement('button');
+   b.innerHTML='<span></span><b>'+m.name+'</b><small>'+m.area+'</small><time>'+clock(m.seconds)+'</time>';
+   b.onclick=()=>choose(i);list.append(b);
+ }
+ el('prev').onclick=()=>choose(pos-1);el('next').onclick=()=>choose(pos+1);player.onclick=toggle;
+ val.oninput=()=>{Score.setVolume(+val.value);el('percent').textContent=val.value+'%'};
+ window.addEventListener('keydown',e=>{
+   if(e.code==='Space'&&!e.repeat&&e.target!==val){e.preventDefault();toggle()}
+ });
+ window.addEventListener('blur',()=>{if(state.on)toggle()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.on)toggle()});
+ function loop(){
+   Score.update(state);
+   let t=Score.elapsed,d=duration();
+   el('passed').textContent=clock(Math.min(t,d));
+   el('fill').style.width=(100*Math.min(t/d,1))+'%';
+   requestAnimationFrame(loop);
+ }
+ refresh();loop();
+})();
+</script>
+</body></html>

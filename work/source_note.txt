@@ -1,0 +1,81 @@
+桃灯夜行 2.0 · 万象重铸版  /  开发资料
+
+直接玩请打开主目录的「桃灯夜行.html」，不需要解压源码。
+若要自行修改，把本压缩包内容解压到空目录，保持 work 子目录结构。运行 python work/build.py 会在同级 outputs 内生成完整单文件游戏，覆盖该生成位置上同名的 HTML。仅需 Python 3 标准库，不依赖服务器或外部资源。
+2.0 使用独立的角色存储空间。禁止把旧版角色文件当作新版示例。测试应使用隔离浏览器上下文或临时数据目录。需要原角色时，使用原版程序和原版存档。
+
+hub20.js 负责万象导航与大容量狐囊的本地存储。satchel20.js 管行囊和三套配装，sigil20.js 管器魂印，looter20.js 管自动拾取、分解、暂存与找回。mastery20.js 管武学修习，farm20.js 管连猎，realm20.js 管异界试炼，costume20.js 管人物装备外观与试衣镜，dojo20.js 管演武场。
+先运行 python -X utf8 work/build.py，再运行 python -X utf8 work/manual.py 生成手册、图谱和配图。手册构建另需 Node.js。update20.py 把各系统的 2.0 说明、截图和 study20.md 的三章考察置于旧资料之前。运行 python -X utf8 work/checkdocs.py 用本机 Edge 与 Python Playwright 离线验证目录、搜索、配图、试听、试算与招式表。
+qa_entry20.py 使用固定随机种子、4 级初装和战斗循环测试四职业首地踏灯，不施加免伤或伤害覆盖。qa_realm20.py 使用高攻与免伤，覆盖全部区域难度组合的路径和事件。qa_hub20.py 测试万象录、演武、重修、5000 件积压存读和跨栏导入。qa_costume20.py 与 qa_sigil20.py 加 --bundled 读取成品。
+
+以下是 1.x 历史开发记录。原测试使用当时的存档格式、按键和界面，新版测试请查 qa_*20.py。
+
+Node.js 可选。node work/sim.cjs 0,1,2,3 48 73 simple 会在内存中模拟四职业主线。node work/worldtest.cjs 可验证双向路网、任务、宝箱、灯谜、存读档与强化。node work/patroltest.cjs 和 node work/towertest.cjs 分别测试夜巡与百鬼楼。模拟不使用玩家存档。图形、声音和用户输入在此测试中由模拟接口替代。
+
+1.8 秘卷寻珍版
+school.js 为八个一转流派和十六个二转分支提供 64 招师门绝招。school18.md 记录每一招、推荐连招及台韩资料。scroll18.js 管终式研习、附加效果和新入口。folio.js、spell.js 管基础招式和师门分页、三卷配招和战斗判定。每职业 25 招基础武学，沿当前路线再学最多 5 式，单角色上限为 30 招，全职业合计 164 招。
+
+forage.js 记录材料掉落和追踪，bounty18.js 管悬赏，forge18.js 管铸魂，storage18.js 管仓库与器拓。wish18.js 管祈签、签匣和夜巡回礼。display18.js 与独立窗口程序协作调整渲染和窗口大小。crest18.js 和 chime18.js 负责师门特效与声音。
+
+装备分级图标见 icon18.md，武器及服饰绘制见 weapon18.md 和 raiment18.md。gallery18.js 负责百器谱的「观器」页。对照图采用每五级一档的最高一级样品。祈签寻宝参考巴哈姆特早期玩家占卜攻略中卡片影响掉落的记载，本作另行设计愿力、定向部位和签匣。
+https://forum.gamer.com.tw/G2.php?bsn=9753&sn=250
+
+运行 python -X utf8 work/qa_school18.py，以 Node 加载招式数据和师门追击，检查 64 招、16 组连招与专精。生成游戏后运行 python -X utf8 work/qa_folio18.py 检查实际配招与命中。旧版测试保留历史界面和按键假设，测试新增系统时看对应的 18 版脚本。
+
+运行 python -X utf8 work/manual.py 时，update18.py 在旧章前加入秘卷、悬赏、祈签及画面设置等章节。手册直接内嵌 chime18.wav 和 resonance17.wav，不依赖网络。保留同名截图和说明文件，音效与插图只供手册使用。运行 python -X utf8 work/checkdocs.py 检查离线手册、两段音频、全部招式表、链接与图谱。
+
+1.7 四门百式版
+codex17.js 为四职业各 25 招，前四式从 skills.js 读取。spell.js 管三卷八键、心法、范围和命中，folio.js 绘制配招页和快捷栏，lineage.js 管转职考校及专精。armory.js 管常规装备与任务珍品。footholds.js 增补中低层踏板。sorcery.js 绘制冰脊和跳电，flourish.js 绘制其余新增招式，resonance.js 合成起手、命中和暴击音效。impact.js 负责「煞」「杀」浮字和打赢后按 F 查看战果。职业资料及数值区分见 moves17.md。双重暴击概率与倍率由本作设定。
+
+先生成游戏，再运行 python -X utf8 work/qa_spell17.py 和 python -X utf8 work/qa_victory17.py 检查配招、出招与留场操作。qa_armory17.py、qa_lineage17.py、qa_footholds17.py 和 qa_resonance17.py 分别检查百器谱、转职、高台和招式音效。浏览器测试需要 Playwright 与本机 Edge。存档使用隔离角色。旧版测试保留对应时期的按键和逻辑，1.7 请按新测试核对 E 换卷、单引号配招、反斜杠百器谱和 Alt 加数字菜单。
+
+运行 python -X utf8 work/manual.py 会按顺序加载 update13.py 至 update18.py，重新生成手册。保留 work 目录中的说明、截图及模板文件。手册直接读取 resonance17.wav 内嵌试听。该片段由 qa_resonance17.py --audition 离线生成，已把标准输出的 Base64 解码为 WAV。生成手册本身无需浏览器。运行 python -X utf8 work/checkdocs.py 在 Edge 离线环境检查目录与链接、配招表、旧键位、检索与图像放大。
+
+资料出处
+台服官方百科的道士和追击手页可对照范围法术、穿透和陷阱。
+https://gowiki.digeam.com/%E9%81%93%E5%A3%AB/
+https://gowiki.digeam.com/%E8%BF%BD%E6%93%8A%E6%89%8B/
+韩服 Mgame 电脑端官网与周年活动页记录职业定位、限时强化和替换武功。站点可能跳转活动页。
+https://hon.mgame.com/
+https://hon.mgame.com/event/2026/21year_event/
+
+1.6 三峰巡猎版
+fells.js 负责新增高台、索道、三层巡猎、经验碑和战报。craft.js 是扎彩匠制作与灯光，regalia.js 是织纹和套装。theatre.js 绘制独立舞台，overlord.js 负责十二名守擂首领，raid.js 负责机关、普通与夜战。原声集运行时直接使用内联的 score.js。
+运行 python -X utf8 work/qa_balance16.py --packaged --seeds 5 --mode both --progress 回放 480 次副本战斗。汇总见 work/balance-end16.txt。qa_steps16.py 逐段检查新增踏板和索道，qa_steps15.py 复测下方路线。qa_chase16.py 从菜单进入首张猎区，用初始角色真实跑跳刷怪。qa_fells16.py 使用加速击杀验证每张地图的奖励与读档，并刷新插图。qa_regalia16.py、qa_craft16.py 验证套装和花灯。qa_sound16.py 另需 numpy，可加 --source outputs/桃灯原声集.html 检查成品。
+开发资料只包含本作自有程序、美术和随附运行组件。观察图、对比图及实战数据均来自本作离线版本。
+
+1.5 云梯秘境版
+climb.js 生成高台与跳跃岔路，处理门、山灯、相机跟随和存档。perch.js 绘制屋脊、悬枝、云台、晶岩。horizon.js 和 skyline.js 管理街道与秘境的分层远景。raid.js 与 overlord.js 负责机关和首领。hunt.js 负责追猎、保底与兑换，tempering.js 负责镶嵌、合成与洗炼。
+先用 python work/build.py 生成游戏，再运行 python work/qa_steps15.py 测试每条跳跃路线、python work/qa_ascent15.py 测试带怪攀登。qa_climb15.py 走传送门、读档、检查快捷键与窄台突进，qa_raid15.py 测十二折并按正常伤害试打首折，qa_farm15.py 模拟重复掉落与拾取，qa_score15.py --full 在内存渲染乐曲。均使用临时浏览器目录，需 Python Playwright 和本机 Edge 或 Chrome。
+随附 .md 文件记录玩法及实现。生成手册请保留所有 .jpg 截图和原声集模板。运行 python work/checkdocs.py 和 python work/endcheck14.py 检查离线页面，打包后运行 python work/verify13.py 比对归档与重建文件。部分脚本沿用早期版本文件名，内容已更新。
+
+独立窗口
+在 Windows x64 使用 PowerShell 7 执行 work/compile.ps1，即可在生成 HTML 的位置构建独立窗口。用 -QA 参数可构建使用隔离存档的自动测试程序。可选的 keycheck.py 需要 Python Playwright 及本机 Edge 和 Chrome。
+组件目录 wv2 中的三个 DLL 和许可文件取自 Microsoft.Web.WebView2 1.0.2365.46。程序仅关闭自身 WebView2 控件的浏览器快捷键，不更改系统键盘或浏览器设置。
+https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.2365.46
+https://learn.microsoft.com/en-us/microsoft-edge/webview2/reference/winrt/microsoft_web_webview2_core/corewebview2settings?view=webview2-winrt-1.0.1054.31
+
+程序
+main 管理角色、按键、存档和场景入口，validate 检查存档。battle 负责移动、战斗、掉落和关卡。patrol 负责夜巡，letters 提供家书。lore 与 flavour 存储故事及沿途对白。gear、skills、spirit、souls、honor 和 fishing 分别处理装备、武学、经脉、魂火、称号与垂钓。view、menus 负责界面。hero、mobs、scenery、vfx、talisman 和 haunt 用 Canvas 绘制角色、地形、妖怪和特效。sound 与 wind 用 Web Audio 生成非音乐音效和环境声。
+
+原画
+原画使用内置 imagegen 工具生成，未调用第三方模型或外部图片。十张原图位于 work/art0.png 至 work/art9.png，生成用的完整提示词记录在 work/prompts.txt。
+art9 用于标题，art1 用于角色页。art0、art2、art3、art4 分别含三个区域的日间全景，art5 至 art8 对应四组夜景。每张全景图按高度三等分。游戏使用视口裁切与独立绘制的近景平台、人物和交互物。游戏文件内已嵌入图像。
+
+玩法资料
+早期横版网游常见的轻功、打怪后收集魂魄、钓鱼等玩法参考新浪游戏 2007 年的《灵游记》游戏特色介绍。
+https://games.sina.com.cn/o/z/lyj/2007-09-26/1723268407.shtml
+参考了本机艺术图册的静态画面，试听了当地音乐与动作音效片段。本游戏没有使用原客户端程序、角色素材、地图文件、音轨或音效。
+
+
+换装与远航版 1.4
+bowl.js 河中门，pairs.js 双人委托，market.js 集市，feast.js 灯历，bamboo.js 竹道，after.js 旧物回访，hudart.js 分层雷达和快捷栏，vista.js 野外中景和支撑结构。
+world.js 管理地图形状、门与存档。roads.js 是原创分支故事，ghostroad.js 画专属近景，shrine.js 管理谜桌。journey.js 管理舆图和雷达，city.js 画城镇。vessel.js 管理封印物与强化结算，gear.js 管理行囊与铁铺。player.js 只使用本次运行选择的本地音频。
+构建游戏只需 Python 标准库。额外运行 python work/manual.py 会调用 Node 读取本包表格和数据，生成研究手册、图谱及随附截图。执行 work/compile.ps1 编译 EXE 后可用 python work/package.py 打包。开发资料内的截图用于文档，未放进主游戏。手册中的运营资料、玩家记录与本作原创数值分开标明。本地测试使用模拟状态和临时浏览器目录。命令均在解压后的根目录执行。
+
+1.4 离线复核
+haul.js 处理战利品、装备分解、狐囊和灵印。wardrobe.js 与 hero.js 负责搭配和绘制，landmarks.js、city.js、mobs.js 分别负责地标、城镇与动作。矿洞、同舟会、异闻和音乐分别在 mine.js、guild.js、traces.js、score.js。extras.js 处理渡口、图鉴演示和配乐页面。
+游戏更新后运行 python work/manual.py 可重新生成手册、光效图谱、百妖图鉴和原声集。qa_haul14.py、qa_port14.py、qa_gear14.py、qa_guild14.py、qa_traces14.py、qa_sound14.py 在离线浏览器中测试各系统，部分脚本会在 work 内生成或更新演示图。所有测试使用临时角色。原有测试中的 qa_sound13.py 仅适合旧双声道上下文，已用 qa_sound14.py 替代。
+旧系统复核
+在根目录执行 python work/release13.py 可复查新按键、Q 委托、河中门、灯历、借影挡招与竹栈入口，重新生成文档插图。脚本使用临时浏览器和模拟进度，不读取真实角色。其他脚本包括 qa_visit13.py、qa_market13.py、qa_sound14.py、qa_strike13.py。全部需要 Python Playwright 和本机 Edge，音效复核可用 --browser both 加测 Chrome。图片在同一时刻的粒子、天气和战斗数字可能不同。文档中的 bridge12.jpg 与 town12.jpg 取自本作上个版本。
+

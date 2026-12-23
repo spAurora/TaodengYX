@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>桃灯夜行 · 十二境妖物图鉴</title>
+<style>
+*{box-sizing:border-box}
+:root{--gold:#edca89;--mint:#a7efdc;--ink:#0a1823;--rim:#927957;--text:#faf0d9;--book:KaiTi,STKaiti,"Microsoft YaHei",serif}
+body{color:var(--text);margin:0;background:radial-gradient(ellipse at 50% 20%,#274554,#142931 45%,#091923 81%);font-family:"Microsoft YaHei",sans-serif;min-height:100vh;display:grid;align-content:center;padding:15px 3vw 18px}
+main{width:min(1450px,94vw,calc(255vh - 745px));min-width:min(930px,94vw);margin:auto}
+button{touch-action:manipulation;cursor:pointer;background:none;color:inherit;font:inherit;border:0;padding:0;white-space:nowrap;transition:color .18s,background .18s,box-shadow .18s,transform .18s;outline-offset:3px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--mint)}
+button:hover{color:#fff0bb;background-color:#ffdf9a16}
+button:active{transform:translateY(1px)}
+header,aside,.actions,.progress,.utilities,.brand,.ticker{display:flex;align-items:center}
+header{justify-content:space-between;gap:12px;margin:0 3px 14px}
+.brand{gap:15px}
+.stamp{display:grid;grid-template-columns:1fr 1fr;background:#ae4635;color:#ffdfad;border:1px solid #e48a65;outline:1px solid #a8533a;outline-offset:2px;padding:2px;font:bold 19px/1 var(--book);border-radius:2px;transform:rotate(-3deg)}
+h1{font:bold clamp(26px,2.4vw,39px)/1.1 var(--book);letter-spacing:.09em;color:#ffe4b0;margin:0}
+.count{font-size:14px;color:#b2c8cd;letter-spacing:.11em;padding-left:15px;border-left:1px solid #658484}
+.count b{color:#ffde98;font:20px Georgia,serif;letter-spacing:0}
+.utilities{gap:8px}
+.utilities button,.minor{color:#e1d1ae;border:1px solid #95826077;padding:8px 13px;border-radius:5px;font-size:14px}
+button[aria-pressed=true]{color:#ffe7ae;background:#9754384d;box-shadow:inset 0 0 0 1px #dca960}
+nav{display:grid;grid-template-columns:repeat(12,1fr);border-top:1px solid #b89b67;border-bottom:1px solid #7f694b;position:relative;background:#0b1f2a;padding:0 5px}
+nav button{font-weight:500;font-size:clamp(14px,1.29vw,18px);color:#bed1cf;padding:13px 0;position:relative}
+nav button+button:before{position:absolute;content:"";height:16px;left:0;top:calc(50% - 8px);width:1px;background:#72654e77}
+nav button[aria-current=true]{background:linear-gradient(#e5c98a,#f9d596 20%,#c78a52 96%);color:#412015;font-weight:bold;box-shadow:inset 0 0 0 2px #59382c,inset 0 0 0 3px #f2ce8d}
+nav button[aria-current=true]:after{content:"";position:absolute;z-index:2;bottom:-5px;left:calc(50% - 5px);background:#c88b53;transform:rotate(45deg);width:10px;height:10px}
+.scene{position:relative;isolation:isolate;box-shadow:0 15px 38px #02070b44;overflow:hidden;border:1px solid var(--rim);border-top:0;background:#122636}
+canvas{display:block;width:100%;height:auto}
+.location{position:absolute;top:5.5%;left:14%;right:14%;text-align:center;color:#fff2cf;text-shadow:0 2px 3px #04142b,0 1px 7px #04142b;pointer-events:none}
+h2{font:bold clamp(28px,2.9vw,48px)/1.2 var(--book);margin:0 0 .24em;letter-spacing:.13em}
+h2:before,h2:after{display:inline-block;content:"";width:clamp(36px,7vw,125px);height:1px;background:linear-gradient(90deg,transparent,#ffe3a1);vertical-align:middle;margin:0 18px}
+h2:after{transform:scaleX(-1)}
+#quote{font-size:clamp(13px,1.2vw,18px);letter-spacing:.045em;line-height:1.55;color:#ffebcd}
+#cast{position:absolute;left:0;right:0;bottom:4.3%;display:grid;grid-template-columns:22% 22% 22% 34%;align-items:center}
+#cast button{justify-self:center;min-width:68%;border:1px solid #b59f74;border-radius:5px;padding:6px 9px;color:#f5e5c0;background:#0c202ced;box-shadow:0 3px 8px #030a14aa,inset 0 0 0 2px #0c202c,inset 0 0 0 3px #d8b77b36;font:bold clamp(19px,1.8vw,29px) var(--book);letter-spacing:.07em}
+#cast button:last-child{min-width:59%;color:#ffdc90;background:#3c1c27f2}
+#cast button span{font:13px/1.4 "Microsoft YaHei",sans-serif;color:#89e9d1;vertical-align:middle;display:inline-block;letter-spacing:.09em;border-right:1px solid #967852;padding-right:9px;margin:0 10px 0 0}
+#cast button:last-child span{color:#ff9b7a}
+#cast button:hover,#cast button[aria-pressed=true]{background:#633825;color:#ffe7a1;border-color:#ffe7a1;box-shadow:0 0 14px #fcd97777}
+#cast button[aria-pressed=true] span{color:white}
+#all{position:absolute;right:2.1%;top:5%;background:#071724d9;color:#ffe3ad;z-index:1}
+aside{background:linear-gradient(180deg,#142b36,#0b1e29);gap:18px;flex-wrap:wrap;padding:14px 18px 13px;border:1px solid var(--rim);border-top:0}
+.actions{flex:1;gap:4px;min-width:0}
+.actions button{border-radius:4px;color:#d0dbd8;font-size:clamp(14px,1.1vw,17px);padding:10px 14px;flex:1}
+.actions button[aria-pressed=true]{background:#24545b;color:#c0fff1;box-shadow:inset 0 0 0 1px #7cb8af}
+#play{background:linear-gradient(#ffe2a3,#d29454);color:#3a2517;font-weight:bold;min-width:103px;padding:10px 15px;border-radius:5px;box-shadow:inset 0 0 0 1px #ffe9b1,0 3px 0 #8e5b39;font-size:16px}
+#play:hover{filter:brightness(1.13)}
+#speed{min-width:83px;font:16px/1.1 "Microsoft YaHei",sans-serif}
+.progress{flex:1 0 100%;gap:15px;border-top:1px solid #ddbf7630;padding-top:12px;color:#c5dfdb;font-size:14px}
+.ticker{min-width:155px;gap:9px}
+#signal{display:inline-block;width:7px;height:7px;transform:rotate(45deg);background:var(--mint);box-shadow:0 0 7px #abfde688}
+#timer{color:#f8d99a;font-variant-numeric:tabular-nums;min-width:104px;text-align:right}
+input[type=range]{appearance:none;background:linear-gradient(to right,#fbd189 var(--pct,0%),#46646b var(--pct,0%));flex:1;height:5px;border:0;border-radius:4px;cursor:pointer;min-width:25px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:13px;height:13px;background:#ffe5ad;border:2px solid #be8453;box-shadow:0 0 0 2px #0d212c;transform:rotate(45deg)}
+footer{display:flex;justify-content:space-between;color:#9eb7bc;font-size:13px;margin:11px 0 0;line-height:1.6}
+kbd{font:inherit;color:#e0c794}
+@media(max-width:1000px){
+  .count{display:none}aside{gap:9px;padding:12px}.actions{gap:1px}.actions button{padding:10px 7px}
+  #cast button span{font-size:12px;padding-right:6px;margin-right:6px}
+}
+@media(max-width:800px){
+  nav{grid-template-columns:repeat(6,1fr)}nav button{padding:8px 0}.utilities{gap:5px}.utilities button{padding:7px 8px;font-size:12px}
+  .stamp{font-size:14px}.brand{gap:10px}h1{font-size:22px}
+  aside{justify-content:center}.actions{flex:1 0 100%;order:1}.progress{order:3}#play,#speed{order:2;font-size:14px;padding:8px 10px}
+  #cast button span{display:none}#cast button{font-size:18px;padding:5px}.ticker{min-width:115px}
+  .scene{padding-bottom:58px}#cast{bottom:10px}#cast button{min-width:84%}.location{top:5%}#quote{font-size:12px}
+  h2{font-size:23px}footer span+span{display:none}
+}
+@media(max-width:550px){
+  body{padding-top:12px;align-content:start}header{gap:8px;justify-content:center;flex-wrap:wrap}.utilities{justify-content:center;width:100%}
+  canvas{margin-top:62px}.location{top:9px;left:0;right:0}h2{font-size:21px}#quote{font-size:11px}
+  #cast{grid-template-columns:repeat(4,1fr)}#cast button,#cast button:last-child{padding:7px 2px;font-size:15px;letter-spacing:0;min-width:93%}
+  .actions{display:grid;grid-template-columns:repeat(4,1fr)}.actions button{font-size:13px;padding:8px 5px}#all{top:72px;font-size:11px;padding:5px}
+  .progress{gap:6px;font-size:12px}.ticker{min-width:100px}#timer{min-width:77px}footer{font-size:12px;justify-content:center}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><div class="stamp" aria-label="桃灯夜行"><span>桃</span><span>灯</span><span>夜</span><span>行</span></div><h1>十二境妖物图鉴</h1><div class="count"><b>36</b> 小妖　<b>12</b> 首领</div></div>
+ <div class="utilities"><button id="prev" title="上一境（左箭头）">‹　上一境</button><button id="next" title="下一境（右箭头）">下一境　›</button><button id="elite" aria-pressed="false">精英外观</button></div>
+</header>
+<nav aria-label="选择地区"></nav>
+<div class="scene">
+ <div class="location"><h2 id="place"></h2><div id="quote"></div></div>
+ <button hidden id="all" class="minor">返回同屏</button>
+ <canvas id="stage" width="1440" height="558" aria-label="妖物动作演示"></canvas>
+ <div id="cast" aria-label="选择单独展示的妖物"></div>
+</div>
+<aside>
+ <button id="play" type="button">Ⅱ　暂停</button>
+ <div class="actions" aria-label="动作"></div>
+ <button class="minor" id="speed" title="切换播放速度">1.0 倍</button>
+ <div class="progress">
+  <div class="ticker"><i id="signal"></i><span id="status"></span></div>
+  <input aria-label="动作进度" type="range" min="0" max="10000" value="0" id="seek">
+  <span id="timer"></span>
+ </div>
+</aside>
+<footer><span>点名字可放大单看，再点一次返回同屏。拖动进度条可逐帧查看。</span><span><kbd>空格</kbd> 暂停　 <kbd>← →</kbd> 换境　 <kbd>1 – 4</kbd> 单看　 <kbd>Esc</kbd> 返回</span></footer>
+</main>
+<script src="lore.js"></script>
+<script src="mobs.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s), cvs=$('#stage'), g=cvs.getContext('2d');
+const land=document.createElement('canvas');land.width=1440;land.height=558;
+const c=land.getContext('2d'), {sin,cos,PI}=Math;
+const kinds=[[0,1,10],[1,4,3],[2,0,9],[3,5,9],[4,6,7],[5,3,11],[6,2,8],[7,1,9],[8,6,5],[9,7,0],[10,4,11],[11,8,10]];
+const moves=[[0,2,1,0],[2,4,0,2],[1,3,2,1],[4,0,1,4],[3,1,0,3],[2,1,2,4],[0,0,2,3],[1,2,1,0],[4,0,4,2],[1,4,3,1],[3,0,1,4],[2,1,0,4,3,0]];
+const colors=[
+ ['#132943','#597b9c','#f3ae91','#ffbbad'],['#092431','#348287','#cfebac','#bffa99'],
+ ['#38324a','#a26456','#ffc470','#ffcd65'],['#192747','#407da0','#f6adbc','#fca2cb'],
+ ['#19142f','#5b4c99','#b893ed','#86fff2'],['#0b2141','#27749a','#7be8ed','#e3ffff'],
+ ['#422f49','#ac6447','#ffc478','#fdd381'],['#16294f','#558cbc','#d1f3ff','#f1fbff'],
+ ['#251e35','#803237','#ff824c','#ff9b59'],['#2c3866','#6c91b9','#f1d7ab','#fff3ca'],
+ ['#171739','#434681','#81c6c9','#8dffdc'],['#170e2a','#662745','#db6c58','#ff7559']
+];
+function grad(top,bot,...inks){const h=c.createLinearGradient(0,top,0,bot);inks.forEach((v,i)=>h.addColorStop(i/(inks.length-1),v));return h}
+function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function dot(x,y,w,h,col,ctx=c){ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,PI*2);ctx.fill()}
+function line(path,col,width=1){c.strokeStyle=col;c.lineWidth=width;c.stroke(new Path2D(path))}
+function fill(path,col){c.fillStyle=col;c.fill(new Path2D(path))}
+function halo(ctx,x,y,r,ink){let h=ctx.createRadialGradient(x,y,0,x,y,r);h.addColorStop(0,ink);h.addColorStop(1,ink.slice(0,7)+'00');ctx.fillStyle=h;ctx.fillRect(x-r,y-r,r*2,r*2)}
+function tower(x,y,sz,layers){
+ c.save();c.translate(x,y);c.scale(sz,sz);const ink='#101f32';
+ for(let i=0;i<layers;i++){
+   const k=1-i*.097;c.save();c.scale(k,1);
+   rect(-39,-45,78,45,ink);rect(-45,-17,90,4,'#1d2a3a');
+   for(let j=-3;j<=3;j++)rect(j*10-3,-34,6,12,(i+j)%3===1?'#ffd888':'#d48855');
+   fill('M-79 -53 Q-56 -38 -20 -69 L21 -69 Q56 -39 79 -53 Q61 -34 0 -37 Q-65 -36 -79 -53',ink);
+   line('M-78 -53Q-52 -40 -19 -68 M19 -68Q52 -40 78 -53','#bf9d73',2);
+   rect(-34,-68,68,3,ink);c.restore();c.translate(0,-56)
+ }
+ fill('M-30 -7Q-4 -17 0 -64Q5 -17 30 -7Z',ink);dot(0,-48,4,4,'#e0ac69');c.restore()
+}
+function backdrop(){
+ const [a,b,d,e]=colors[z];let seed=2030+z;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ rect(0,0,1440,380,grad(0,350,a,b,d));c.lineJoin='round';
+ for(let i=0;i<162;i++)dot(rand()*1440,rand()*206,rand()*1.7,1,'#fff3c88f');
+ const moon=266+z%3*395;
+ halo(c,moon,128,190,e+'6f');dot(moon,128,76,76,z===11?'#ff7455':'#ffedbc');
+ dot(moon,128,71,71,z===11?'#fd5543':'#fffae5');
+ for(let i=0;i<90;i++)dot(rand()*1440,rand()*170+70,rand()*160,1+rand()*6,'#ffefc813');
+ for(let layer=0;layer<3;layer++){
+   c.beginPath();c.moveTo(-1,391);let h=0;
+   for(let x=-1;x<1455;x+=6){
+     h=h*.69+(rand()-.5)*14;
+     const offset=z+layer*4;
+     c.lineTo(x,224+layer*46+sin(offset+x*.012)*40+cos(x*.029+offset)*22+sin(x*.071)*7+h)
+   }
+   c.lineTo(1450,385);c.closePath();c.fillStyle=[a+'66',a+'a1','#13283acf'][layer];c.fill()
+ }
+ rect(0,210,1440,175,grad(210,384,d+'00',d+'45'));
+ c.globalAlpha=.82;tower(1300-(z%3)*18,344,.78,4+z%2);tower(108,349,.61,3);c.globalAlpha=1;
+ rect(0,342,1440,78,grad(342,420,b,'#0d2231'));
+ for(let i=0;i<110;i++){const x=rand()*1440;rect(x,342+rand()*59,10+rand()*92,1.5,Math.abs(x-moon)<136?'#ffe7b15b':'#c8fdfd24')}
+ for(const side of [-1,1]){
+   c.save();c.translate(side===1?0:1440,0);c.scale(side,1);
+   fill('M0 0H296Q226 32 150 25Q120 65 68 76Q58 127 0 158Z','#091928');
+   line('M0 82Q80 43 143 18Q206 24 258 5M35 88Q98 68 114 33','#a08461',3);
+   for(let j=0;j<8;j++){
+     c.save();c.translate(rand()*44,412);c.rotate(rand()*.35-.18);
+     rect(-6,-340,10,350,'#0b1c29');
+     for(let y=-320;y<-50;y+=73){
+       rect(-8,y,14,5,'#283742');
+       for(let i=0;i<5;i++){c.save();c.translate(0,y);c.rotate(i*.33-1.2);fill('M0 0Q44 -18 84 16Q33 6 0 0Z','#0b1c29');c.restore()}
+     }
+     c.restore()
+   }c.restore()
+ }
+ rect(0,390,1440,168,grad(390,515,'#38505d','#1a343f','#0b1b26'));
+ rect(0,389,1440,2,'#bea578');rect(0,443,1440,3,'#af9160');rect(0,448,1440,4,'#081720');
+ for(let i=-1;i<16;i++)line('M'+(i*95)+' 391l'+(i-7)*11+' 51','#10242d',2);
+ for(let i=0;i<180;i++)rect(rand()*1440,394+rand()*45,rand()*63,1.3,'#afcede29');
+ rect(0,0,1440,164,grad(0,164,'#08132293','#08132200'));rect(0,451,1440,107,grad(451,558,'#07192744','#071927'));
+ halo(c,720,4,406,'#081323c9');
+}
+function lantern(x,y,dir,t){
+ g.save();g.translate(x,y);g.rotate(dir*sin(t*1.5)*.07);g.fillStyle='#bd8a4f';g.fillRect(-2,0,4,151);g.fillStyle='#d75e36';g.fillRect(-5,120,10,40);
+ halo(g,0,86,80,'#ff97287f');dot(0,86,29,40,'#892823',g);dot(0,86,25,39,'#fa6629',g);dot(0,86,17,39,'#ffc456',g);
+ for(const h of [44,124]){g.fillStyle='#261e29';g.fillRect(-17,h,34,9);g.fillStyle='#ffd488';g.fillRect(-16,h+3,32,2)}
+ g.fillStyle='#923b26';g.font='bold 26px KaiTi,serif';g.textAlign='center';g.fillText(dir===1?'桃':'灯',0,95);g.restore();
+}
+const actions=['连演','待机','行走','蓄力','出手','受击','狂怒'];
+const signs=['落雷','飞火','突进','唤妖','震地'];
+const durations=[13,4,3,2.4,1.8,1.6,3.4];
+const stills=[0,0,.39,.76,.43,.31,.55];
+let z=0,focus=-1,action=0,elapsed=0,loops=0,rate=1,elite=false,paused=false,last=0;
+const play=$('#play'),seek=$('#seek'),all=$('#all'),cast=$('#cast');
+function button(parent,name,fn){const el=document.createElement('button');el.textContent=name;el.onclick=fn;parent.append(el);return el}
+const nav=BOOK.map((r,i)=>button($('nav'),r.name,()=>select(i)));
+const options=actions.map((v,i)=>button($('.actions'),v,()=>setAction(i)));
+function focusOn(n){
+ focus=focus===n?-1:n;all.hidden=focus<0;
+ [...cast.children].forEach((e,i)=>e.setAttribute('aria-pressed',String(focus===i)));
+ update()
+}
+function select(n){
+ z=(n+12)%12;const r=BOOK[z];
+ $('#place').textContent=r.name;$('#quote').textContent='「'+r.quote+'」';
+ nav.forEach((e,i)=>e.setAttribute('aria-current',String(z===i)));
+ cast.replaceChildren();
+ [...r.mobs,r.boss].forEach((name,i)=>{
+   const e=button(cast,name,()=>focusOn(i));
+   const role=document.createElement('span');role.textContent=i===3?'首领':elite?'精英':'小妖';
+   e.prepend(role);e.title='放大查看'+name
+ });
+ cvs.setAttribute('aria-label',r.name+'　'+[...r.mobs,r.boss].join('、'));
+ backdrop();loops=0;focusOn(-1)
+}
+function setAction(n){
+ action=n;elapsed=paused?durations[n]*stills[n]:0;loops=0;
+ options.forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)));update()
+}
+function pause(state){
+ paused=state;play.textContent=paused?'▶　播放':'Ⅱ　暂停';
+ play.setAttribute('aria-label',paused?'播放':'暂停');$('#signal').style.background=paused?'#f4bd79':'#a7efdc';update()
+}
+function pose(){
+ let u=elapsed/durations[action],a=action;
+ if(!a){
+   const phases=[0,1.7,4.2,5.5,6.55,7.55,9.2,10.1,13];
+   const seq=[1,2,3,4,5,2,5,6];
+   let i=0;while(i<7&&elapsed>=phases[i+1])i++;
+   u=(elapsed-phases[i])/(phases[i+1]-phases[i]);a=seq[i]
+ }
+ let atk=0,hit=0;
+ switch(a){
+   case 3:atk=.58*(1-(1-u)**2);break;
+   case 4:atk=u<.33?.58+.08*u/.33:Math.min(1,.66+(u-.33)*.64);break;
+   case 5:hit=u>.16&&u<.61?1-(u-.16)/.45:0;break;
+   case 6:atk=u<.3?0:Math.min(1,(u-.3)/.63);break;
+ }
+ if(atk>=1)atk=0;
+ const pattern=moves[z],mode=pattern[(loops+(a===6?1:0))%pattern.length];
+ return {run:a===2,attack:atk,hurt:hit>0,hurtTm:.105*hit,rage:a===6,mode,a}
+}
+function update(){
+ const state=pose(),style=state.a===3||state.a===4||state.a===6;
+ const d=durations[action],t=elapsed+loops*d;
+ g.drawImage(land,0,0);lantern(118,12,1,t);lantern(1322,12,-1,t);
+ for(let i=0;i<42;i++){
+   let x=(i*673+sin(t*1.7+i)*24+1480-(t*22)%1480)%1480-20,y=(i*149+t*(15+i%9))%385;
+   g.save();g.translate(x,y);g.rotate(i+t*1.6);g.globalAlpha=.47+.27*sin(i+t*2);dot(0,0,1.4+(i%2),i%3?4:2,colors[z][3],g);g.restore()
+ }
+ for(let i=0;i<4;i++){
+   if(focus>=0&&focus!==i)continue;
+   const boss=i===3,solo=focus>=0;
+   const dir=i===0||i===1?1:-1;
+   const x=(solo?720:[158,475,792,1195][i])+(state.run?dir*(sin(t*3.5-1)*15):0),y=426;
+   const k=boss?z:kinds[z][i],strong=!boss&&(elite||state.rage);
+   const m={...state,kind:k,boss,zone:z,elite:strong,dir,phase:.57+i*.91,x,y,ty:y,target:x+dir*450,
+     mode:boss?state.mode:strong?2:i===2?1:5,rage:boss&&state.rage};
+   const size=boss?(solo?1.81:1.61):strong?(solo?4.1:3.09):(solo?4.17:2.91);
+   const r=boss?103:solo?113:73;
+   dot(x,y+1,r*1.15,14,'#08152666',g);dot(x,y+1,r,9,'#050c17a6',g);
+   drawMob(g,x,y,m,t,size);
+ }
+ const tail=focus<0||focus===3?signs[state.mode]:elite||state.rage?'突进':focus===2?'飞火':'近击';
+ $('#status').textContent=actions[state.a]+(style?'  ·  '+tail:'');
+ $('#timer').textContent=elapsed.toFixed(2)+' / '+d.toFixed(1)+' 秒';
+ seek.value=Math.round(10000*elapsed/d);seek.style.setProperty('--pct',100*elapsed/d+'%')
+}
+$('#prev').onclick=()=>select(z-1);$('#next').onclick=()=>select(z+1);
+$('#elite').onclick=e=>{
+ elite=!elite;e.currentTarget.setAttribute('aria-pressed',String(elite));
+ for(let i=0;i<3;i++)cast.children[i].firstChild.textContent=elite?'精英':'小妖';
+ if(focus===3)focusOn(-1);else update()
+};
+all.onclick=()=>focusOn(-1);play.onclick=()=>pause(!paused);
+$('#speed').onclick=e=>{rate=rate===1?.5:rate===.5?.25:1;e.currentTarget.textContent=(rate===1?'1.0':rate)+' 倍'};
+seek.oninput=()=>{elapsed=durations[action]*Number(seek.value)/10000;pause(true)};
+document.addEventListener('keydown',ev=>{
+ if(ev.ctrlKey||ev.altKey||ev.metaKey)return;
+ if(ev.target===seek&&ev.key.startsWith('Arrow'))return;
+ if(ev.key==='ArrowRight')select(z+1);
+ else if(ev.key==='ArrowLeft')select(z-1);
+ else if(ev.code==='Space'){if(!ev.repeat)pause(!paused)}
+ else if(ev.key==='Escape')focusOn(-1);
+ else if(/^[1-4]$/.test(ev.key))focusOn(+ev.key-1);
+ else return;
+ ev.preventDefault()
+});
+function animate(now){
+ const dt=last?Math.min((now-last)/1000,.08):0;last=now;
+ if(!paused){
+   elapsed+=dt*rate;
+   if(elapsed>=durations[action]){elapsed%=durations[action];loops++}
+   update()
+ }
+ requestAnimationFrame(animate)
+}
+select(0);setAction(0);requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

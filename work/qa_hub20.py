@@ -1,0 +1,103 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from base64 import b64decode
+import sys
+P=Path(__file__).parent.resolve()
+with sync_playwright() as pw:
+ b=pw.chromium.launch(channel='msedge',headless=True,args=['--mute-audio'])
+ pg=b.new_page(offline=True,viewport={'width':1280,'height':720})
+ err=[]
+ pg.on('pageerror',lambda e:err.append(str(e)))
+ ev=pg.evaluate
+ def ready():
+  pg.wait_for_function("typeof t!=='undefined'&&t>0")
+  ev("window.requestAnimationFrame=()=>{}")
+  pg.wait_for_timeout(120)
+ def shot(name):
+  if '--image' not in sys.argv:return
+  data=ev("()=>{fog=0;notices=[];render();return canvas.toDataURL('image/jpeg',.96).split(',')[1]}")
+  (P/(name+'.jpg')).write_bytes(b64decode(data))
+ def key(k):pg.keyboard.press(k);ev("render()")
+ def click(x,y):
+  ev('render()')
+  pg.mouse.click(x,y)
+ def check(s):assert ev(s),(s,err,ev("[menu,screen]"))
+ pg.goto((P.parent/'outputs/桃灯夜行.html').as_uri());ready()
+ shot('start20')
+ ev("startPicker(0);begin(1);back();render()")
+ shot('town20')
+ check("validHero(s)&&s.v===2&&!validHero({...s,v:1})&&saveKey(0)==='taodeng.YX.2.hero0'")
+ key("F2")
+ shot('hub20')
+ for j in range(5):
+  click(500+139*j,74)
+  ev("render()")
+  for n in range(9):
+   click(531+n%3*261,200+n//3*154)
+   assert ev('menu')!='hub20',(j,n,err)
+   print(j,n,ev('menu'),flush=True)
+   ev('render()')
+   key("F2")
+ assert not err,err
+ key("F2")
+ key("F8")
+ click(1000,163)
+ check("sc.room===16&&sc.mobs.length===5&&validHero(s)")
+ ev("for(let j=0;j<70;j++)tick(1/60)")
+ check("sc.drill.elapsed===0")
+ pg.keyboard.down('j')
+ ev("for(let j=0;j<1040;j++)tick(1/60); render()")
+ pg.keyboard.up('j')
+ check("s.kills===0&&sc.drill.elapsed===15&&s.dojo20[1].total>0&&validHero(s)")
+ key("F8")
+ click(1000,163)
+ pg.keyboard.down('6')
+ ev("for(let j=0;j<280;j++)tick(1/60)")
+ pg.keyboard.up('6')
+ pg.keyboard.down('k')
+ ev("for(let j=0;j<180;j++)tick(1/60)")
+ pg.keyboard.up('k')
+ pg.keyboard.down('j')
+ ev("for(let j=0;j<610;j++)tick(1/60);render()")
+ pg.keyboard.up('j')
+ check("sc.drill.last&&sc.drill.elapsed===15&&validHero(s)&&s.kills===0&&sc.drill.run.parts[4]>0")
+ key("F8")
+ shot('dojo20')
+ print(ev("sc.drill"))
+ click(480,165);click(625,165);click(824,165);click(987,164)
+ check("sc.drill.k===11&&sc.mobs[0].boss&&sc.mobs[0].hp===2e8")
+ ev("fire(1);for(let j=0;j<1000;j++)tick(1/60);render()")
+ check("s.mp===st.mp&&s.dojo20[11].hits>0&&validHero(s)")
+ ev("village(0);save();goTitle();loadSlot(0);render()")
+ check("sc.room===4&&s.dojo20[1].total>0&&s.dojo20[11].total>0&&validHero(s)")
+ ev("s.level=60;stats();openPanel('artsBase');render()")
+ click(685,225)
+ check("s.arts.r[0]===1")
+ check("""()=>{s.arts.r.fill(0);const old=Spell.list().map(a=>({...a}));s.arts.r.fill(10);const cur=Spell.list();return cur[0].mult>old[0].mult&&cur[4].range>old[4].range&&cur[4].mp<old[4].mp&&cur[21].span>old[21].span&&validHero(s)}""")
+ shot('passives20')
+ ev("s.tier=1;render()")
+ click(945,557)
+ check("menu==='confirm'")
+ key('Enter')
+ check("menu==='artsBase'&&s.tier===1&&s.arts.r.every(v=>v===0)")
+ ev("s.tier=0;back();stats()")
+ check("""()=>{const h=s.looter20.hold;for(let j=0;j<5000;j++)h.push(Gear.roll(34,3));save();const d=Hub20.read(localStorage.getItem(saveKey(0)));return validHero(d)&&JSON.stringify(h)===JSON.stringify(d.looter20.hold)}""")
+ import json
+ print('Stored characters',ev('localStorage.getItem(saveKey(0)).length'))
+ with pg.expect_download() as downloaded:
+  ev('exportSave()')
+ download=downloaded.value
+ blob=download.path().read_bytes()
+ assert json.loads(blob)['edition']==2
+ ev("goTitle();screen='slots';slot=1;render()")
+ pg.set_input_files("#restore",dict(name="legacy.json",mimeType="application/json",buffer=b'{"hero":{"v":1}}'))
+ pg.wait_for_function("notices[0]?.str.includes('1.8')",polling=50,timeout=3000)
+ check("menu===''&&!localStorage.getItem(saveKey(1))")
+ pg.set_input_files("#restore",dict(name="current.json",mimeType="application/json",buffer=blob))
+ pg.wait_for_function("menu==='confirm'",polling=50,timeout=3000)
+ key('Enter')
+ check("s.looter20.hold.length===5000&&slot===1&&validHero(s)")
+ print('PASS independent base reset, old file rejected, 2.0 JSON export and restore into slot 2')
+ assert not err,err
+ print("Hub20 45 links, dojo combat, slots and compact storage passed")
+ b.close()
