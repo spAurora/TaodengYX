@@ -49,7 +49,7 @@ const Deck=(()=>{
   c.restore()
  }
  function shortcuts(start=0,end=8){
-  const items=[['行囊','B','bag'],['武学','C','arts'],['灵狐','V','fox'],['铁铺','U','shop'],['委托','Q','journal'],['图鉴','N','book'],['舆图','M','map'],['菜单','Esc','pause']];
+  const items=[['行囊','B','bag'],['武学','C','arts'],['灵狐','V','fox'],['铁铺','6','shop'],['委托','Q','journal'],['图鉴','N','book'],['舆图','M','map'],['菜单','Esc','pause']];
   for(let j=start;j<end;j++){
    const x=(j<4?14:925)+(j%4)*86,y=621, [label,key,panel]=items[j],selected=hot(x,y,82,81,()=>openPanel(panel));
    box(x,y,82,81,grad(0,y,y+81,selected?'#a66a28':'#43546d','#162137'),selected?'#fff499':'#a9afbd',4);

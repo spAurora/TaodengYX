@@ -56,7 +56,7 @@ TEST = r"""() => {
    check(validHero(old)&&JSON.stringify(old)===raw,'legacy save validation');
    loadSlot(slot,old);render();
    check(!menu&&s.job===j&&s.level===48&&s.gold===150,'legacy load');
-   check(Spell.page()===0&&Spell.bar().join()==='1,2,3,4,5,21,6,7','initial bar');
+   check(Spell.page()===0&&Spell.bar().join()==='1,4,5,21,6,2,7,3','initial bar');
    const all=Spell.list();
    check(all.length===25&&all.every((a,n)=>a.id===n&&a.name&&a.unlock<=s.level&&(n===0||a.cd===0)),'skill catalog');
    legacy.push(jobs[j]);
@@ -167,26 +167,26 @@ def controls(page):
         page.mouse.click(x, y)
 
     js("""()=>{qa.start(1,1);qa.m=qa.arena();
-        qa.check(Spell.list()[Spell.bar()[3]].type==='frost'&&
-        Spell.list()[Spell.bar()[4]].type==='arc'&&
-        Spell.list()[Spell.bar()[5]].type==='buff','first folio ice/lightning/buff');
+        qa.check(Spell.list()[Spell.bar()[1]].type==='frost'&&
+        Spell.list()[Spell.bar()[2]].type==='arc'&&
+        Spell.list()[Spell.bar()[3]].type==='buff','first folio ice/lightning/buff');
     }""")
-    press('6')
+    press('l')
     js('qa.frame(46)')
-    expect("!menu&&qa.m.chill>0&&qa.m.stun>0&&qa.m.hp<qa.m.max", '6 did not freeze elite')
-    press('7')
+    expect("!menu&&qa.m.chill>0&&qa.m.stun>0&&qa.m.hp<qa.m.max", 'L did not freeze elite')
+    press('u')
     js('qa.frame(18)')
-    expect("!menu&&sc.floats.some(v=>v.msg==='碎冰')", '7 did not shatter ice')
+    expect("!menu&&sc.floats.some(v=>v.msg==='碎冰')", 'U did not shatter ice')
     js('qa.frame(62)')
-    press('8')
+    press('i')
     js('qa.frame(3)')
-    expect("!menu&&Spell.has('spring')&&s.spells.until[0]>s.play", '8 did not start mana buff')
+    expect("!menu&&Spell.has('spring')&&s.spells.until[0]>s.play", 'I did not start mana buff')
     js('render()')
     for n in [1, 2, 0]:
         press('e')
         expect(f"!menu&&Spell.page()==={n}", f'E page {n}')
     js('()=>{qa.start(1);qa.arena()}')
-    for i, key in enumerate(['k', 'l', 'i', '6', '7', '8', '9', '0']):
+    for i, key in enumerate(['k', 'l', 'u', 'i', 'o', '7', '8', '9']):
         js('()=>{qa.arena();qa.mp=s.mp}')
         press(key)
         expect(f"!menu&&p.pending===Spell.bar()[{i}]", f'{key} wrong mapping')
@@ -194,25 +194,25 @@ def controls(page):
         expect("!menu&&p.attack>0&&s.mp<qa.mp", f'{key} failed')
     # E must drop held attack keys before changing to another bar.
     js('()=>{qa.arena()}')
-    page.keyboard.down('6')
+    page.keyboard.down('l')
     press('e')
     js('qa.frame(3)')
-    expect("Spell.page()===1&&!p.attack&&!keys.Digit6", 'held key cast after switch')
-    page.keyboard.up('6')
+    expect("Spell.page()===1&&!p.attack&&!keys.KeyL", 'held key cast after switch')
+    page.keyboard.up('l')
     press('e')
     press('e')
     # Hold an attack to repeat, then verify buffs do not drain mana on repeat.
     js('()=>{qa.arena();qa.before=s.mp}')
-    page.keyboard.down('6')
+    page.keyboard.down('l')
     js('qa.frame(128)')
-    page.keyboard.up('6')
+    page.keyboard.up('l')
     expect("qa.before-s.mp>Spell.list()[4].mp", 'hold did not repeat')
     js('()=>{qa.arena()}')
-    page.keyboard.down('8')
+    page.keyboard.down('i')
     js('qa.frame(4)')
     expires = js("s.spells.until[0]")
     js('qa.frame(120)')
-    page.keyboard.up('8')
+    page.keyboard.up('i')
     expect(f"s.spells.until[0]==={expires}", 'holding a buff retriggered it')
 
     press('Quote')
@@ -240,13 +240,13 @@ def controls(page):
     click(940, 652)
     expect("menu==='confirm'", 'reset confirmation')
     click(754, 411)
-    expect("menu==='folio'&&Spell.bar().join()==='1,2,3,4,5,21,6,7'", 'reset current page')
+    expect("menu==='folio'&&Spell.bar().join()==='1,4,5,21,6,2,7,3'", 'reset current page')
     press('Escape')
     click(475, 610)
     expect("!menu&&Spell.page()===1", 'HUD switch')
     click(405, 610)
     js('()=>{qa.m=qa.arena()}')
-    click(591, 661)  # slot 6
+    click(493, 661)  # L
     js('qa.frame(44)')
     expect("qa.m.chill>0&&qa.m.hp<qa.m.max", 'click ice icon')
     press('c')

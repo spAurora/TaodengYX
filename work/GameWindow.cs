@@ -9,9 +9,9 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-[assembly: AssemblyTitle("桃灯夜行 2.4 · 灵脉鸣雷")]
+[assembly: AssemblyTitle("桃灯夜行 2.5 · 并肩守灯")]
 [assembly: AssemblyProduct("桃灯夜行")]
-[assembly: AssemblyVersion("2.4.0.0")]
+[assembly: AssemblyVersion("2.5.0.0")]
 internal static class Launcher {
     internal static readonly string Root = AppDomain.CurrentDomain.BaseDirectory;
     internal static readonly string Lib = Path.Combine(Root, "游戏组件");
@@ -54,7 +54,7 @@ internal sealed partial class GameWindow : Form {
     FormWindowState previous;
     Rectangle prevBounds;
     public GameWindow() {
-        Text="桃灯夜行 2.4 · 灵脉鸣雷";
+        Text="桃灯夜行 2.5 · 并肩守灯";
         BackColor=Color.FromArgb(5,21,28);
         StartPosition=FormStartPosition.CenterScreen;
         var area=Screen.PrimaryScreen.WorkingArea;
@@ -134,7 +134,14 @@ internal sealed partial class GameWindow : Form {
 #endif
         } catch(Exception ex){Launcher.Fail(ex);exiting=true;Close();}
     }
+    [DllImport("user32.dll")] private static extern short GetKeyState(int key);
     protected override async void OnFormClosing(FormClosingEventArgs e) {
+        // WebView forwards Ctrl+W for high jump. Also reject a simultaneous host close for that chord.
+        if(!exiting && e.CloseReason==CloseReason.UserClosing &&
+           (ModifierKeys & (Keys.Control|Keys.Alt))==Keys.Control && GetKeyState((int)Keys.W)<0) {
+            e.Cancel=true;
+            return;
+        }
         if(!exiting && e.CloseReason==CloseReason.UserClosing && game.CoreWebView2!=null) {
             exiting=true;e.Cancel=true;
             try {await Task.WhenAny(game.CoreWebView2.ExecuteScriptAsync("if(typeof save==='function')save()"),Task.Delay(800));}

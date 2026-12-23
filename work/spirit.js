@@ -184,7 +184,7 @@
     if(f>0)box(805,186,293*f,9,f===1?gold:jade,null,5);
     for(let n=1;n<=9;n++){c.fillStyle='#0a283c80';c.fillRect(805+n*29.3,186,1,9);}
     for(let i=0;i<2;i++){
-      box(803,208+i*33,30,26,ink,'#688784',5);text(i?'O':'Z',818,221+i*33,17,gold,'center',true);
+      box(803,208+i*33,30,26,ink,'#688784',5);text(i?'0':'Z',818,221+i*33,17,gold,'center',true);
       text(i?'消耗 100 魂火，释放已选魂术':'吸收附近散落的魂火',843,221+i*33,16,cream);
     }
     for(let i=0;i<3;i++){

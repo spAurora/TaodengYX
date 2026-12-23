@@ -285,7 +285,7 @@ def verify(runtime, channel):
 
         step = 'successful and failed upgrades'
         js('s.gold=5000; s.ore=500')
-        press('u')
+        press('6')
         wait("menu==='shop'")
         click(631, 583)
         check("__qa.events.some(e=>e[0]==='forge'&&e[2])", 'Missing forge impact')

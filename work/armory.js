@@ -162,7 +162,7 @@
   const held=Array.from({length:72},(_,j)=>j).filter(j=>a?.[j]!==1&&done(s,j)).length;
   frame('百器谱','十二级段　·　144 件常规装备　·　72 件任务珍品　·　已领 '+(a?.filter(x=>x===1).length||0)+' / 72');
   ['随身装备','分级图鉴',held?'任务珍品 · 待领 '+held:'任务珍品'].forEach((v,j)=>btn(164+192*j,142,182,44,v,()=>u.tab=j,u.tab===j?'gold':'normal',17));
-  btn(738,142,99,44,'观器',()=>u.tab=3,u.tab===3?'gold':'jade',17);btn(847,142,98,44,'铁铺  U',()=>openPanel('shop'),'normal',17);
+  btn(738,142,99,44,'观器',()=>u.tab=3,u.tab===3?'gold':'jade',17);btn(847,142,98,44,'铁铺  6',()=>openPanel('shop'),'normal',17);
   btn(954,142,158,44,'行囊  B',()=>{if(u.tab===0)Gear.inspect(s,u.item);openPanel('bag')},'jade',17)
  }
  function current(u){

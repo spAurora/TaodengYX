@@ -278,7 +278,7 @@
     text('强化失败时替你保住满器与锻石',651,533,16,muted);
     btn(943,516,161,35,wardPrice+' 铜买一张',()=>buyOne(3),'normal',16);
     text('换器不丢进度，空器也可打怪获得。',497,584,16,cream);
-    btn(842,563,262,44,'前往强化  ·  U',()=>open('shop'),'gold',18);
+    btn(842,563,262,44,'前往强化  ·  6',()=>open('shop'),'gold',18);
     c.restore();
   }
   window.Vessels={power,track,strength,init,valid,hud,feed,loot,panel,equip,buy,quote,upgrade,vessel,names};

@@ -29,12 +29,12 @@
     }else if(k===2){
       const dh=min(st.hp*.07,st.hp-s.hp);s.hp=min(st.hp,s.hp+dh);
       if(dh>=1)gift='气血 +'+Math.round(dh);
-    }else if(k===3){gift=Vessels.feed(s,1);if(gift.includes('已满')){sound('sealed');toast(gift+' · U 强化','#e1bbff')}save();}
+    }else if(k===3){gift=Vessels.feed(s,1);if(gift.includes('已满')){sound('sealed');toast(gift+' · 6 强化','#e1bbff')}save();}
     const msg=[s.soul>old?'魂火 +'+(s.soul-old):'',gift].filter(Boolean).join('  ');
     if(msg)float(p.x,p.y-127-23*(sc.orbBlink%3),msg,hues[k],17);
     sc.orbBlink++;sc.orbFlow=.44;
     burst(p.x,p.y-39,hues[k],7,125);sound('lamp');
-    if(s.soul===100&&old<100)toast('魂火已满　·　按 O 或 '+String.fromCharCode(96)+' 释放「'+names[s.soulType||0]+'」','#ffdb76');
+    if(s.soul===100&&old<100)toast('魂火已满　·　按 0 或 '+String.fromCharCode(96)+' 释放「'+names[s.soulType||0]+'」','#ffdb76');
   }
   function tick(sc,p,s,st,dt,active){
     if(!sc.orbs)init(sc);

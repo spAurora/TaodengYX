@@ -17,7 +17,7 @@ with sync_playwright() as pw:
  k.up('j');k.up('d');k.up('ControlLeft')
  ev('render()')
  print('before',ev('[sc.elapsed,s.kills,s.vessels.full,s.gold,s.ore,s.hp]'),flush=True)
- k.press('u');wait("menu==='shop'");ev("render()")
+ k.press('6');wait("menu==='shop'");ev("render()")
  page.mouse.click(622,590)
  assert ev("s.gear.slots[0].rank===1")
  k.press('Escape')

@@ -244,7 +244,7 @@
    if(a.slots[i].offer)jewel(x+139,152,6,mint)
   }
   btn(817,141,95,49,'行囊  B',()=>openPanel('bag'),'normal',16);
-  btn(918,141,95,49,'铁铺  U',()=>openPanel('shop'),'normal',16);
+  btn(918,141,95,49,'铁铺  6',()=>openPanel('shop'),'normal',16);
   btn(1019,141,94,49,'寻珍  ]',()=>openPanel('hunt'),window.Hunt?'jade':'off',16);
   left(v,b);
   btn(480,205,156,46,'镶嵌合成',()=>v.wash=false,v.wash?'normal':'gold',17);

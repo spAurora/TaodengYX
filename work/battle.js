@@ -152,7 +152,7 @@ function dash(){
 }
 function potion(){
  if(p.potCd>0||sc.delay>0)return;
- if(!s.pots){toast('药已用完，按 U 去药铺');return}
+ if(!s.pots){toast('药已用完，按 6 去铁铺买药');return}
  if(s.hp>=st.hp&&s.mp>=st.mp){toast('气血和内力已满');return}
  s.pots--;s.hp=Math.min(st.hp,s.hp+st.hp*.45);s.mp=Math.min(st.mp,s.mp+st.mp*.25);p.potCd=4;burst(p.x,p.y-45,'#72ff99',14);sound('pot')
 }
@@ -215,16 +215,18 @@ function hit(m,base,effect,dir,dot=false,source=-1,bonus=null){
  if(!dot){
   if(!m.boss&&!m.elite&&!(m.chill>0))m.knock=dir*160;
   p.chainTm=1.65;p.chain++;s.hp=Math.min(st.hp,s.hp+v*st.leech);
-  burst(m.x,m.y-(m.boss?70:36),crit?'#ffbc5b':'#fff7cc',crit?14:6);if(crit){if(enabled)Resonance.critical(superCrit);if(superCrit){shakeIt(2);stopTime=.02}}else sound('hit');
+  m.hurt=true;
+  Strike25.hit(m,s.job,source,effect,crit,superCrit,dir);
+  if(enabled)Resonance.hit25(s.job,source,effect,crit,superCrit,dir);
  }
  if(crit)Impact.mark(m,v,superCrit);
  else{
-  const y=m.y-(m.boss?157:m.elite?113:87),x=m.x+rand(-9,9);
+  const y=m.y-(m.boss?166:m.elite?145:120),x=m.x+rand(-9,9);
   const f=m.lastFloat;
   if(f&&f.t<.18&&f.dot===dot&&f.hits<6){f.msg+=v;f.hits++;f.t=0;f.size=27;f.x=x;f.y=y}
   else{
    if(f&&f.t<.43&&Math.abs(f.y-y)<28)f.y=y-29;
-   m.lastFloat={x,y,msg:v,color:dot?'#ff924b':'#fff9de',size:24,t:0,dot,hits:1};
+   m.lastFloat={x,y,msg:v,dir,color:dot?'#ff924b':'#fff9de',size:24,t:0,dot,hits:1};
    sc.floats.push(m.lastFloat)
   }
  }

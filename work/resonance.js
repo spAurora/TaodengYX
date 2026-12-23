@@ -368,6 +368,131 @@
       build:a=>impactBody(a,type,element,part)
     });
   }
+  // A contact is one cached voice: a short break, a weapon-dependent body,
+  // the material that yielded and (on a critical) a second, delayed accent.
+  function contactBody(a,weapon,surface,grade) {
+    const {band,thud,metal,flecks,bend,glass,shards,current,rand}=material(a);
+    const {raw,rate}=a;
+    const mode=(at,f,span,g,loss=4.7)=>bend(at,span,f,f*.992,g,loss,.00048);
+    function split(at,hz,weight) {
+      // A dry fracture, followed by the flexing face. Roll off quickly above the snap.
+      band(at,.017,hz,hz*.66,1480,weight*.64,.00025);
+      bend(at,.019,hz*1.24,hz*.36,weight*.69,3.9,.00024);
+      band(at+.0012,.031,hz*.49,hz*.28,513,weight*.56,.00052);
+    }
+    const power=1+grade*.09;
+    split(0,[3360,3130,2780,2590,2040][weapon],.94*power);
+    // Separate the bass from the initial scrape so the crest does not mask it.
+    bend(.005,.101,368,116,.58*power,4.8,.0014);
+    switch(weapon) {
+      case 0: // Edge then guard. Short steel modes are intentionally inharmonic.
+        band(0,.142,3950,850,844,.44,.009);
+        mode(.002,2047,.167,.24);mode(.003,3170,.134,.19);
+        mode(.004,1386,.125,.2);
+        band(.007,.099,1040,416,285,.38,.005);
+        mode(.009,534,.083,.27);
+        bend(.012,.069,1320,448,.36);
+        split(.016,2920,.45);
+        band(.021,.127,2380,3540,311,.21,.019);
+        band(.015,.119,4390,1650,1512,.18,.007);
+        break;
+      case 1: // Folded paper tears open, followed by a ceramic chime.
+        band(.001,.052,2990,1520,1280,.48,.002);
+        for(let j=0;j<4;j++)split(.009+j*.005+rand()*.003,1720+rand()*1550,.29-j*.032);
+        glass(.014,1250,.39,.171);
+        bend(.009,.126,892,2310,.22,3.2);
+        band(.023,.128,1420,3710,935,.31,.016);
+        current(.012,.05,.17,true);
+        break;
+      case 2: // Hardwood splinters and an arrow shaft rings down in the target.
+        mode(.002,813,.069,.54);mode(.002,1510,.061,.36);
+        band(.004,.053,1960,511,480,.46,.001);
+        split(.019,3150,.72);
+        bend(.018,.119,433,280,.34);
+        band(.011,.112,3660,1105,1210,.32,.008);
+        flecks(.007,.102,18,.44);
+        break;
+      case 3: // Double palm slap and compact drum body.
+        band(.001,.069,1980,641,1120,.58,.00051);
+        bend(.003,.059,649,257,.49);
+        split(.011,3060,.73);
+        thud(.009,.141,188,.68);
+        band(.016,.092,1230,345,480,.41,.0015);
+        band(.008,.093,3470,690,1310,.29,.008);
+        break;
+      default: // Short, low-priority companion contact.
+        band(.006,.066,1240,418,510,.34,.004);
+        break;
+    }
+    switch(surface) {
+      case 'ice':shards(.006,.081,7,.87,.43);glass(.015,1870,.4,.166);break;
+      case 'plate':metal(.007,.153,1347,.48);split(.022,2360,.56);break;
+      case 'spark':current(.008,.076,.39,false);break;
+      case 'ash':band(.012,.115,1660,447,1180,.47,.003);flecks(.016,.094,17,.34);break;
+      case 'thread':bend(.009,.109,1366,425,.37);mode(.021,1340,.12,.23);break;
+      case 'pierce':band(.003,.089,4100,1608,780,.36,.007);split(.021,2250,.41);break;
+    }
+    if(grade){
+      // A single bright crossing for a critical. The super critical splits a
+      // second time 73 ms later with a lower, longer follow-through.
+      band(.003,.132,3340,690,1270,.47,.012);
+      split(.024,3540,.94);
+      const edge=[2330,1810,1462,920,1220][weapon];
+      mode(.025,edge,.139,.29);mode(.026,edge*1.78,.103,.19);
+      band(.017,.139,2364,441,532,.41,.017);
+      thud(.024,.186,223,.85);
+      flecks(.026,.119,23,.41);
+      if(grade===2){
+        bend(.031,.055,415,1460,.36,1.1,.02);
+        split(.073,3120,1.12);
+        metal(.077,.215,edge*.7,.4);
+        bend(.076,.23,294,74,1.03,4.6);
+        band(.08,.185,2200,285,644,.56,.002);
+        band(.079,.17,4180,772,1012,.28,.013);
+        thud(.091,.244,137,.77);
+        if(surface==='ice'||surface==='plate'||weapon===0)shards(.086,.175,13,.82,.33);
+        else if(weapon===1){
+          current(.082,.103,.48,false);
+          glass(.112,1421,.28,.19);
+        }else if(weapon===2){
+          split(.094,2360,.78);
+          band(.108,.183,1620,306,519,.35,.009);
+          flecks(.086,.138,21,.35);
+        }else{
+          band(.086,.116,1330,310,733,.47,.008);
+          thud(.123,.21,164,.63);
+          split(.122,2480,.44)
+        }
+      }
+    }
+    // Filter only contact buffers. The bell, spell cues and warning retain
+    // their original colour. Keep a broad, short midrange transient.
+    let lp=0,lp2=0,hp=0;
+    const lo=1-Math.exp(-2*Math.PI*6300/rate),dc=1-Math.exp(-2*Math.PI*95/rate);
+    for(let i=0;i<raw.length;i++){
+      lp+=lo*(raw[i]-lp);lp2+=lo*(lp-lp2);hp+=dc*(lp2-hp);
+      raw[i]=(lp2-hp)*.92
+    }
+  }
+  const coatings={freeze:'ice',shatter:'plate',stun:'plate',burn:'ash',bind:'thread',
+    drain:'thread',slow:'thread',pierce:'pierce'};
+  function hit25(job,id,effect,crit,superCrit,dir) {
+    if(!window.SFX?.patch)return;
+    const pet=id<0,weapon=pet?4:clamp(job|0,0,3);
+    const orb=weapon===1&&id===5;
+    const surface=orb?'spark':coatings[effect]||'plain';
+    const grade=superCrit?2:crit?1:0;
+    const side=(dir<0?-1:1)*(grade===2?.29:.16);
+    const weight=pet?.54:orb?.72:id===0?.94:1;
+    window.SFX.patch({
+      slot:['contact','strike','fatal'][grade],
+      key:'contact25/'+weapon+'/'+surface+'/'+grade,
+      shape:[[.221,.247,.063,2],[.316,.29,.098,2],[.414,.328,.169,3]][grade],
+      level:weight,pitch:1+((Math.max(0,id|0)%5)-2)*.011,
+      from:side,to:grade?-side*.7:side*.66,sweep:grade?.089:.049,
+      build:a=>contactBody(a,weapon,surface,grade)
+    });
+  }
   function critical(superCrit=false) {
     if(!window.SFX?.patch)return;
     const big=!!superCrit;
@@ -378,5 +503,5 @@
       build:a=>finish(a,big)
     });
   }
-  window.Resonance={cast,impact,critical,volt};
+  window.Resonance={cast,impact,critical,volt,hit25};
 })();

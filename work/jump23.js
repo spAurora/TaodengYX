@@ -1,14 +1,14 @@
 'use strict';
-// A deliberate Ctrl+↑ press gets one stronger takeoff, never another airborne charge.
+// A deliberate Ctrl+↑ or Ctrl+W press gets one stronger takeoff, never another airborne charge.
 const Jump23=(()=>{
  const taught=new WeakSet();
  function press(k,ctrl){
   if(k==='ControlLeft'||k==='ControlRight'){
-   if(!taught.has(s)){taught.add(s);toast('按住 Ctrl 吸魂　·　再按 ↑ 大跳，空中还能再跳一次','#a2ffe4')}
+   if(!taught.has(s)){taught.add(s);toast('按住 Ctrl 吸魂　·　再按 W 或 ↑ 大跳，空中还能再跳一次','#a2ffe4')}
    return
   }
   if(k!=='ArrowUp'&&k!=='Space'&&k!=='KeyW')return;
-  const up=k==='ArrowUp',boost=up&&(ctrl||keys.ControlLeft||keys.ControlRight);
+  const up=k==='ArrowUp',boost=(up||k==='KeyW')&&(ctrl||keys.ControlLeft||keys.ControlRight);
   if(up&&!boost&&!p.air&&sc.ports.some(a=>Math.abs(p.x-a.x)<24)&&p.y>G-90){interact();return}
   if(boost&&p.jumps>=2)return;
   p.boost23=boost&&p.jumps===0&&p.hang>0?keys:null;

@@ -32,7 +32,7 @@ function stats(estimate=null){
 }
 function refresh(){slotData=[0,1,2,3].map(i=>{try{const d=Hub20.read(getLocal(saveKey(i)));return validHero(d)?d:null}catch{return null}})}
 function save(){
- if(!s||screen!=='game')return;
+ if(!s||screen!=='game'||Coop25.active())return;
  World.saveHere();s.saved=Date.now();
  if(putLocal(saveKey(slot),Hub20.pack(s))){badSave=false;putLocal(slotKey+'last',slot+'');slotData[slot]=s}
 }
@@ -70,7 +70,7 @@ function equipBest(){Haul.flush(s);const count=Gear.auto(s);stats();save();toast
 function pause(){if(screen==='game'&&!menu)openPanel('pause')}
 function exportSave(){
  save();const u=URL.createObjectURL(new Blob([JSON.stringify({game:'桃灯夜行',edition:2,hero:s})],{type:'application/json'})),a=document.createElement('a');
- a.href=u;a.download='桃灯夜行2.4-'+jobs[s.job]+'-'+s.level+'级-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)
+ a.href=u;a.download='桃灯夜行2.5-'+jobs[s.job]+'-'+s.level+'级-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)
 }
 const file=document.querySelector('#restore');
 file.onchange=async()=>{
@@ -87,7 +87,7 @@ function pointer(e){
 canvas.addEventListener('pointermove',pointer);
 canvas.addEventListener('pointerdown',e=>{
  SFX.unlock();Wind.unlock();window.Score?.unlock();pointer(e);canvas.focus();if(e.button!==0)return;
- for(let i=clicks.length-1;i>=0;i--){let b=clicks[i];if(inside(b.x,b.y,b.w,b.h)){clicks=[];sound('click');b.fn();if(s){stats();save()}return}}
+ for(let i=clicks.length-1;i>=0;i--){let b=clicks[i];if(inside(b.x,b.y,b.w,b.h)){clicks=[];sound('click');b.fn();if(s&&!Coop25.active()){stats();save()}return}}
 });
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 function closeMenu(){
@@ -110,9 +110,10 @@ function primary(){
  if(screen==='slots'){chooseSlot(slot);return}
  if(screen==='game'){if(sc.result)Victory.show();else interact()}
 }
-const shortcut={Home:'wish18',Quote:'folio',Backslash:'armory',Semicolon:'fells',Minus:'regalia',Equal:'craft',BracketLeft:'temper',BracketRight:'hunt',Slash:'raid',Period:'climb',Comma:'haul',Digit6:'wardrobe',Digit7:'traces',Digit8:'guild',Digit9:'mine',Digit0:'score',Digit3:'market',Digit4:'feast',Digit5:'bamboo',Digit2:'seal',KeyB:'bag',KeyC:'arts',KeyV:'fox',KeyM:'map',KeyQ:'journal',KeyN:'book',KeyU:'shop',KeyP:'pause',KeyG:'fish',KeyX:'honor',KeyY:'patrol',Tab:'spirit'};
+const shortcut={Home:'wish18',Quote:'folio',Backslash:'armory',Semicolon:'fells',Minus:'regalia',Equal:'craft',BracketLeft:'temper',BracketRight:'hunt',Slash:'raid',Period:'climb',Comma:'haul',Digit6:'shop',Digit3:'market',Digit4:'feast',Digit5:'bamboo',Digit2:'seal',KeyB:'bag',KeyC:'arts',KeyV:'fox',KeyM:'map',KeyQ:'journal',KeyN:'book',KeyP:'pause',KeyG:'fish',KeyX:'honor',KeyY:'patrol',Tab:'spirit'};
+const altShortcut={Digit6:'wardrobe',Digit7:'traces',Digit8:'guild',Digit9:'mine',Digit0:'score'};
 const controlKeys=new Set(['ControlLeft','ControlRight']);
-const playKeys=new Set([...Object.keys(shortcut),'KeyJ','KeyK','KeyL','KeyI','KeyZ','KeyO','Backquote',
+const playKeys=new Set([...Object.keys(shortcut),...Spell.codes,'KeyJ','KeyZ','Digit0','Backquote',
  'KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','Space','ShiftLeft','ShiftRight',
  'KeyH','Digit1','KeyF','KeyE','KeyT','KeyR','Enter','NumpadEnter','Escape']);
 let autoSoul=getLocal(slotKey+'autoSoul')==='1';
@@ -124,12 +125,13 @@ function toggleSoul(){
 // Handle shortcuts at capture time, including auto-repeat and keys held across a menu transition.
 // Only gameplay keys are claimed, never text editing in the character name field.
 window.addEventListener('keydown',e=>{
+ if(Coop25.key(e))return;
  if(screen==='title'&&slotData.length!==4)return;
  const k=e.code;
  if(e.isComposing&&screen!=='game')return;
  if(e.target===aliasBox&&screen==='job'){if(k==='Enter'||k==='Escape'){e.preventDefault();canvas.focus()}return}
  if(e.altKey&&!e.ctrlKey&&screen==='game'&&/^Digit[1-5]$/.test(k)&&!['talk','dead','confirm'].includes(menu)){e.preventDefault();if(!e.repeat)Scroll18.open(Scroll18.tabs[+k.slice(-1)-1]);return}
- if(e.altKey&&!e.ctrlKey&&screen==='game'&&Spell.codes.includes(k)&&k.startsWith('Digit')&&!['talk','dead','confirm'].includes(menu)){e.preventDefault();if(!e.repeat)openPanel(shortcut[k]);return}
+ if(e.altKey&&!e.ctrlKey&&screen==='game'&&altShortcut[k]&&!['talk','dead','confirm'].includes(menu)){e.preventDefault();if(!e.repeat)openPanel(altShortcut[k]);return}
  if(screen==='game'&&Hub20.keys[k]&&!e.altKey&&!e.metaKey&&!e.ctrlKey){
   e.preventDefault();if(!e.repeat&&!['talk','dead','confirm'].includes(menu))openPanel(Hub20.keys[k]);return
  }
@@ -159,7 +161,7 @@ window.addEventListener('keydown',e=>{
  if(menu)return;
  if(k==='KeyT'){village(0);return}
  if(k==='KeyR'){equipBest();return}
- if(k==='KeyO'||k==='Backquote'){Souls.cast(sc,p,s,st);stats();return}
+ if(k==='Digit0'||k==='Backquote'){Souls.cast(sc,p,s,st);stats();return}
  keys[k]=true;
  if(controlKeys.has(k)||k==='Space'||k==='ArrowUp'||k==='KeyW'){Jump23.press(k,e.ctrlKey);return}
  if(k==='ShiftLeft'||k==='ShiftRight')dash();
@@ -167,15 +169,15 @@ window.addEventListener('keydown',e=>{
  if(k==='KeyH'||k==='Digit1')potion();
  Spell.key(k)
 },{capture:true,passive:false});
-window.addEventListener('keyup',e=>{keys[e.code]=false},{capture:true});
+window.addEventListener('keyup',e=>{keys[e.code]=false;Coop25.release(e.code)},{capture:true});
 // Some browser shells reserve Ctrl+W before the page sees W. Ask only while Ctrl is held in combat.
 window.addEventListener('beforeunload',e=>{
  if(screen!=='game'||menu||!(keys.ControlLeft||keys.ControlRight)||window.chrome?.webview)return;
  save();keys={};e.preventDefault();e.returnValue=true;
 });
-window.addEventListener('blur',()=>{keys={};Wind.update(0,4,false);pause()});
+window.addEventListener('blur',()=>{Coop25.resetInput();keys={};Wind.update(0,4,false);pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();save()}});
-window.addEventListener('pagehide',save);
+window.addEventListener('pagehide',()=>{save();Coop25.dispose()});
 setInterval(save,5000);
 
 

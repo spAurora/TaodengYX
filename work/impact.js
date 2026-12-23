@@ -23,14 +23,26 @@ const Victory=(()=>{
  return {offer,show,hud,backdrop}
 })();
 const Impact=(()=>{
+ const recent=new WeakMap();
  function mark(m,v,strong){
+  const old=recent.get(m),grade=strong?2:1;
+  // Combine simultaneous arrows of the same grade without hiding a super-critical.
+  if(old&&old.t<.115&&old.grade===grade&&old.hits<6&&sc.floats.includes(old)){
+   old.msg+=v;old.hits++;return
+  }
   const y=m.y-(m.boss?195:m.elite?165:147);
   let yy=y;
   for(let i=0;i<3&&sc.floats.some(a=>a.grade&&Math.abs(a.x-m.x)<115&&Math.abs(a.y-yy)<48);i++)yy-=51;
-  sc.floats.push({grade:strong?2:1,x:m.x,y:yy,msg:v,t:0})
+  const a={grade,x:m.x,y:yy,msg:v,t:0,hits:1};
+  recent.set(m,a);sc.floats.push(a)
+ }
+ function number(a){
+  const q=Math.min(1,a.t/.16),pop=1+(1-q)**2*(a.hits>1?.23:.17);
+  const drift=(a.dir||1)*Math.min(1,a.t*3)*9;
+  center(a.msg,a.x+drift,a.y-6*q,a.size*pop,a.hits>1?'#ffda8b':a.color,true,4)
  }
  function paint(a){
-  const strong=a.grade===2,hue=strong?'#ff4630':'#ffb02b',u=Math.min(1,a.t*6),pop=1+(1-u)*.4;
+  const strong=a.grade===2,hue=strong?'#ff4630':'#ffb02b',u=Math.min(1,a.t*6),pop=1+(1-u)**2*(strong?.32:.22);
   c.save();c.translate(a.x,a.y);c.scale(pop,pop);c.rotate(strong?-.13:-.08);
   c.fillStyle='#230f20';c.beginPath();
   for(let i=0;i<44;i++){let k=i*.1428,r=i%2?17:27+14*Math.sin(i*3.48);c.lineTo(-19+Math.cos(k)*r*1.33,Math.sin(k)*r*.82)}
@@ -53,5 +65,5 @@ const Impact=(()=>{
    line(x-9,-2,x+i*5,-h,'#defaff',2);line(x+3,-3,x+i*5,-h,'#7bf7ff',1)
   }c.restore()
  }
- return {mark,paint,frozen}
+ return {mark,paint,frozen,number}
 })();

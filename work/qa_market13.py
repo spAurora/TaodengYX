@@ -73,7 +73,7 @@ with sync_playwright() as runtime:
        for(let j=0;j<90;j++)Souls.tick(sc,p,s,st,1/90,true);
        return s.vessels.full[0]===held+1&&s.vessels.active===-1;
     }""")
-    page.keyboard.press('u')
+    page.keyboard.press('6')
     full=state()['vessels']['full'][0]
     click(630,586)
     assert state()['weapon']==1 and state()['vessels']['full'][0]==full-1

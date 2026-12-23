@@ -3,7 +3,7 @@ from pathlib import Path
 import sys,base64
 from playwright.sync_api import sync_playwright
 P=Path(__file__).resolve().parent
-def test(pg):
+def setup(pg):
     err=[]
     pg.on("pageerror",lambda e:err.append(str(e)))
     game=P.parent/'outputs/桃灯夜行.html'
@@ -42,6 +42,10 @@ def test(pg):
     }""")
     pg.keyboard.press('b')
     ev("draw()")
+    return err
+def test(pg):
+    err=setup(pg)
+    ev=pg.evaluate
     if '--photo' in sys.argv:
         (P/'satchel20.jpg').write_bytes(base64.b64decode(ev("canvas.toDataURL('image/jpeg',.96).split(',')[1]")))
     print(ev("""()=>{

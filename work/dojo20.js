@@ -76,7 +76,7 @@ const Dojo20=(()=>{
   center(last&&a.elapsed===D?'右列为本轮相对上轮的变化':'同一设置再打满一轮可对比',378,505,15,mint);
   if(!r?.hits){
    center('第一击命中时开始计时',860,328,21,cream,true);
-   center('按住 J 连击，试试 K、L、I 与数字 6～0',860,384,17,mint);
+   center('按住 J 连击，试试 '+Spell.keys.join(' '),860,384,17,mint);
    center('E 切换快捷栏　·　F8 随时查看战报',860,430,16,muted);
    center('材料、转职与掉落请前往真实猎场',860,480,16,muted)
   }else{

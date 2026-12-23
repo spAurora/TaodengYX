@@ -297,6 +297,11 @@
     const upgrade = name==='rarity' && cue.rank>lastRare;
     if (recent.has(name) && now-recent.get(name) < gap && !upgrade) return;
     const since = key => now - (recent.get(key) ?? -10);
+    // A slash may touch a whole pack in one tick. Keep one contact, with the
+    // strongest grade winning even when a normal monster was visited first.
+    const contact=name==='contact'||name==='strike'||name==='fatal';
+    const age=Math.min(since('contact'),since('strike'),since('fatal'));
+    if(name==='contact'&&(since('strike')<.094||since('fatal')<.143))return;
     if (name==='hit' && Math.min(since('impact'),since('fatal'),since('strike'))<.058) return;
     if (name==='crit' && Math.min(since('fatal'),since('strike'))<.085) return;
     if (name==='strike' && since('fatal')<.16) return;
@@ -311,6 +316,19 @@
         if (name==='rarity' && (v.name==='rarity' ||
             v.name==='coin'&&now-v.at<.12)) retire(v,now);
         if (name==='soulcraft' && v.name==='forge'&&now-v.at<.12) retire(v,now);
+      }
+    }
+    if(contact){
+      for(const v of active){
+        const higher=(v.name==='contact'&&name!=='contact')||
+          (v.name==='strike'&&name==='fatal');
+        if(higher&&now-v.at<.008){
+          // Sources created in this frame share an audio quantum.
+          if(v.at===now){v.src.stop(now);active.delete(v)}
+          else retire(v,now);
+        }else if(v.name==='impact'&&now-v.at<.047&&name==='contact'){
+          v.gain.gain.setTargetAtTime(v.base*(now<softUntil?.42:.78),now,.002);
+        }
       }
     }
     if (active.size >= limit) {
@@ -352,7 +370,12 @@
     src.playbackRate.value = cue ? cue.pitch*(.981+.038*rand()) :
       name === 'warn' ? .99+.02*rand() : .94+.12*rand();
     const mix = window.LocalMusic?.playing ? (name==='warn' ? .94 : .80) : 1;
-    const scale = cue ? cue.level : 1;
+    let scale = cue ? cue.level : 1;
+    if(contact){
+      if(age<.17)scale*=name==='contact'?.75+.25*age/.17:.94;
+      if(name==='contact'&&since('impact')<.047)scale*=.89;
+    }
+    if(name==='impact'&&age<.047)scale*=.8;
     const base = scale*mix*(.94+.06*rand()) / Math.sqrt(1+active.size*(priority===3 ? .062 : .14));
     const softer = now < softUntil && priority < 3;
     gain.gain.value = base * (softer ? .54 : 1);
@@ -377,7 +400,7 @@
     if (Object.prototype.hasOwnProperty.call(settings,name)) trigger(name,variant);
   }
   function patch(cue) {
-    if (cue && ['spell','impact','strike','fatal','school','rarity','soulcraft','scroll','quest'].includes(cue.slot))
+    if (cue && ['spell','impact','contact','strike','fatal','school','rarity','soulcraft','scroll','quest'].includes(cue.slot))
       trigger(cue.slot,cue.key,cue);
   }
   window.SFX = {unlock,set,play,patch};

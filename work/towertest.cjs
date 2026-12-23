@@ -109,7 +109,7 @@ function driver(){
       hold('KeyJ',dist<reach+80);
       hold('KeyK',dist<reach+122);
       hold('KeyL',dist<(hero===2?410:hero===3?212:208));
-      hold('KeyI',dist<(hero===3?300:435));
+      hold('KeyU',dist<(hero===3?300:435));
       if(s.hp<st.hp*.5&&s.pots&&p.potCd<=0){
         const before=s.pots;tap('KeyH');potsUsed+=before-s.pots;
       }

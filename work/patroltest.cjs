@@ -58,7 +58,7 @@ function test(){
   hold('KeyA',dx<-tolerance);hold('KeyD',dx>tolerance)
  }
  function drive(r){
-  if(options.includes('soul')){hold('KeyZ',true);if(s.soul>=100)tap('KeyO')}
+  if(options.includes('soul')){hold('KeyZ',true);if(s.soul>=100)tap('Digit0')}
   if(s.hp<st.hp*.52&&s.pots&&p.potCd<=0)tap('KeyH');
   if(r===6){
    const a=sc.pages.find(v=>!v.got);if(!a)return;
@@ -71,7 +71,7 @@ function test(){
   }
   const focus=r===7?sc.kidX:r===8?sc.width/2:p.x;
   let target=sc.mobs.filter(m=>m.hp>0).sort((a,b)=>(b.boss-a.boss)||(Math.abs(a.x-focus)-Math.abs(b.x-focus)))[0];
-  if(!target){moveTo(focus-p.x,24);for(const k of ['KeyJ','KeyK','KeyL','KeyI'])hold(k,false);return}
+  if(!target){moveTo(focus-p.x,24);for(const k of ['KeyJ','KeyK','KeyL','KeyU'])hold(k,false);return}
   const dx=target.x-p.x,reach=hero===1||hero===2?355:70;
   const step=r===9?target.x:clamp(target.x,focus-255,focus+255);
   moveTo(step-p.x,reach);
@@ -79,7 +79,7 @@ function test(){
   if(r===9&&sc.hazards.some(a=>a.t>.5&&a.t<.72&&Math.abs(a.x-p.x)<a.r+24&&Math.abs(a.y-p.y)<84)&&p.dashCd<=0)tap('ShiftLeft');
   for(let i=0;i<4;i++){
    const skill=Arts.info(s,i);
-   hold(['KeyJ','KeyK','KeyL','KeyI'][i],s.level>=skill.unlock&&Math.abs(dx)<skill.range+17&&(r===9||skill.type!=='dash'))
+   hold(['KeyJ','KeyK','KeyL','KeyU'][i],s.level>=skill.unlock&&Math.abs(dx)<skill.range+17&&(r===9||skill.type!=='dash'))
   }
  }
  function play(r,z,replay=false){

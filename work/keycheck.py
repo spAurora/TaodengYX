@@ -33,7 +33,7 @@ with sync_playwright() as pw:
    assert ev('observe.length===3&&observe.every(e=>e.defaultPrevented)&&menu==="pause"')
   ev('testLog=[];back()')
   k.down('ControlRight')
-  for key in ['w','s','a','d','i','l','h','j','k','o','Space','ArrowUp','Shift','j','k']:
+  for key in ['w','s','a','d','i','u','l','h','j','k','o','7','8','9','Space','ArrowUp','Shift','j','k']:
    k.press(key)
   k.up('ControlRight')
   print(channel,'game ctrl without cancellation',ev('observe.filter(e=>!e.defaultPrevented).map(e=>e.code)'), 'errors',errors[:3],flush=True)

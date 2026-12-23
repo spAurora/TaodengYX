@@ -129,7 +129,7 @@ with sync_playwright() as pw:
           for(let i=0;i<120&&p.x>309;i++){tick(1/120);t+=1/120}
           delete keys.ArrowLeft;
           playV(20);
-          if(Spell.bar()[2]!==5||!Spell.key('KeyI'))throw Error('missing default I');
+          if(Spell.bar()[2]!==5||!Spell.key('KeyU'))throw Error('missing default U');
           playV(39);
           if(!sc.fx.find(v=>v.volts24))throw Error('missing in-game spell')
         }""")

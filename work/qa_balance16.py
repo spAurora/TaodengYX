@@ -48,7 +48,7 @@ RUN = r"""({z,j,seed,mode,reuse=false})=>{
   if(dx<(ranged?420:130)&&Math.abs(target.y-p.y)<75){
    keys.KeyJ=true;keys.KeyK=j!==0||target.y===G;
    keys.KeyL=lv>=5&&(j!==3||target.y===G);
-   keys.KeyI=lv>=10
+   keys.KeyU=lv>=10
   }
   if(a.phase!==2)return;
   const w=a.cast;

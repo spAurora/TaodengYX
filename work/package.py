@@ -45,15 +45,21 @@ paths+=['tree24.md','qa_tree24.py']
 for n in 'mastery24 folio24 volts24 blade24 rune24 bow24 fist24'.split():
  paths.extend([n+'.md','qa_'+n+'.py',n+'.jpg'])
 paths+=['school24.jpg','preview24.jpg','qa_moves24.py']
+for n in 'keys25 bag25 strike25 team25'.split():
+ paths.extend([n+'.md',n+'.jpg','qa_'+n+'.py'])
+paths+=['audio25.wav','qa_audio25.py','audio25.md','lobby25.jpg','duo25.jpg','coop25.md','qa_coop25.py','raid25.md','qa_raid25.cjs','peerlib25.LICENSE','peer25.md','qa_peer25.py']
+paths.extend(str(k.relative_to(P).as_posix()) for k in sorted((P/'relay25').rglob('*')) if k.is_file() and '__pycache__' not in k.parts and k.suffix not in ('.log','.tmp'))
 archive=out/'开发资料.zip'
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=4) as z:
  for k in paths:
   z.write(P/k,'work/'+k)
   if k.endswith('.png'):assert base64.b64encode((P/k).read_bytes()) in html
-  if k.endswith('.js'):assert (P/k).read_text(encoding='utf-8-sig').encode() in html.replace(b'\r\n',b'\n')
+  if k.endswith('.js') and not k.startswith('relay25/'):assert (P/k).read_text(encoding='utf-8-sig').encode() in html.replace(b'\r\n',b'\n')
  z.write(P/'source_note.txt','开发说明.txt')
 with zipfile.ZipFile(archive) as z:assert z.testzip()==None
-assert all(x not in html for x in [b'<script src=',b'fetch(',b'XMLHttpRequest(',b'/*ATLAS*/',b'<!--MODULES-->'])
+# PeerJS is bundled for optional rooms. Other scripts and the shell remain self-contained.
+local=html.replace(b'\r\n',b'\n').replace((P/'peerlib25.js').read_text(encoding='utf8').encode(),b'')
+assert all(x not in local for x in [b'<script src=',b'fetch(',b'XMLHttpRequest(',b'/*ATLAS*/',b'<!--MODULES-->'])
 (out/'操作与存档说明.txt').write_text((P/'handbook.txt').read_text(encoding='utf-8-sig'),encoding='utf-8-sig')
 print(len(paths),len(html),hashlib.sha256(html).hexdigest())
 bundle=out/'桃灯夜行_Windows.zip'

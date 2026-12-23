@@ -201,7 +201,7 @@ window.Folio=(()=>{
    brush('自由配招',61,55,33,amber,'left');
    btn(236,36,136,39,'本门招式',()=>select(basePick),schoolMode?'normal':'gold',18);
    btn(382,36,136,39,'师门绝招',()=>select(schoolPick),schoolMode?'gold':'normal',18);
-   txt('J 固定普攻　·　战斗按 E 切卷　·　心法点按',1150,55,16,faded,'right');
+   widthText('J 普攻　·　'+keys().join(' ')+' 配招　·　E 切卷　·　心法点按',1150,55,606,16,faded,'right');
    btn(1172,36,42,39,'×',closeMenu,'normal',25);
    rule(63,87,1151);
    txt('①  选招式',66,110,20,amber,'left',true);

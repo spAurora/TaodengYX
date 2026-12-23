@@ -20,14 +20,15 @@ function title(){
  }
  c.restore();
  let ruby='#a02d28';box(552,224,32,67,ruby,'#ffc791',5);box(555,227,26,61,null,'#ffc791',3);
- brush('单',568,244,22,'#ffe5b2');brush('机',568,271,22,'#ffe5b2');
- rule(138,344,82,'#d6b475');rule(397,344,82,'#d6b475');brush('灵 脉 鸣 雷',309,344,32,'#ffdf9c');center('2.4　·　可沿用 2.x 角色',309,387,16,'#ffedc9');
+ brush('双',568,244,22,'#ffe5b2');brush('侠',568,271,22,'#ffe5b2');
+ rule(138,344,82,'#d6b475');rule(397,344,82,'#d6b475');brush('并 肩 守 灯',309,344,32,'#ffdf9c');center('2.5　·　可沿用 2.x 角色',309,387,16,'#ffedc9');
  let idx=loadRecent();
  btn(171,418,274,60,idx>=0?'继续冒险':'踏入江湖',startDefault,'gold',25);
  btn(171,493,132,44,'角色存档',()=>{slot=Math.max(0,idx);screen='slots'},'normal',17);
  btn(313,493,132,44,'操作指南',()=>openPanel('guide'),'normal',17);
  if(idx>=0){let q=slotData[idx];center(jobs[q.job]+'  ·  '+q.level+' 级    '+BOOK[q.pos[0]].name,308,570,17,cream,false,3)}
  else center('按 Enter 开始',308,570,16,cream,false,3);
+ btn(171,596,274,45,'F9　双人合作',Coop25.open,'jade',20);
  btn(24,659,104,39,enabled?'音效　开':'音效　关',toggleSound,'normal',16);
  btn(380,659,126,39,'画面设置',()=>openPanel('display18'),'normal',16);btn(138,659,82,39,'全屏',full,'normal',16);btn(231,659,139,39,'桃灯原声集',()=>openPanel('score'),'jade',16)
 }
@@ -77,17 +78,18 @@ function pausePanel(){
  let items=[['继续游戏',back],['操作指南',()=>openPanel('guide')],['导出存档',exportSave],['返回城镇',()=>village(sc.room===5?maxStage()>>2:sc.zone)],['音效  '+(enabled?'开':'关'),toggleSound],['震屏  '+(screenShake?'开':'关'),()=>{screenShake=!screenShake;putLocal(slotKey+'shake',screenShake?'1':'0')}],['画面设置',()=>openPanel('display18')],['保存并回标题',goTitle]];
  for(let i=0;i<items.length;i++)btn(444+i%2*203,205+Math.floor(i/2)*65,190,54,...items[i],i===0?'gold':'normal');
  for(let j=0;j<4;j++)btn(444+j*100,472,93,45,['F2 万象','F4 连猎','F6 异界','F8 演武'][j],()=>openPanel(['hub20','farm20','realm20','dojo20'][j]),'jade',16);
- center(badSave?'自动保存受限，请导出存档':'已自动保存　·　野外保留位置与目标进度',640,555,16,badSave?'#ff865f':mint);
+ btn(444,526,392,38,'F9　双人合作　·　并肩守灯',Coop25.open,'jade',17);
+ if(badSave)center('自动保存受限，请导出存档',640,189,14,'#ff865f');
  btn(444,579,392,42,(s.hard?'险路 · 强敌':'寻常 · 轻松')+'　切换难度并回镇',()=>{s.hard=!s.hard;village(Math.min(maxStage()>>2,sc.zone))},s.hard?'red':'jade',16)
 }
 function guide(){
  frame('操作指南','F2 万象录　·　五类菜单均可直接点选');
- let rows=[['A D  /  ← →','左右移动'],['空格  /  W  /  ↑','二段跳 · Ctrl + ↑ 大跳'],['S + 空格','从平台落下'],['Shift / 双击方向','轻功闪身，短暂免疫伤害'],['J','按住自动连击，回复内力'],['K  L  I  6～0','绝招与心法，按 E 切换三卷'],['H  /  1','金疮药，回复气血与内力'],['F  /  回车','互动或查看战果，Esc 留场'],['B  /  R','打开行囊 / 一键换装'],['C  /  V','武学与转职 / 灵狐培养'],['Q  /  N','寻物委托 / 妖怪图鉴'],['M  /  T','驿站 / 回城 · 点小地图放大'],['Z 或 Ctrl  /  O','按住吸魂 / 满魂后放魂术'],['Esc  /  P','暂停、导出存档、回标题']];
+ let rows=[['A D  /  ← →','左右移动'],['空格  /  W  /  ↑','二段跳 · Ctrl + W 或 ↑ 大跳'],['S + 空格','从平台落下'],['Shift / 双击方向','轻功闪身，短暂免疫伤害'],['J','按住自动连击，回复内力'],['K L U I O 7 8 9','绝招与心法，按 E 切换三卷'],['H  /  1','金疮药，回复气血与内力'],['F  /  回车','互动或查看战果，Esc 留场'],['B  /  R','打开行囊 / 一键换装'],['C  /  V','武学与转职 / 灵狐培养'],['Q  /  N','寻物委托 / 妖怪图鉴'],['M  /  T','驿站 / 回城 · 点小地图放大'],['Z 或 Ctrl  /  0','按住吸魂 / 满魂后放魂术'],['Esc  /  P','暂停、导出存档、回标题']];
  for(let i=0;i<rows.length;i++){
   let x=i<7?169:650,y=163+i%7*48;
   box(x,y-18,152,36,'#0a222d','#476871',6);center(rows[i][0],x+76,y,16,gold,true);txt(rows[i][1],x+166,y,17,cream)
  }
- rule(177,497,922);center('2 封印物　·　紫魂填满后按 U 强化　·　Tab 经脉　·　小地图白点是你，金色是宝箱，红色是精英。',640,535,17,cream);
+ rule(177,497,922);center('2 封印物　·　紫魂填满后按 6 去铁铺强化　·　Tab 经脉　·　小地图白点是你，金色是宝箱，红色是精英。',640,535,17,cream);
  center('单引号 自由配招　·　反斜杠 百器谱　·　Ctrl 或 Z 可边吸魂边出招，点击左上魂条开启自动吸魂。',640,570,17,muted);
  center('3 集市　4 灯历　5 竹道　Alt 加 6～0 换装 / 异闻 / 帮会 / 采矿 / 原声　逗号 拾取分解',640,600,17,mint);center('F2 万象录　 F3 器魂印　 F4 连猎　 F5 被动　 F6 异界试炼　 F7 试衣镜　 F8 听雨演武场',640,630,15,cream)
 }
@@ -214,9 +216,10 @@ function paintScene22(){
  // Repaint an opaque base even if a panorama is unavailable during GPU recovery.
  c.fillStyle='#071621';c.fillRect(0,0,canvas.width,canvas.height);
  clicks=[];c.lineCap='round';c.save();if(Display18.scale()!==1)c.scale(Display18.scale(),Display18.scale());
- if(screen==='game'){Victory.backdrop();if(!menu)hud()}
+ if(Coop25.active())Coop25.draw();
+ else if(screen==='game'){Victory.backdrop();if(!menu)hud()}
  else{titleBG();if(screen==='title')title();else if(screen==='job')charSelect();else drawSlots()}
- menus();Hub20.nav();
+ if(!Coop25.active()){menus();Hub20.nav()}
  notices=notices.filter(a=>a.end>t);
  for(let i=0;i<notices.length;i++){let a=notices[i];c.globalAlpha=Math.min(1,(a.end-t)*3);banner(a.str,640,(menu?34:176)+i*32,a.color,17)}
  if(badSave)banner('浏览器无法自动保存，请按 Esc 导出存档',640,133,'#ffb890',16);
@@ -226,7 +229,8 @@ let last=0;
 function loop(now){
  if(Frame22.blocked()){last=now;requestAnimationFrame(loop);return}
  let dt=last?Math.min(.085,(now-last)/1000):.016;last=now;t+=dt;fog=Math.max(0,fog-dt*2.6);
- for(let n=0;n<dt;n+=1/90)tick(Math.min(dt-n,1/90));
+ if(Coop25.active())Coop25.update(dt);
+ else for(let n=0;n<dt;n+=1/90)tick(Math.min(dt-n,1/90));
  LocalMusic.update();Extras.update();Wind.update(sc?.zone||0,sc?.room??4,!!s&&!menu&&enabled&&!document.hidden);render();requestAnimationFrame(loop)
 }
 ready.then(()=>{

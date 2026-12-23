@@ -103,7 +103,7 @@ async function runner(){
    hold('KeyJ',canHit);
    hold('KeyK',canHit&&strategy!=='basic'&&(hero!==0||boss));
    hold('KeyL',canHit&&strategy!=='basic'&&s.level>=5&&(hero!==3||boss));
-   hold('KeyI',canHit&&strategy!=='basic'&&s.level>=10);
+   hold('KeyU',canHit&&strategy!=='basic'&&s.level>=10);
    if(strategy==='souls'){
      hold('KeyZ',true);
      if(s.soul>=100&&enemy&&canHit){
@@ -112,7 +112,7 @@ async function runner(){
          tap('Tab');chooseAt(1060,319+wanted*114);tap('Escape');
          expect(s.soulType===wanted,'equip soul skill');
        }
-       tap(wanted===2?'Backquote':'KeyO');expect(s.soul===0,'charge consumed');casts[wanted]++;
+       tap(wanted===2?'Backquote':'Digit0');expect(s.soul===0,'charge consumed');casts[wanted]++;
      }
    }
    if(s.hp<st.hp*.47&&s.pots&&p.potCd<=0)tap('KeyH');
@@ -160,7 +160,7 @@ async function runner(){
          const a=sc.mobs.find(m=>m.boss),dx=a?a.x-p.x:0;
          const dist=hero===1||hero===2?260:70;
          hold('KeyD',dx>dist);hold('KeyA',dx< -dist);
-         for(const k of ['KeyJ','KeyK','KeyL','KeyI'])hold(k,!!a&&Math.abs(dx)<dist+100);
+         for(const k of ['KeyJ','KeyK','KeyL','KeyU'])hold(k,!!a&&Math.abs(dx)<dist+100);
          if(s.hp<st.hp*.52&&s.pots&&p.potCd<=0)tap('KeyH');
          if(a&&a.attack>.35&&a.attack<.58&&[0,1,4].includes(a.mode)&&!p.air)tap('Space');
          tick(dt);
@@ -192,7 +192,7 @@ async function runner(){
              const dx=enemy?enemy.x-p.x:anchor-p.x;
              hold('KeyD',dx>dist);hold('KeyA',dx< -dist);
              const attack=!!enemy&&Math.abs(dx)<dist+95;
-             hold('KeyJ',attack);hold('KeyK',attack&&(hero!==0||r===9));hold('KeyL',attack&&(hero!==3||r===9));hold('KeyI',attack);
+             hold('KeyJ',attack);hold('KeyK',attack&&(hero!==0||r===9));hold('KeyL',attack&&(hero!==3||r===9));hold('KeyU',attack);
              if(r===9&&sc.hazards.some(v=>Math.abs(v.x-p.x)<125&&v.t>.32&&v.t<.6)&&!p.air)tap('Space');
            }
            if(s.hp<st.hp*.55&&s.pots&&p.potCd<=0)tap('KeyH');

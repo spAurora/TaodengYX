@@ -59,7 +59,7 @@ TEST=r"""()=>{
  check(specials.length===2&&specials[1][1]-specials[0][1]>=8-1e-5&&!log.some(r=>r[0]===0),'held skill waits for recovery');
  log.length=0;Spell.set(1,4);keys={KeyK:true,KeyL:true};step(90);keys={};
  check(log.some(r=>r[0]===4)&&!log.some(r=>r[0]===0),'ready skill priority');
- step(32);log.length=0;Spell.set(3,21);keys={Digit6:true};s.mp=st.mp;Spell.key('Digit6');step(590);keys={};
+ step(32);log.length=0;Spell.set(3,21);keys={KeyI:true};s.mp=st.mp;Spell.key('KeyI');step(590);keys={};
  check(log.filter(r=>r[0]===21).length===1&&log.length===1,'buff only once');
  fire=orig;fresh(2);Spell.switchTo(1);
  [4,5,10,13,17,20,22,29].forEach((id,k)=>Spell.set(k,id));

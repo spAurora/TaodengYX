@@ -33,7 +33,7 @@ const Journey=(()=>{
    bar(113,158,110,19,h.pct/100,'#e4a0ff','#8733d1');
    center(h.pct+'%',168,168,13,cream,true,2);
    txt('满器 '+h.full,328,168,15,h.full?gold:muted,'right',false,sans,0,96);
-   if(hot(26,152,316,32,()=>openPanel('seal')))banner('紫魂充满封印物  ·  U 强化装备',186,207,'#e6c3ff',15)
+   if(hot(26,152,316,32,()=>openPanel('seal')))banner('紫魂充满封印物  ·  6 强化装备',186,207,'#e6c3ff',15)
  }
  function radar(){
    const at=x=>977+x/sc.width*259;

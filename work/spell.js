@@ -1,6 +1,7 @@
 'use strict';
 const Spell=(()=>{
- const keys=['K','L','I','6','7','8','9','0'],codes=keys.map(k=>k>='0'&&k<='9'?'Digit'+k:'Key'+k);
+ // Save data records each slot's spell id, never its physical key.
+ const keys=['K','L','U','I','O','7','8','9'],codes=keys.map(k=>k>='0'&&k<='9'?'Digit'+k:'Key'+k);
  const initial=[[1,4,5,21,6,2,7,3],[4,5,8,9,10,11,12,13],[14,15,16,17,18,19,20,24]];
  const buffTips={fury:'攻击 +22%',guard:'减伤 25%',haste:'移速 +54',focus:'暴击率 +16%',edge:'暴击升杀率 45%',spring:'每秒多回 12 内力',blood:'吸血 +6%',veil:'闪避 20%'};
  // Seconds by spell id, independent of its hotkey or page. J keeps its own attack interval.

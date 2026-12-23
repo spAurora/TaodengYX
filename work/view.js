@@ -65,7 +65,8 @@ function targetSeal23(m){
 function drawWorld23(){
  let z=sc.zone,r=sc.room,d=BOOK[z],cam=sc.cam;
  let pos=r===4?.10+.80*cam/(sc.width-W):r===6||r===7||r===10||r===11?.15+.68*cam/(sc.width-W):r>=3?.54:.03+.16*r+.58*cam/(sc.width-W);
- c.save();if(shake)c.translate(rand(-shake,shake),rand(-shake,shake));
+ c.save();if(shake&&screenShake)c.translate(rand(-shake,shake),rand(-shake,shake));
+ Strike25.camera(c);
  if(r===14)Theatre.draw(c,sc,live);else if(Climb.hidden(r))Skyline.draw(c,sc,live);else panorama(z,-10,-8,W+20,667,pos,r!==4||Feast.active(s,z)||Bowl.night(s,z));
  rect(-10,-8,W+20,690,grad(0,0,600,'#0620341a','#2018281d'));
  if(r<=3)Horizon.draw(c,sc,live);
@@ -105,7 +106,9 @@ function drawWorld23(){
   }
   if(m.keeper&&!m.attack)Fells.crest(m);
   if(m.elite)ellipse(x,y-38,43,44,'#ffad4429');
+  c.save();Strike25.recoil(c,m);
   if(r===14&&m.boss)Overlord.draw(c,x,y,m,live,m.elite?1.32:1);else Render23.creature(m);if(m.chill>0)Impact.frozen(m);
+  c.restore();
   targetSeal23(m);
   if(m.slow>0)ellipse(x,y-33,34,36,'#50ebff4f');
   if(m.stun>0&&!m.ritual)center('✦ ✦',x,y-h-33,18,'#ffe248',true,3);
@@ -127,12 +130,16 @@ function drawWorld23(){
  Craft.carried();
  if(!p.air)shadow(p.x,p.y,31);
  c.save();if(p.ifr>0&&p.ifr<.68&&Math.floor(t*16)%2)c.globalAlpha=.65;
- if(Spell.active().length)Flourish.aura(c,p,live,Spell.active());Render23.character();c.restore();
+ if(Spell.active().length)Flourish.aura(c,p,live,Spell.active());Strike25.followThrough(c);Render23.character();c.restore();
  for(let e of sc.fx)if(e.tech)Spell.draw(e);else FX.cast(c,e);
  for(let b of sc.shots)FX.bolt(c,b,live);
  Souls.draw(c,sc,p,s,live,absorbing());Scroll18.draw();
  for(let a of sc.sparks){c.globalAlpha=Math.min(1,a.l*5);jewel(a.x,a.y,a.r,a.color)}c.globalAlpha=1;
- for(const a of sc.floats)if(!a.grade){c.globalAlpha=Math.min(1,(.87-a.t)*4);center(a.msg,a.x,a.y,a.size,a.color,true,4)}
+ Strike25.draw(c);
+ for(const a of sc.floats)if(!a.grade){
+  c.globalAlpha=Math.min(1,(.87-a.t)*4);
+  if(a.hits&&!a.dot)Impact.number(a);else center(a.msg,a.x,a.y,a.size,a.color,true,4)
+ }
  for(const a of sc.floats)if(a.grade){c.globalAlpha=Math.min(1,(.87-a.t)*4);Impact.paint(a)}c.globalAlpha=1;
  let o=approach();if(!o&&sc.soulFX.length===0&&(s.alias||st.badge))center((st.badge?'「'+st.badge+'」':'')+(s.alias||'小侠'),p.x,p.y-122,15,gold,true,4);if(o&&!menu)banner((sc.result?'↑  ':'F  ')+o.label,clamp(p.x,cam+95,cam+W-95),p.y-(r===4&&p.y>G-96?183:121),mint,17);
  c.restore();drawWeather(c,sc,live);c.restore();
@@ -152,7 +159,7 @@ function hud(){
  bar(119,98,214,8,s.level===60?1:s.xp/expNeed(s.level),'#ffe777','#b56923');hot(20,18,328,100,()=>openPanel('honor'));
  box(26,118,316,32,'#081c27ed',absorbing()?mint:'#b79963',9);txt('魂',39,134,15,gold);
  bar(60,124,126,19,s.soul/100,'#f296ff','#8131aa');center(s.soul+'/100',123,134,13,cream,true,2);
- center(p.awake?'化身 '+Math.ceil(s.eyeUntil-s.play)+'秒':s.soul>=100?'O 施术':autoSoul?'自动吸魂':absorbing()?'吸魂中':'Ctrl 吸魂',222,134,13,s.soul>=100?gold:mint,true);
+ center(p.awake?'化身 '+Math.ceil(s.eyeUntil-s.play)+'秒':s.soul>=100?'0 施术':autoSoul?'自动吸魂':absorbing()?'吸魂中':'Ctrl 吸魂',222,134,13,s.soul>=100?gold:mint,true);
  if(hot(26,118,230,32,toggleSoul))banner(autoSoul?'点击关闭自动吸魂':'点击开启自动吸魂',147,169,mint,15);
  btn(261,122,77,24,'Tab 经脉',()=>openPanel('spirit'),'normal',13);if(Spirit.red(s))ellipse(334,122,4,4,'#ff9e59');
  Journey.meter();

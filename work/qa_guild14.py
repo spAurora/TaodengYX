@@ -22,7 +22,7 @@ def check_guild(page):
             polling=20, timeout=20000,
         )
         run("enabled=false")
-        assert run("typeof Guild==='object' && shortcut.Digit8==='guild'")
+        assert run("typeof Guild==='object' && altShortcut.Digit8==='guild'")
 
     def panel():
         if run("menu!=='guild'"):
